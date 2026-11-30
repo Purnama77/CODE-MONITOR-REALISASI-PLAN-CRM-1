@@ -36,6 +36,19 @@ a{color:#0B6E4F;font-weight:600}
 .pop dt{color:#4B5A52}.pop dd{margin:0;font-weight:600;word-break:break-word}
 .pop img{width:100%;max-height:150px;object-fit:contain;background:#EEF1EF;border-radius:8px;margin-top:6px;display:block}
 .pop .ph{margin-top:6px;color:#4B5A52}
+h2.ct{margin:0;font-size:16px}
+.n2{font-size:12px;color:#4B5A52;margin:2px 0 10px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:baseline;margin:0 4px 0 8px}
+.sw.g,.ab i.g{background:#0B6E4F}.sw.o,.ab i.o{background:#E8590C}
+.ar{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center;padding:6px 0}
+.ab{display:flex;align-items:center;gap:8px;margin:2px 0}
+.ab i{display:block;height:14px;border-radius:4px;min-width:2px}
+.ab em{font-size:12px;font-weight:700;font-style:normal}
+.dn{width:190px;height:190px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:12px auto}
+.dn div{width:120px;height:120px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.dn strong{font-size:26px}.dn small{font-size:12px;color:#4B5A52}
+#pt th:nth-child(n+3),#pt td:nth-child(n+3){text-align:right}
+#pt tr.tot td{font-weight:700;background:#F3F6F4}
 [hidden]{display:none!important}
 @media(max-width:800px){.row{grid-template-columns:1fr}}
 </style>
@@ -58,12 +71,22 @@ a{color:#0B6E4F;font-weight:600}
       <button id="rf" type="button">Muat ulang</button>
     </div>
   </div>
+  <div class="kpi" id="kpiN"></div>
+  <div class="row">
+    <div class="card"><h2 class="ct">Pencapaian nominal terhadap Plan Pagi per PIC (%)</h2>
+      <div class="n2">Diurutkan dari realisasi tertinggi. <i class="sw g"></i>Sesuai plan <i class="sw o"></i>Diluar plan <em id="achd" style="font-style:normal"></em></div>
+      <div id="ach"></div></div>
+    <div class="card"><h2 class="ct">Total tim</h2><div class="dn" id="dn"></div><div class="n2" id="dnt" style="text-align:center"></div></div>
+  </div>
+  <div class="card"><h2 class="ct">Data Pencapaian (%) terhadap Plan Pagi hari ini</h2>
+    <div class="scroll"><table id="pt"><thead><tr><th>#</th><th>PIC</th><th>Plan Pagi (Rp)</th><th>Realisasi Sesuai Plan hari ini (Rp)</th><th>Realisasi diluar Plan hari ini (Rp)</th><th>% Plan hari ini</th><th>% diluar Plan hari ini</th><th>Total Realisasi Hari Ini (urut tertinggi)</th></tr></thead><tbody id="ptb"></tbody></table></div>
+  </div>
   <div class="kpi" id="kpi"></div>
   <div class="row">
-    <div class="card"><b>Peta lokasi check-in</b><div id="map"></div></div>
-    <div class="card"><b>Check-in 7 hari terakhir</b><div class="bars" id="bars"></div></div>
+    <div class="card"><h2 class="ct">Peta lokasi check-in</h2><div id="map"></div></div>
+    <div class="card"><h2 class="ct">Check-in 7 hari terakhir</h2><div class="bars" id="bars"></div></div>
   </div>
-  <div class="card"><b>Rekap check-in</b>
+  <div class="card"><h2 class="ct">Rekap check-in</h2>
     <div class="scroll"><table><thead><tr><th>Waktu</th><th>PIC</th><th>Kode CRM</th><th>Form</th><th>Nasabah</th><th>Keterangan</th><th>Nominal</th><th>Lokasi</th><th>Foto/Bukti</th></tr></thead><tbody id="tb"></tbody></table></div>
   </div>
 </main>
@@ -92,7 +115,7 @@ function normalize(d) {
     if (r['Nama Nasabah']) { e.names.push(r['Nama Nasabah']); e.nom += Number(r['Rencana Nominal']) || 0; }
   });
   Object.values(g).forEach(e => { e.nasabah = e.names.join(', ') || '-'; e.ket = e.ket || e.names.length + ' nasabah'; ev.push(e); });
-  d.real.forEach(r => ev.push({ t: r['Timestamp'], tgl: r['Tanggal'], pic: r['Nama PIC'], crm: r['Kode CRM'], form: 'Realisasi',
+  d.real.forEach(r => ev.push({ t: r['Timestamp'], tgl: r['Tanggal'], pic: r['Nama PIC'], crm: r['Kode CRM'], form: 'Realisasi', kr: r['Keterangan Realisasi'],
     nasabah: r['Nama Nasabah'], ket: r['Jenis RWO'] + (r['Ket. Tidak Dikunjungi'] ? ' (' + r['Ket. Tidak Dikunjungi'] + ')' : '') + ' · ' + r['Waktu Submit'],
     nom: Number(r['Nominal RWO']) || 0, lat: r['Lat'], lng: r['Long'], maps: r['Maps'], file: r['Link Foto'], rwo: true,
     det: [['Nasabah', r['Nama Nasabah']], ['Unit', r['Unit']], ['Kelompok', r['Kelompok Nasabah']],
@@ -128,6 +151,49 @@ function popup(e) {
   return { box, open: ada ? () => loadFoto(e, ph) : null };
 }
 
+/* ===== PENCAPAIAN NOMINAL TERHADAP PLAN PAGI ===== */
+const pc = (a, b) => b > 0 ? (a / b * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%' : '-';
+const jt = n => n >= 1e6 ? 'Rp ' + (n / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' jt' : rp(n);
+function aggAch(day, q) {
+  const m = {};
+  day.filter(e => !q || String(e.pic).toLowerCase().includes(q)).forEach(e => {
+    const k = e.crm || e.pic, r = m[k] || (m[k] = { pic: e.pic, plan: 0, ses: 0, luar: 0 });
+    r.pic = e.pic;
+    if (e.form === 'Plan Pagi') r.plan += e.nom;
+    else if (e.kr === 'Diluar Plan Pagi') r.luar += e.nom;
+    else if (e.kr === 'Sesuai Plan Pagi') r.ses += e.nom;
+  });
+  const rs = Object.values(m).map(r => ({ ...r, tot: r.ses + r.luar })).sort((a, b) => b.tot - a.tot || b.plan - a.plan);
+  const T = rs.reduce((t, r) => ({ plan: t.plan + r.plan, ses: t.ses + r.ses, luar: t.luar + r.luar }), { plan: 0, ses: 0, luar: 0 });
+  T.tot = T.ses + T.luar;
+  return { rs, T };
+}
+function renderAch(day, q, tgl) {
+  const { rs, T } = aggAch(day, q);
+  const kp = [['Plan Pagi hari ini', jt(T.plan), 'total Rencana Nominal'], ['Realisasi sesuai plan', jt(T.ses), pc(T.ses, T.plan) + ' dari plan'],
+    ['Realisasi diluar plan', jt(T.luar), pc(T.luar, T.plan) + ' dari plan'], ['Total realisasi hari ini', jt(T.tot), 'sesuai + diluar plan'],
+    ['PIC aktif', rs.length, 'yang check-in hari ini']];
+  $('#kpiN').replaceChildren(...kp.map(([l, v, sub]) => { const c = h('div', null, { className: 'card' }); c.append(h('span', l), h('b', v), h('span', sub)); return c; }));
+  $('#achd').textContent = '(tanggal ' + tgl + ')';
+
+  const bar = (cls, v, plan) => { const w = plan > 0 ? Math.min(100, v / plan * 100) * .8 : 0, d = h('div', null, { className: 'ab' }), i = h('i', null, { className: cls });
+    i.style.width = w + '%'; d.append(i, h('em', pc(v, plan))); return d; };
+  $('#ach').replaceChildren(...(rs.length ? rs.map((r, n) => { const row = h('div', null, { className: 'ar' }), b = h('div');
+    b.append(bar('g', r.ses, r.plan), bar('o', r.luar, r.plan)); row.append(h('div', (n + 1) + '. ' + r.pic), b); return row; })
+    : [h('div', 'Belum ada data untuk tanggal ini.')]));
+
+  const ps = T.plan > 0 ? T.ses / T.plan * 100 : 0, pl = T.plan > 0 ? T.luar / T.plan * 100 : 0, a = Math.min(100, ps) * 3.6, b2 = Math.min(100, ps + pl) * 3.6;
+  $('#dn').style.background = T.plan > 0 ? `conic-gradient(#0B6E4F 0 ${a}deg,#E8590C ${a}deg ${b2}deg,#DDE5E0 ${b2}deg 360deg)` : '#DDE5E0';
+  const mid = h('div'); mid.append(h('strong', pc(T.ses, T.plan)), h('small', 'sesuai plan')); $('#dn').replaceChildren(mid);
+  $('#dnt').textContent = 'Sesuai plan ' + pc(T.ses, T.plan) + ' | Diluar plan ' + pc(T.luar, T.plan) + ' | Belum ' + (T.plan > 0 ? Math.max(0, 100 - ps - pl).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%' : '-');
+
+  const trs = rs.map((r, n) => { const tr = h('tr'), td = t => { const c = h('td'); c.append(t); tr.append(c); };
+    [n + 1, r.pic, rp(r.plan), rp(r.ses), rp(r.luar), pc(r.ses, r.plan), pc(r.luar, r.plan), rp(r.tot)].forEach(v => td(String(v))); return tr; });
+  if (rs.length) { const tr = h('tr', null, { className: 'tot' }); ['', 'Total', rp(T.plan), rp(T.ses), rp(T.luar), pc(T.ses, T.plan), pc(T.luar, T.plan), rp(T.tot)].forEach(v => tr.append(h('td', v))); trs.push(tr); }
+  else { const tr = h('tr'), c = h('td', 'Belum ada data untuk tanggal ini.'); c.colSpan = 8; tr.append(c); trs.push(tr); }
+  $('#ptb').replaceChildren(...trs);
+}
+
 async function load() {
   try {
     const j = await (await fetch(API + '?action=dash&days=7&pin=' + encodeURIComponent(pin))).json();
@@ -141,6 +207,7 @@ function render() {
   const d = $('#dt').value, f = $('#ff').value, q = $('#q').value.toLowerCase();
   const day = EV.filter(e => e.tgl === d);
   const list = day.filter(e => (!f || e.form === f) && (!q || (e.pic + ' ' + e.nasabah).toLowerCase().includes(q)));
+  renderAch(day, q, d);
   const k = [['Check-in', day.length], ['PIC aktif', new Set(day.map(e => e.crm)).size], ['Plan masuk', day.filter(e => e.form === 'Plan Pagi').length],
     ['Realisasi masuk', day.filter(e => e.form === 'Realisasi').length], ['Tidak masuk kerja', day.filter(e => e.absen).length],
     ['Total nominal RWO', rp(day.filter(e => e.rwo).reduce((s, e) => s + e.nom, 0))], ['Check-in terakhir', day.length ? day[0].t.slice(11, 16) : '-']];
