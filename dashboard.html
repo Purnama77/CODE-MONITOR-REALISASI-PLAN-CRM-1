@@ -56,6 +56,9 @@ h2.ct{margin:0;font-size:16px}
 .mc label{font-size:12px;color:#4B5A52;display:flex;flex-direction:column;gap:2px}
 .mc fieldset{border:1px solid #D5DDD8;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}
 .pop button{margin:4px 0;min-height:34px;padding:4px 12px}
+#bt td:last-child,#bt th:last-child{text-align:right}
+#thR th[data-k]{cursor:pointer;user-select:none}
+.tag.w{background:#FDE8D8;color:#9A3412}
 tr.dl td{color:#8A968F;text-decoration:line-through}
 .tag{font-size:11px;background:#EEF1EF;color:#4B5A52;border-radius:6px;padding:1px 6px;margin-left:4px;text-decoration:none;display:inline-block}
 [hidden]{display:none!important}
@@ -75,9 +78,11 @@ tr.dl td{color:#8A968F;text-decoration:line-through}
     <div><h1>Dashboard Monitoring PIC</h1><span id="upd" style="font-size:13px;color:#4B5A52"></span></div>
     <div class="tools">
       <input type="date" id="dt" aria-label="Tanggal">
+      <select id="rg" aria-label="Rentang data"><option value="7">7 hari</option><option value="14">14 hari</option><option value="31">31 hari</option></select>
       <select id="ff" aria-label="Jenis form"><option value="">Semua form</option><option>Plan Pagi</option><option>Realisasi</option></select>
       <input type="search" id="q" placeholder="Cari PIC / nasabah" aria-label="Cari">
       <button id="rf" type="button">Muat ulang</button>
+      <button id="ex" type="button" class="g">Ekspor CSV</button>
       <button id="ed" type="button" class="g">Mode edit</button>
       <label id="sdW" hidden><input type="checkbox" id="sd" style="min-height:0"> Tampilkan data dihapus</label>
       <button id="lo" type="button" class="g">Keluar</button>
@@ -93,13 +98,17 @@ tr.dl td{color:#8A968F;text-decoration:line-through}
   <div class="card"><h2 class="ct">Data Pencapaian (%) terhadap Plan Pagi hari ini</h2>
     <div class="scroll"><table id="pt"><thead><tr><th>#</th><th>PIC</th><th>Plan Pagi (Rp)</th><th>Realisasi Sesuai Plan hari ini (Rp)</th><th>Realisasi diluar Plan hari ini (Rp)</th><th>% Plan hari ini</th><th>% diluar Plan hari ini</th><th>Total Realisasi Hari Ini (urut tertinggi)</th></tr></thead><tbody id="ptb"></tbody></table></div>
   </div>
+  <div class="card"><h2 class="ct">Nasabah Plan Pagi yang belum direalisasi hari ini</h2>
+    <div class="n2"><span id="bn"></span> Dicocokkan berdasarkan nama nasabah (huruf besar/kecil dan spasi diabaikan).</div>
+    <div class="scroll"><table id="bt"><thead><tr><th>PIC</th><th>Belum</th><th>Nasabah</th><th>Nominal Plan belum (Rp)</th></tr></thead><tbody id="btb"></tbody></table></div>
+  </div>
   <div class="kpi" id="kpi"></div>
   <div class="row">
     <div class="card"><h2 class="ct">Peta lokasi check-in</h2><div id="map"></div></div>
     <div class="card"><h2 class="ct">Check-in 7 hari terakhir</h2><div class="bars" id="bars"></div></div>
   </div>
   <div class="card"><h2 class="ct">Rekap check-in</h2>
-    <div class="scroll"><table><thead><tr><th>Waktu</th><th>PIC</th><th>Kode CRM</th><th>Form</th><th>Nasabah</th><th>Keterangan</th><th>Nominal</th><th>Lokasi</th><th>Foto/Bukti</th><th id="thA" hidden>Aksi</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="scroll"><table><thead id="thR"><tr><th data-k="t">Waktu</th><th data-k="pic">PIC</th><th data-k="crm">Kode CRM</th><th data-k="form">Form</th><th data-k="nasabah">Nasabah</th><th data-k="ket">Keterangan</th><th data-k="nom">Nominal</th><th>Lokasi</th><th>Foto/Bukti</th><th id="thA" hidden>Aksi</th></tr></thead><tbody id="tb"></tbody></table></div>
   </div>
 </main>
 
@@ -109,7 +118,8 @@ const API = 'https://script.google.com/macros/s/AKfycbz3jgrMEIazgH998ecNhrimsC9G
 const $ = s => document.querySelector(s);
 const rp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 const todayStr = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(new Date());
-let EV = [], map, layer, pin = sessionStorage.getItem('pin') || '', EDIT = false, SHOWDEL = false, et;
+let EV = [], map, layer, pin = sessionStorage.getItem('pin') || '', EDIT = false, SHOWDEL = false, et, DAYS = 7, SK = '', SD = 1;
+const ACC = 100;
 
 function h(tag, text, attrs) {
   const e = document.createElement(tag); if (text != null) e.textContent = text;
@@ -123,19 +133,20 @@ function normalize(d) {
     const k = r['Timestamp'] + '|' + r['Nama PIC'] + '|' + r['Status'];
     const e = g[k] || (g[k] = { t: r['Timestamp'], tgl: r['Tanggal'], pic: r['Nama PIC'], crm: r['Kode CRM'], form: 'Plan Pagi', sh: 'Plan_Pagi', rows: [], del: r['Status'] === 'Dihapus', edt: false, names: [], nom: 0,
       ket: r['Absensi'] === 'Masuk Kerja' ? '' : r['Absensi'] + (r['Keterangan Tidak Hadir'] ? ': ' + r['Keterangan Tidak Hadir'] : ''),
-      absen: r['Absensi'] !== 'Masuk Kerja', lat: r['Lat'], lng: r['Long'], maps: r['Maps'], file: r['Link Bukti'] });
+      absen: r['Absensi'] !== 'Masuk Kerja', acc: Number(r['Akurasi (m)']), lat: r['Lat'], lng: r['Long'], maps: r['Maps'], file: r['Link Bukti'] });
     e.rows.push(r); if (r['Diubah']) e.edt = true;
     if (r['Nama Nasabah']) { e.names.push(r['Nama Nasabah']); e.nom += Number(r['Rencana Nominal']) || 0; }
   });
   Object.values(g).forEach(e => { e.nasabah = e.names.join(', ') || '-'; e.ket = e.ket || e.names.length + ' nasabah'; ev.push(e); });
   d.real.forEach(r => ev.push({ t: r['Timestamp'], tgl: r['Tanggal'], pic: r['Nama PIC'], crm: r['Kode CRM'], form: 'Realisasi', sh: 'Realisasi', rows: [r], del: r['Status'] === 'Dihapus', edt: !!r['Diubah'], kr: r['Keterangan Realisasi'],
     nasabah: r['Nama Nasabah'], ket: r['Jenis RWO'] + (r['Ket. Tidak Dikunjungi'] ? ' (' + r['Ket. Tidak Dikunjungi'] + ')' : '') + ' · ' + r['Waktu Submit'],
-    nom: Number(r['Nominal RWO']) || 0, lat: r['Lat'], lng: r['Long'], maps: r['Maps'], file: r['Link Foto'], rwo: true,
+    nom: Number(r['Nominal RWO']) || 0, acc: Number(r['Akurasi (m)']), lat: r['Lat'], lng: r['Long'], maps: r['Maps'], file: r['Link Foto'], rwo: true,
     det: [['Nasabah', r['Nama Nasabah']], ['Unit', r['Unit']], ['Kelompok', r['Kelompok Nasabah']],
       ['Sisa OS', r['Sisa OS'] === '' ? '' : rp(r['Sisa OS'])], ['Keterangan Realisasi', r['Keterangan Realisasi']],
       ['Rencana Tindakan', r['Rencana Tindakan']], ['Keterangan Kunjungan', r['Keterangan Kunjungan']],
       ['Ket. Tidak Dikunjungi', r['Ket. Tidak Dikunjungi']], ['Jenis RWO', r['Jenis RWO']], ['Nominal RWO', rp(r['Nominal RWO'])],
-      ['Tindak Lanjut', r['Tindak Lanjut']], ['Waktu Submit', r['Waktu Submit']]] }));
+      ['Tindak Lanjut', r['Tindak Lanjut']], ['Waktu Submit', r['Waktu Submit']],
+      ['Akurasi lokasi', r['Akurasi (m)'] === '' ? '' : '±' + Math.round(r['Akurasi (m)']) + ' m']] }));
   return ev.sort((a, b) => b.t.localeCompare(a.t));
 }
 
@@ -155,7 +166,7 @@ function popup(e) {
   const box = h('div', null, { className: 'pop' });
   box.append(h('b', e.pic + ' · ' + e.form + ' · ' + e.t.slice(11, 16)));
   if (EDIT) { const b = h('button', 'Edit', { type: 'button', className: 'g' }); b.onclick = () => openEdit(e); box.append(b); }
-  if (!e.rwo) return { box };
+  if (!e.rwo) { if (e.acc > 0) box.append(h('div', 'Akurasi lokasi ±' + Math.round(e.acc) + ' m')); return { box }; }
   const ph = h('div', null, { className: 'ph' }); box.append(ph);
   const dl = h('dl');
   e.det.filter(([, v]) => v !== '' && v != null).forEach(([k, v]) => dl.append(h('dt', k), h('dd', String(v))));
@@ -163,6 +174,39 @@ function popup(e) {
   const ada = /^https:\/\//.test(e.file || '');
   if (!ada) ph.textContent = 'Tidak ada foto.';
   return { box, open: ada ? () => loadFoto(e, ph) : null };
+}
+
+/* ===== NASABAH PLAN BELUM DIREALISASI ===== */
+const nk = s => String(s || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+function renderBelum(day, q) {
+  const m = {};
+  day.filter(e => !q || String(e.pic).toLowerCase().includes(q)).forEach(e => {
+    const r = m[e.crm || e.pic] || (m[e.crm || e.pic] = { pic: e.pic, plan: [], done: new Set() });
+    if (e.form === 'Plan Pagi') e.rows.forEach(x => { if (x['Nama Nasabah']) r.plan.push({ n: x['Nama Nasabah'], nom: Number(x['Rencana Nominal']) || 0 }); });
+    else r.done.add(nk(e.nasabah));
+  });
+  const rs = Object.values(m).filter(r => r.plan.length).map(r => { const b = r.plan.filter(p => !r.done.has(nk(p.n)));
+    return { pic: r.pic, tot: r.plan.length, b, nom: b.reduce((s, p) => s + p.nom, 0) }; })
+    .sort((a, b) => b.b.length - a.b.length || b.nom - a.nom);
+  const T = rs.reduce((t, r) => t + r.b.length, 0);
+  $('#bn').textContent = rs.length ? T + ' nasabah belum direalisasi dari ' + rs.reduce((t, r) => t + r.tot, 0) + ' nasabah di Plan Pagi.' : '';
+  $('#btb').replaceChildren(...(rs.length ? rs.map(r => { const tr = h('tr');
+    [r.pic, r.b.length + ' dari ' + r.tot, r.b.map(p => p.n).join(', ') || 'Semua sudah direalisasi', rp(r.nom)].forEach(v => tr.append(h('td', v))); return tr; })
+    : [(() => { const tr = h('tr'), c = h('td', 'Belum ada Plan Pagi untuk tanggal ini.'); c.colSpan = 4; tr.append(c); return tr; })()]));
+}
+
+/* ===== EKSPOR CSV ===== */
+function exportCsv() {
+  const f = $('#ff').value, q = $('#q').value.toLowerCase();
+  const rs = EV.filter(e => !e.del && (!f || e.form === f) && (!q || (e.pic + ' ' + e.nasabah).toLowerCase().includes(q)));
+  if (!rs.length) { alert('Tidak ada data untuk diekspor.'); return; }
+  const t = v => { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+  const n = v => (v === '' || v == null || isNaN(+v)) ? '' : String(+v).replace('.', ',');
+  const head = ['Tanggal', 'Waktu', 'PIC', 'Kode CRM', 'Form', 'Nasabah', 'Keterangan', 'Nominal', 'Akurasi (m)', 'Lat', 'Long', 'Maps'];
+  const lines = rs.map(e => [t(e.tgl), t(e.t.slice(11, 19)), t(e.pic), t(e.crm), t(e.form), t(e.nasabah), t(e.ket), n(e.nom), n(e.acc), n(e.lat), n(e.lng), t(e.maps)].join(';'));
+  const blob = new Blob(['\ufeff' + [head.map(t).join(';'), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = h('a', null, { href: URL.createObjectURL(blob), download: 'rekap_pic_' + todayStr() + '.csv' });
+  document.body.append(a); a.click(); a.remove();
 }
 
 /* ===== EDIT ADMIN ===== */
@@ -270,7 +314,7 @@ function renderAch(day, q, tgl) {
 
 async function load() {
   try {
-    const j = await (await fetch(API + '?action=dash&days=7&deleted=' + (SHOWDEL ? 1 : 0) + '&pin=' + encodeURIComponent(pin))).json();
+    const j = await (await fetch(API + '?action=dash&days=' + DAYS + '&deleted=' + (SHOWDEL ? 1 : 0) + '&pin=' + encodeURIComponent(pin))).json();
     if (!j.ok) throw new Error(j.error);
     EV = normalize(j); $('#login').hidden = true; $('#app').hidden = false;
     $('#upd').textContent = 'Diperbarui ' + new Date().toLocaleTimeString('id-ID'); render(); return true;
@@ -282,10 +326,13 @@ function render() {
   const all = EV.filter(e => e.tgl === d), day = all.filter(e => !e.del);
   const mt = e => (!f || e.form === f) && (!q || (e.pic + ' ' + e.nasabah).toLowerCase().includes(q));
   const list = day.filter(mt), tbl = (SHOWDEL ? all : day).filter(mt);
+  if (SK) tbl.sort((a, b) => SD * (SK === 'nom' ? a.nom - b.nom : String(a[SK]).localeCompare(String(b[SK]), 'id', { numeric: true })));
+  document.querySelectorAll('#thR th[data-k]').forEach(t => { t.textContent = t.textContent.replace(/ [▲▼]$/, '') + (t.dataset.k === SK ? (SD > 0 ? ' ▲' : ' ▼') : ''); });
   renderAch(day, q, d);
+  renderBelum(day, q);
   const k = [['Check-in', day.length], ['PIC aktif', new Set(day.map(e => e.crm)).size], ['Plan masuk', day.filter(e => e.form === 'Plan Pagi').length],
     ['Realisasi masuk', day.filter(e => e.form === 'Realisasi').length], ['Tidak masuk kerja', day.filter(e => e.absen).length],
-    ['Total nominal RWO', rp(day.filter(e => e.rwo).reduce((s, e) => s + e.nom, 0))], ['Check-in terakhir', day.length ? day[0].t.slice(11, 16) : '-']];
+    ['Total nominal RWO', rp(day.filter(e => e.rwo).reduce((s, e) => s + e.nom, 0))], ['Check-in terakhir', day.length ? day[0].t.slice(11, 16) : '-'], ['Akurasi lokasi > ' + ACC + ' m', day.filter(e => e.acc > ACC).length]];
   $('#kpi').replaceChildren(...k.map(([l, v]) => { const c = h('div', null, { className: 'card' }); c.append(h('span', l), h('b', v)); return c; }));
 
   const days = [...Array(7)].map((_, i) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(new Date(Date.now() - (6 - i) * 864e5)));
@@ -297,7 +344,7 @@ function render() {
     const tr = h('tr'), td = (...n) => { const c = h('td'); c.append(...n); tr.append(c); };
     if (e.del) tr.className = 'dl';
     td(e.t.slice(11, 16)); td(e.pic); td(e.crm); td(e.form); td(e.nasabah, ...(e.del ? [h('span', 'dihapus', { className: 'tag' })] : e.edt ? [h('span', 'diedit', { className: 'tag' })] : [])); td(e.ket); td(e.nom ? rp(e.nom) : '-');
-    td(link(e.maps, 'Peta')); td(link(e.file, 'Buka'));
+    td(link(e.maps, 'Peta'), ...(e.acc > 0 ? [h('span', '±' + Math.round(e.acc) + ' m', { className: e.acc > ACC ? 'tag w' : 'tag' })] : [])); td(link(e.file, 'Buka'));
     if (EDIT) { const b = h('button', e.del ? 'Pulihkan' : 'Edit', { type: 'button', className: 'g' }); b.onclick = () => e.del ? restore(e) : openEdit(e); td(b); }
     return tr;
   }) : [(() => { const tr = h('tr'), c = h('td', 'Belum ada data untuk filter ini.'); c.colSpan = 9; tr.append(c); return tr; })()]));
@@ -306,7 +353,7 @@ function render() {
   layer.clearLayers(); const pts = [];
   list.forEach(e => { if (isNaN(+e.lat) || e.lat === '' || e.lng === '' || isNaN(+e.lng) || Math.abs(+e.lat) > 90 || Math.abs(+e.lng) > 180) return; pts.push([+e.lat, +e.lng]);
     const p = popup(e);
-    const m = L.circleMarker([+e.lat, +e.lng], { radius: 8, color: '#fff', weight: 2, fillOpacity: .95, fillColor: e.form === 'Plan Pagi' ? '#1D4ED8' : '#0B6E4F' })
+    const m = L.circleMarker([+e.lat, +e.lng], { radius: 8, color: e.acc > ACC ? '#E8590C' : '#fff', weight: e.acc > ACC ? 3 : 2, fillOpacity: .95, fillColor: e.form === 'Plan Pagi' ? '#1D4ED8' : '#0B6E4F' })
       .bindPopup(p.box, { maxWidth: 300, maxHeight: 430 }).addTo(layer);
     if (p.open) m.on('popupopen', p.open); });
   if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 16 });
@@ -314,7 +361,12 @@ function render() {
 }
 
 $('#login').onsubmit = async ev => { ev.preventDefault(); pin = $('#pin').value; $('#dt').value = todayStr(); if (await load()) sessionStorage.setItem('pin', pin); };
-['dt', 'ff', 'q'].forEach(i => $('#' + i).addEventListener('input', render));
+['ff', 'q'].forEach(i => $('#' + i).addEventListener('input', render));
+const setDays = n => { DAYS = n; if (![...$('#rg').options].some(o => +o.value === n)) $('#rg').append(new Option(n + ' hari', n)); $('#rg').value = n; };
+$('#dt').addEventListener('input', () => { const need = Math.floor((Date.parse(todayStr()) - Date.parse($('#dt').value)) / 864e5) + 1; if (need > DAYS) { setDays(Math.min(62, need)); load(); } else render(); });
+$('#rg').onchange = () => { DAYS = +$('#rg').value; load(); };
+$('#ex').onclick = exportCsv;
+$('#thR').onclick = ev => { const k = ev.target.dataset && ev.target.dataset.k; if (!k) return; SD = SK === k ? -SD : 1; SK = k; render(); };
 $('#rf').onclick = load;
 $('#ed').onclick = () => setEdit(!EDIT);
 $('#sd').onchange = () => { SHOWDEL = $('#sd').checked; load(); };
