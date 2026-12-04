@@ -103,17 +103,28 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 #overview .rate-badge[data-level=high]{background:#d7f3e4;color:#125a39}
 #overview .ov-stacked{display:none}
 #overview .map-panel{grid-column:1/-1}
-@media(max-width:950px){
- #overview .ov-scroll{border:0}#overview #ovTable{display:none}
- #overview .ov-stacked{display:grid;gap:9px}
- #overview .staff-card{min-width:0;border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px}
- #overview .staff-card summary{display:flex;align-items:center;justify-content:space-between;gap:8px;overflow-wrap:anywhere;background:var(--wash)}
- #overview .staff-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px;margin-top:8px}
- #overview .metric-group{min-width:0;border:1px solid var(--line);border-radius:8px;padding:7px}
- #overview .metric-group h3{font-size:13px;margin:0 0 5px;color:var(--navy)}
- #overview .metric-group dl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px}
- #overview .metric-group dd{margin:0;text-align:right}
-}
+#overview .activity-select{min-width:160px;flex:1.2}
+#overview #ovActivities{cursor:pointer;font-weight:750;border-color:var(--accent);color:var(--accent);background:var(--wash)}
+#overview #ovActivities[data-active=true]{background:var(--accent);color:white}
+#overview #ovActivities option{background:white;color:var(--ink)}
+#overview #ovActivities:focus-visible{outline:3px solid #e9a427;outline-offset:2px}
+#overview .recap-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#overview .recap-head h2{margin:0}#overview #ovTableHint{font-size:12px;color:#52667c}
+#overview .ov-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-color:var(--accent) var(--wash)}
+#overview #ovTable{display:table;font-size:13px}
+#overview .ov-scroll[data-mode=all] #ovTable{min-width:var(--table-min,1200px);table-layout:fixed}
+#overview .ov-scroll[data-mode=all] #ovTable .person{width:180px}
+#overview .ov-scroll[data-mode=all] #ovTable .unit-col{width:90px}
+#overview .ov-scroll[data-mode=filtered]{overflow-x:hidden}
+#overview .ov-scroll[data-mode=filtered] #ovTable{width:100%;min-width:0}
+#overview .ov-scroll[data-mode=filtered] #ovTable .person{width:28%}
+#overview .ov-scroll[data-mode=filtered] #ovTable .unit-col{width:18%}
+#overview .ov-scroll[data-mode=filtered] td,#overview .ov-scroll[data-mode=filtered] th{padding:10px 5px;overflow-wrap:anywhere;word-break:normal}
+#overview[data-role=crm] .ov-scroll[data-mode=filtered] #ovTable .person{width:22%}
+#overview #ovTable tbody tr:hover td{background:var(--wash)}
+#overview #ovTable td.group-start,#overview #ovTable th.group-start{border-left:1px solid var(--line)}
+#overview #ovTable .group-total{background:var(--accent);color:white}
+@media(max-width:600px){#overview #ovTable{font-size:11px}#overview .ov-scroll[data-mode=filtered] td,#overview .ov-scroll[data-mode=filtered] th{padding:8px 3px}#overview .rate-badge{padding:3px 2px}#overview .activity-select{min-width:140px}}
 #overview .panel-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}#overview .panel-bar h2{margin:0}
 #overview #ovMap{height:410px;background:#e6eef2;border-radius:10px;z-index:0}
 #overview .map-panel:fullscreen,#overview .map-panel.expanded{background:white;display:flex;flex-direction:column;border-radius:0}#overview .map-panel.expanded{position:fixed;inset:0;z-index:1900}
@@ -140,12 +151,13 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 <section class="filters" aria-label="Filter dashboard">
  <details class="date-box"><summary id="ovDates">Tanggal</summary><div><label>Dari<input type="date" id="ovFrom"></label><label>Sampai<input type="date" id="ovTo"></label><button id="ovApply">Terapkan</button></div></details>
  <label id="ovUnitLabel">Unit<select id="ovUnit"></select></label><label><span id="ovRole"></span><select id="ovPerson"></select></label>
- <label>Jenis kegiatan<select id="ovStage"><option value="">Plan dan Realisasi</option><option value="p">Plan</option><option value="r">Realisasi</option></select></label>
+ <label class="activity-select">Jenis Aktivitas<select id="ovActivities" data-active="false" aria-label="Jenis Aktivitas"><option value="-1">Semua aktivitas</option></select></label>
+ <label>Jenis Report<select id="ovStage"><option value="">Plan dan Realisasi</option><option value="p">Plan</option><option value="r">Realisasi</option></select></label>
  <button id="ovReload">Muat ulang</button>
 </section>
 <p id="ovStatus" role="status"></p>
 <div class="overview-grid">
- <section class="panel-ov recap"><h2>Rekap per petugas</h2><div class="ov-scroll"><table id="ovTable"></table><div id="ovStack" class="ov-stacked"></div></div></section>
+ <section class="panel-ov recap"><div class="recap-head"><h2 id="ovRecapTitle">Klasemen Realisasi Kegiatan Harian</h2><span id="ovTableHint" aria-live="polite"></span></div><div class="ov-scroll" id="ovTableWrap" data-mode="all" tabindex="0" aria-label="Tabel rekap per petugas"><table id="ovTable" aria-labelledby="ovRecapTitle"></table></div></section>
  <section class="panel-ov map-panel" id="ovMapPanel"><div class="panel-bar"><h2>Peta check-in</h2><button id="ovFull" aria-pressed="false">Layar penuh</button></div><div id="ovMap" aria-label="Peta lokasi check-in"></div><div class="legend"><span><i></i>Plan</span><span><i></i>Realisasi</span><span id="ovMapStatus"></span></div></section>
  <section class="panel-ov line-panel"><h2>Tren check-in realisasi</h2><div class="chart-scroll" id="ovChart"></div></section>
  <div class="ov-ranks">
@@ -490,12 +502,20 @@ const cash=n=>'Rp '+nf.format(n), rate=(p,r)=>p?r/p*100:null;
 const formatRate=n=>n===null?'—':nf.format(n)+'%';
 const joinKey=(t,n,s)=>JSON.stringify([String(t||'').replace(/ (\d):/,' 0$1:'),String(n??'').trim(),s]);
 const limit=366;
-let raw=null, events=[], map, markers, serial=0, range=[today,today];
+let raw=null, events=[], map, markers, serial=0, range=[today,today], activity=-1;
 el('Title').textContent='Dashboard '+role;
 document.title='Dashboard '+role+' · PNM Cabang Garut';
 el('Role').textContent=role;
 el('Home').href=root.dataset.home;
 el('From').value=el('To').value=today;
+const activitySelect=el('Activities');
+activitySelect.replaceChildren(new Option('Semua aktivitas','-1'),...categories.map((label,index)=>new Option(label,String(index))));
+activitySelect.value='-1';
+activitySelect.onchange=()=>{
+ activity=Number(activitySelect.value);
+ activitySelect.dataset.active=String(activity>=0);
+ renderRecap();
+};
 function options(id,values,placeholder){
  const select=el(id), value=select.value;
  select.replaceChildren(new Option(placeholder,''),...[...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id')).map(x=>new Option(x,x)));
@@ -559,21 +579,35 @@ function buildTable(scope){
   }
  }
  const stat=x=>crm?rate(x.pn,x.rn):rate(x.p,x.r);
- const records=[...grouped.values()].sort((a,b)=>(stat(b.total)??-1)-(stat(a.total)??-1)||a.name.localeCompare(b.name,'id'));
- const table=el('Table'), head=document.createElement('thead'), groupRow=document.createElement('tr'), detailRow=document.createElement('tr');
+ const selected=activity>=0, visible=selected?[activity]:categories.map((_,i)=>i).concat(categories.length);
+ const entryFor=(record,i)=>i===categories.length?record.total:record.cats[i];
+ const sortEntry=record=>selected?record.cats[activity]:record.total;
+ const achievement=record=>stat(sortEntry(record));
+ const records=[...grouped.values()].sort((a,b)=>{
+  const av=achievement(a)??-Infinity,bv=achievement(b)??-Infinity;
+  if(av!==bv)return bv>av?1:-1;
+  if(selected){const difference=sortEntry(b)[crm?'rn':'r']-sortEntry(a)[crm?'rn':'r'];if(difference)return difference}
+  return a.name.localeCompare(b.name,'id');
+ });
+ const table=el('Table'), wrap=el('TableWrap'), head=document.createElement('thead'), groupRow=document.createElement('tr'), detailRow=document.createElement('tr');
  const columns=crm?['Plan NOA','Plan Rp','Realisasi NOA','Realisasi Rp','% Nominal']:['Plan','Realisasi','%'];
+ wrap.dataset.mode=selected?'filtered':'all';
+ wrap.style.setProperty('--table-min',(Math.max(crm?1120:1050,180+(role==='AOM'?90:0)+visible.length*columns.length*(crm?108:72)))+'px');
+ wrap.scrollLeft=0;
+ el('RecapTitle').textContent='Klasemen Realisasi Kegiatan Harian';
+ el('TableHint').textContent=selected?'Urut: % pencapaian tertinggi → terendah':'Urut: % Total tertinggi → terendah · Geser tabel ke kanan untuk melihat seluruh kolom';
  const th=(row,label,props)=>row.append(Object.assign(text('th',label),props||{}));
- th(groupRow,role,{rowSpan:2,className:'person'});
- if(role==='AOM')th(groupRow,'Unit',{rowSpan:2,className:'unit-col'});
- for(const name of [...categories,'Total']){
-  th(groupRow,name,{colSpan:columns.length,scope:'colgroup'});
-  columns.forEach(c=>th(detailRow,c,{scope:'col'}));
+ th(groupRow,role,{rowSpan:2,className:'person',scope:'col'});
+ if(role==='AOM')th(groupRow,'Unit',{rowSpan:2,className:'unit-col',scope:'col'});
+ for(const i of visible){
+  const isTotal=i===categories.length;
+  th(groupRow,isTotal?'Total':categories[i],{colSpan:columns.length,scope:'colgroup',className:'group-start'+(isTotal?' group-total':'')});
+  columns.forEach((c,j)=>th(detailRow,c,{scope:'col',className:j===0?'group-start':''}));
  }
  head.append(groupRow,detailRow);
- const body=document.createElement('tbody'), cards=[];
+ const body=document.createElement('tbody');
  const badge=value=>{
-  const span=text('span',formatRate(value));
-  span.className='rate-badge';
+  const span=text('span',formatRate(value));span.className='rate-badge';
   span.dataset.level=value===null?'none':value>=100?'high':value>=70?'mid':'low';
   return span;
  };
@@ -581,35 +615,23 @@ function buildTable(scope){
   const tr=document.createElement('tr');
   tr.append(Object.assign(text('td',record.name),{className:'person'}));
   if(role==='AOM')tr.append(text('td',record.unit));
-  const card=Object.assign(document.createElement('details'),{className:'staff-card'});
-  const summary=document.createElement('summary');
-  summary.append(text('span',role==='AOM'?record.name+' · '+record.unit:record.name),badge(stat(record.total)));
-  const grid=Object.assign(document.createElement('div'),{className:'staff-metrics'});
-  card.append(summary,grid);
-  [...record.cats,record.total].forEach((entry,i)=>{
-   const isTotal=i===categories.length;
+  for(const i of visible){
+   const entry=entryFor(record,i),isTotal=i===categories.length;
    const values=crm?[entry.p,cash(entry.pn),entry.r,cash(entry.rn),formatRate(stat(entry))]:[entry.p,entry.r,formatRate(stat(entry))];
-   const metric=Object.assign(document.createElement('section'),{className:'metric-group'});
-   const list=document.createElement('dl');
    values.forEach((value,j)=>{
-    const highlight=isTotal&&j===values.length-1;
-    const cell=document.createElement('td'), dd=document.createElement('dd');
-    if(isTotal)cell.className='total';
-    if(highlight){cell.append(badge(stat(entry)));dd.append(badge(stat(entry)))}
-    else{cell.textContent=value;dd.textContent=value}
-    tr.append(cell);list.append(text('dt',columns[j]),dd);
+    const cell=document.createElement('td');
+    cell.className=[isTotal?'total':'',j===0?'group-start':''].filter(Boolean).join(' ');
+    if((selected||isTotal)&&j===values.length-1)cell.append(badge(stat(entry)));else cell.textContent=value;
+    tr.append(cell);
    });
-   metric.append(text('h3',isTotal?'Total':categories[i]),list);grid.append(metric);
-  });
-  body.append(tr);cards.push(card);
+  }
+  body.append(tr);
  }
  if(!records.length){
-  const message='Belum ada data untuk filter ini.', tr=document.createElement('tr');
-  tr.append(Object.assign(text('td',message),{colSpan:(role==='AOM'?2:1)+(categories.length+1)*columns.length}));
-  body.append(tr);cards.push(text('p',message));
+  const tr=document.createElement('tr');
+  tr.append(Object.assign(text('td','Belum ada data untuk filter ini.'),{colSpan:(role==='AOM'?2:1)+visible.length*columns.length}));body.append(tr);
  }
  table.replaceChildren(head,body);
- el('Stack').replaceChildren(...cards);
  return records;
 }
 function ranks(records){
@@ -649,14 +671,19 @@ function drawMap(scope){
  if(points.length)map.fitBounds(points,{padding:[24,24],maxZoom:16});else map.setView([-7.22,107.9],11);
  el('MapStatus').textContent=points.length?nf.format(points.length)+' titik':'Belum ada titik';
 }
+function renderRecap(){
+ if(!raw)return;
+ const scope=dataScope(), shown=scope.filter(e=>!el('Stage').value||e.stage===el('Stage').value);
+ const active=new Set(shown.map(e=>JSON.stringify([e.code||e.name,role==='AOM'?e.unit:''])));
+ ranks(buildTable(scope.filter(e=>active.has(JSON.stringify([e.code||e.name,role==='AOM'?e.unit:''])))));
+}
 function render(){
  if(!raw)return;
  const day=events.filter(dates);
  options('Unit',day.flatMap(e=>crm?e.lines.map(r=>r.Unit):[e.unit]),'Semua unit');
  options('Person',day.filter(e=>unitMatch(e,el('Unit').value)).map(e=>e.name),'Semua '+role);
  const scope=dataScope(), shown=scope.filter(e=>!el('Stage').value||e.stage===el('Stage').value);
- const active=new Set(shown.map(e=>JSON.stringify([e.code||e.name,role==='AOM'?e.unit:''])));
- ranks(buildTable(scope.filter(e=>active.has(JSON.stringify([e.code||e.name,role==='AOM'?e.unit:''])))));
+ renderRecap();
  chart(shown);drawMap(shown);
 }
 async function load(){
