@@ -66,12 +66,12 @@ tr.dl td{color:#8A968F;text-decoration:line-through}
 </style>
 </head>
 <body>
-<form id="login" class="card">
+<div id="login" class="card">
   <h1>Dashboard Monitoring</h1>
-  <label>PIN Admin<input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required style="width:100%;margin-top:4px"></label>
+  <p id="lmsg">Memuat data...</p>
   <div class="err" id="lerr" hidden></div>
-  <button>Masuk</button>
-</form>
+  <button id="retry" type="button" hidden>Coba lagi</button>
+</div>
 
 <main id="app" hidden>
   <div class="top">
@@ -85,7 +85,6 @@ tr.dl td{color:#8A968F;text-decoration:line-through}
       <button id="ex" type="button" class="g">Ekspor CSV</button>
       <button id="ed" type="button" class="g">Mode edit</button>
       <label id="sdW" hidden><input type="checkbox" id="sd" style="min-height:0"> Tampilkan data dihapus</label>
-      <button id="lo" type="button" class="g">Keluar</button>
     </div>
   </div>
   <div class="kpi" id="kpiN"></div>
@@ -118,7 +117,7 @@ const API = 'https://script.google.com/macros/s/AKfycbz3jgrMEIazgH998ecNhrimsC9G
 const $ = s => document.querySelector(s);
 const rp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 const todayStr = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(new Date());
-let EV = [], map, layer, pin = sessionStorage.getItem('pin') || '', EDIT = false, SHOWDEL = false, et, DAYS = 7, SK = '', SD = 1;
+let EV = [], map, layer, EDIT = false, SHOWDEL = false, et, DAYS = 7, SK = '', SD = 1;
 const ACC = 100;
 
 function h(tag, text, attrs) {
@@ -155,7 +154,7 @@ async function loadFoto(e, ph) {
   try {
     if (!FOTO[e.file]) {
       ph.textContent = 'Memuat foto...';
-      const j = await (await fetch(API + '?action=foto&pin=' + encodeURIComponent(pin) + '&url=' + encodeURIComponent(e.file))).json();
+      const j = await (await fetch(API + '?action=foto&url=' + encodeURIComponent(e.file))).json();
       if (!j.ok) throw new Error(j.error);
       FOTO[e.file] = j.data;
     }
@@ -215,7 +214,7 @@ const FP = [['Nama Nasabah'], ['Unit'], ['Kelompok'], ['Sisa OS', 'n'], ['Rencan
 const FA = [['Absensi', 's'], ['Keterangan Tidak Hadir']];
 const opts = k => [...new Set(EV.flatMap(x => x.rows.map(r => r[k])).filter(v => v !== '' && v != null))];
 async function adm(op, e, row, changes, alasan) {
-  const r = await (await fetch(API, { method: 'POST', body: JSON.stringify({ type: 'admin', pin, op, sheet: e.sh, id: row['ID'], changes, alasan }) })).json();
+  const r = await (await fetch(API, { method: 'POST', body: JSON.stringify({ type: 'admin', op, sheet: e.sh, id: row['ID'], changes, alasan }) })).json();
   if (!r.ok) throw new Error(r.error);
 }
 function setEdit(v) {
@@ -314,11 +313,11 @@ function renderAch(day, q, tgl) {
 
 async function load() {
   try {
-    const j = await (await fetch(API + '?action=dash&days=' + DAYS + '&deleted=' + (SHOWDEL ? 1 : 0) + '&pin=' + encodeURIComponent(pin))).json();
+    const j = await (await fetch(API + '?action=dash&days=' + DAYS + '&deleted=' + (SHOWDEL ? 1 : 0))).json();
     if (!j.ok) throw new Error(j.error);
     EV = normalize(j); $('#login').hidden = true; $('#app').hidden = false;
     $('#upd').textContent = 'Diperbarui ' + new Date().toLocaleTimeString('id-ID'); render(); return true;
-  } catch (e) { $('#lerr').hidden = false; $('#lerr').textContent = e.message; return false; }
+  } catch (e) { if ($('#app').hidden) { $('#lmsg').textContent = 'Dashboard belum bisa dibuka'; $('#retry').hidden = false; } $('#lerr').hidden = false; $('#lerr').textContent = 'Gagal memuat data: ' + e.message; return false; }
 }
 
 function render() {
@@ -360,7 +359,7 @@ function render() {
   setTimeout(() => map.invalidateSize(), 50);
 }
 
-$('#login').onsubmit = async ev => { ev.preventDefault(); pin = $('#pin').value; $('#dt').value = todayStr(); if (await load()) sessionStorage.setItem('pin', pin); };
+$('#retry').onclick = () => { $('#lerr').hidden = true; $('#retry').hidden = true; $('#lmsg').textContent = 'Memuat data...'; load(); };
 ['ff', 'q'].forEach(i => $('#' + i).addEventListener('input', render));
 const setDays = n => { DAYS = n; if (![...$('#rg').options].some(o => +o.value === n)) $('#rg').append(new Option(n + ' hari', n)); $('#rg').value = n; };
 $('#dt').addEventListener('input', () => { const need = Math.floor((Date.parse(todayStr()) - Date.parse($('#dt').value)) / 864e5) + 1; if (need > DAYS) { setDays(Math.min(62, need)); load(); } else render(); });
@@ -370,9 +369,8 @@ $('#thR').onclick = ev => { const k = ev.target.dataset && ev.target.dataset.k; 
 $('#rf').onclick = load;
 $('#ed').onclick = () => setEdit(!EDIT);
 $('#sd').onchange = () => { SHOWDEL = $('#sd').checked; load(); };
-$('#lo').onclick = () => { sessionStorage.removeItem('pin'); location.reload(); };
 setInterval(() => { if (!$('#app').hidden && !$('#md') && !(map && map.getPane('popupPane').childElementCount)) load(); }, 60000);
-if (pin) { $('#dt').value = todayStr(); load(); }
+$('#dt').value = todayStr(); load();
 </script>
 </body>
 </html>
