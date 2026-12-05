@@ -163,6 +163,10 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 <p id="ovStatus" role="status"></p>
 <div class="overview-grid">
  <section class="panel-ov recap"><div class="recap-head"><h2 id="ovRecapTitle">Klasemen Realisasi Kegiatan Harian</h2><span id="ovTableHint" aria-live="polite"></span></div><div class="ov-scroll" id="ovTableWrap" data-mode="all" tabindex="0" aria-label="Tabel rekap per petugas"><table id="ovTable" aria-labelledby="ovRecapTitle"></table></div></section>
+ <section class="panel-ov recap"><h2>Analisis Plan Phase Out</h2>
+ <div id="ovPOChart"></div><h3>Plan belum terealisasi hari ini</h3><p id="ovPODay"></p>
+ <div style="overflow-x:auto"><table><thead><tr><th>PIC</th><th>Nasabah</th><th>Unit</th><th>Tindak lanjut</th></tr></thead><tbody id="ovPOList"></tbody></table></div>
+ <h3>Rasio PIC bulanan</h3><div id="ovPOMonth"></div></section>
  <section class="panel-ov map-panel" id="ovMapPanel"><div class="panel-bar"><h2>Peta check-in</h2><button id="ovFull" aria-pressed="false">Layar penuh</button></div><div id="ovMap" aria-label="Peta lokasi check-in"></div><div class="legend"><span><i></i>Plan</span><span><i></i>Realisasi</span><span id="ovMapStatus"></span></div></section>
  <section class="panel-ov line-panel"><h2>Tren check-in realisasi</h2><div class="chart-scroll" id="ovChart"></div></section>
  <div class="ov-ranks">
@@ -780,6 +784,33 @@ function renderRecap(){
  const active=new Set(shown.map(e=>JSON.stringify([crm?norm(e.name):(e.code||e.name),role==='AOM'?e.unit:''])));
  ranks(buildTable(scope.filter(e=>active.has(JSON.stringify([crm?norm(e.name):(e.code||e.name),role==='AOM'?e.unit:''])))));
 }
+function renderPhaseOut(){
+ const data=raw.analysis,chart=el('POChart'),list=el('POList'),month=el('POMonth');
+ chart.replaceChildren();list.replaceChildren();month.replaceChildren();el('PODay').textContent='';
+ if(!data){chart.textContent='Perbarui backend CRM untuk memuat analisis Phase Out.';return}
+ const allowed=r=>(!selectedPics.size||selectedPics.has(r.pic))&&(!el('Unit').value||identity(r.unit)===identity(el('Unit').value));
+ const groups=data.groups.filter(allowed),period=groups.filter(r=>r.date>=range[0]&&r.date<=range[1]);
+ const plan=period.reduce((s,r)=>s+r.plan,0),done=period.reduce((s,r)=>s+r.done,0);
+ chart.append(text('p',range.join(' – ')+' · '+done+' dari '+plan+' NOA terealisasi pada tanggal plan Excel · '+formatRate(rate(plan,done))));
+ const bar=document.createElement('progress');bar.max=plan||1;bar.value=done;bar.style.cssText='width:100%;height:22px;accent-color:#16765a';bar.setAttribute('aria-label','Rasio realisasi plan Phase Out');chart.append(bar);
+ el('PODay').textContent=data.today+' WIB';
+ for(const r of data.pending.filter(allowed)){
+  const tr=document.createElement('tr'),note=r.status==='reschedule'?'Reschedule '+r.next+' · '+r.reason:r.status==='sudah'?'Dilaporkan sudah diinput; menunggu transaksi cocok':r.status==='belum'?'Rencana input '+r.hour+' WIB':'Belum ada konfirmasi';
+  for(const v of [r.pic,r.name,r.unit,note])tr.append(text('td',v));list.append(tr);
+ }
+ if(!list.children.length){const tr=document.createElement('tr'),cell=text('td','Tidak ada nasabah tertunda pada pilihan ini.');cell.colSpan=4;tr.append(cell);list.append(tr)}
+ const totals=new Map();
+ for(const g of groups.filter(g=>g.date.startsWith(data.month)&&g.date<data.today)){
+  const t=totals.get(g.pic)||{pic:g.pic,done:0,plan:0};t.done+=g.done;t.plan+=g.plan;totals.set(g.pic,t);
+ }
+ const ranked=[...totals.values()].sort((a,b)=>b.done*a.plan-a.done*b.plan||a.pic.localeCompare(b.pic,'id'));
+ month.append(text('p',data.month+' · Berdasarkan tanggal plan yang sudah selesai, sampai dengan kemarin WIB.'));
+ if(!ranked.length){month.append(text('p','Belum ada plan yang memenuhi periode ini.'));return}
+ for(const [label,best] of [['Tertinggi',ranked[0]],['Terendah',ranked[ranked.length-1]]]){
+  const tied=ranked.filter(r=>r.done*best.plan===best.done*r.plan);
+  month.append(text('p',label+' · '+formatRate(rate(best.plan,best.done))+' · '+tied.map(r=>r.pic+' ('+r.done+'/'+r.plan+')').join(', ')));
+ }
+}
 function render(){
  if(!raw)return;
  const picks=[...selectedPics];
@@ -788,7 +819,7 @@ function render(){
  el('Unit').disabled=!picks.length;
  const scope=dataScope(), shown=scope.filter(e=>!el('Stage').value||e.stage===el('Stage').value);
  renderRecap();
- chart(shown);drawMap(shown);
+ chart(shown);drawMap(shown);renderPhaseOut();
 }
 async function load(){
  const id=++serial;
