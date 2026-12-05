@@ -72,7 +72,7 @@ input:disabled,select:disabled{background:#EEF1EF}
     <label>Kelompok<input name="kel" required></label>
     <div class="sec" data-tail></div>
   </div>
-  <button type="button" class="b" id="ci2">Check In</button>
+  <section id="poFollow" hidden><h2>Tindak lanjut Phase Out</h2><div id="poFields"></div></section><button type="button" class="b" id="ci2">Check In</button>
 </form>
 </main>
 
@@ -130,11 +130,13 @@ async function post(p) {
 /* alur Check In: validasi -> lokasi -> kirim */
 async function checkIn(btn, form, denyMsg, build, done) {
   if (API.startsWith('PASTE')) return dlg('URL Web App belum diisi pada index.html', 'err');
+  syncFollow();
   if (!form.reportValidity()) return;
   if(loaded && planDate!==new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(new Date())){await selectPIC();return dlg('Tanggal sudah berganti. Periksa kembali jadwal dan unit.','warn')}
   if(!loaded)return dlg('Pilih ulang PIC untuk memuat jadwal hari ini.','err');
   const clickTime=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date());
-  const reminder=clickTime>'18:00:00' && scheduled.length ? 'Gimana Ibu '+scheduled.map(r=>r.nama).join(', Ibu ')+' Sudah Done Belum?, Coba Follow Up Lagi Yuk' : '';
+  const outstanding=cardsPO.filter(c=>!c.box.hidden && c.yes.value==='ya' && c.status.value==='belum');
+  const reminder=clickTime>'18:00:00' && outstanding.length ? 'Gimana Ibu '+outstanding.map(c=>c.plan.nama).join(', Ibu ')+' Sudah Done Belum?, Coba Follow Up Lagi Yuk' : '';
   form.inert=true;
   btn.disabled = true; btn.textContent = 'Memproses...';
   try {
@@ -176,14 +178,14 @@ function fillNames(){
 }
 async function selectPIC(){
   const seq=++ticket, pic=$('#pic').value;
-  loaded=false;scheduled=[];fillNames();
+  loaded=false;scheduled=[];fillNames();makeFollow();
   $('#unit').replaceChildren(new Option('Pilih unit',''),...(units[pic]||[]).map(u=>new Option(u,u)));
   const list=$('#todayList');list.textContent=pic?'Memuat plan…':'';
   if(!pic)return;
   try{
     const data=await (await fetch(API+'?action=plan&pic='+encodeURIComponent(pic))).json();
     if(seq!==ticket)return;if(!data.ok||!data.date)throw Error('Periksa versi deployment CRM.');
-    scheduled=data.plan;planDate=data.date;loaded=true;fillNames();
+    scheduled=data.plan;planDate=data.date;loaded=true;fillNames();makeFollow();
     list.textContent=scheduled.length?'Ini yang kamu Plan kan P.O hari ini loh, jangan Lupa di Follow Up yaa':'Hari ini belum ada nasabah yang dijadwalkan untuk P.O.';
     for(const r of scheduled){const line=document.createElement('div');line.textContent=r.nama+' · Rp '+Number(r.os).toLocaleString('id-ID');list.append(line)}
   }catch(e){if(seq===ticket)list.textContent='Gagal memuat plan. Pilih ulang PIC. '+e.message}
@@ -201,12 +203,53 @@ $('#pn').onchange = () => {
     `Rencana: ${'Phase Out'}, Rp ${Number(p.os).toLocaleString('id-ID')}`].flatMap((t, k) => [k ? document.createElement('br') : '', t]));
 };
 
+let submitToken=crypto.randomUUID(), cardsPO=[];
+function addField(box,title,tag,choices){
+ const label=document.createElement('label'),control=document.createElement(tag);
+ label.append(document.createTextNode(title),control);box.append(label);
+ if(choices)control.replaceChildren(new Option('Pilih',''),...choices.map(([value,label])=>new Option(label,value)));
+ return control;
+}
+function makeFollow(){
+ const host=$('#poFields');host.replaceChildren();cardsPO=[];
+ for(const plan of scheduled.filter(p=>p.pending)){
+  const box=document.createElement('fieldset');host.append(box);
+  const yes=addField(box,'Apakah Plan Phase Out atas nama '+plan.nama+' akan terealisasi hari ini?','select',[['ya','Ya'],['tidak','Tidak']]);
+  const status=addField(box,'Status input','select',[['sudah','Sudah diinput'],['belum','Belum diinput']]);
+  const hour=addField(box,'Plan jam input (WIB)','select',Array.from({length:11},(_,i)=>{const h=(i+13)+':00';return [h,h]}));
+  const reason=addField(box,'Keterangan plan tidak terealisasi','textarea');
+  const next=addField(box,'Tanggal reschedule Plan Phase Out','input');next.type='date';
+  next.min=new Date(Date.parse(planDate)+86400000).toISOString().slice(0,10);
+  cardsPO.push({plan,box,yes,status,hour,reason,next});
+ }
+ syncFollow();
+}
+function syncFollow(){
+ const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date());
+ const linked=$('#kr').value==='Sesuai Plan Pagi'?PLAN[$('#pn').value]:null;
+ const closing=linked && $('#kv').value!=='Tidak dikunjungi' && $('#sA [name=jenis]').value==='Phase Out' && Number($('#sA [name=nominal]').value)>0;
+ let visible=false;
+ for(const c of cardsPO){
+  const show=clock>'12:00:00' && !(closing&&linked.key===c.plan.key);
+  c.box.hidden=!show;visible=visible||show;
+  for(const [input,on] of [[c.yes,true],[c.status,c.yes.value==='ya'],[c.hour,c.yes.value==='ya'&&c.status.value==='belum'],[c.reason,c.yes.value==='tidak'],[c.next,c.yes.value==='tidak']]){
+   input.disabled=!(show&&on);input.required=!input.disabled;input.parentElement.hidden=!on;
+  }
+ }
+ $('#poFollow').hidden=!visible;
+}
+function readFollow(){
+ return cardsPO.filter(c=>!c.box.hidden).map(c=>({key:c.plan.key,yes:c.yes.value,status:c.status.value,hour:c.hour.value,reason:c.reason.value,next:c.next.value}));
+}
+$('#fr').addEventListener('input',syncFollow);
+$('#fr').addEventListener('change',syncFollow);
+setInterval(syncFollow,15000);
 $('#ci2').onclick = e => checkIn(e.target, $('#fr'), 'REALISASI KUNJUNGAN TIDAK BISA DI SUBMIT, MOHON IJINKAN AKSES LOKASI',
   async loc => {
     const v = Object.fromEntries(new FormData($('#fr')));
     const sesuai = v.ketReal === 'Sesuai Plan Pagi', pl = sesuai ? PLAN[v.pn] : {};
     return {
-      type: 'realisasi', pic: v.pic.trim(), crm: v.crm, ketReal: v.ketReal,
+      type: 'realisasi', token:submitToken, planDate,planKey:pl.key||'',followup:readFollow(),pic: v.pic.trim(), crm: v.crm, ketReal: v.ketReal,
       nasabah: sesuai ? pl.nama : v.nama.trim(), unit: v.unit, planId: pl.id || '', kelompok: sesuai ? pl.kelompok : v.kel.trim(),
       os: pl.os ?? '', rencana: sesuai ? 'Phase Out' : '', ketKunjungan: v.kv || '', ketTidak: v.kt || '',
       nominal: v.nominal, jenis: v.jenis, tl: v.jenis === 'Phase Out' ? '' : (v.tl || '').trim(),
@@ -216,7 +259,7 @@ $('#ci2').onclick = e => checkIn(e.target, $('#fr'), 'REALISASI KUNJUNGAN TIDAK 
   reminder => {
     const late = jam() >= 18, pic = $('#fr [name=pic]').value, crm = $('#fr [name=crm]').value;
     $('#fr').reset(); $('#fr [name=pic]').value = pic; $('#fr [name=crm]').value = crm;
-    realSections();
+    submitToken=crypto.randomUUID();realSections();selectPIC();
     if(reminder)return dlg('Check In berhasil. '+reminder,'warn');
     late ? dlg('Form Berhasil di Submit, jangan lupa memeriksa kembali seluruh Inputan hari ini ya, HATI - HATI JURNAL GANTUNG', 'warn')
          : dlg('Form Berhasil di Submit, Silahkan Lanjutkan Aktivitas Berikut nya, SEMOGA CEPAT PECAH TELOR 💪');
