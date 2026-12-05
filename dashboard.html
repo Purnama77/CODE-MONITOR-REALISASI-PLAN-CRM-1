@@ -150,7 +150,7 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 #overview #ovTable thead .person{z-index:3;background:#fff0da}
 #overview #ovTable tbody tr:nth-child(even) .person{background:#f6f8fa}
 #overview .pic-filter{position:relative;min-width:150px;flex:1;font-size:12px;font-weight:700}#ovPicker{margin-top:4px}#ovSelection{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#overview .pic-panel{position:absolute;z-index:1110;top:100%;left:0;width:min(300px,82vw);padding:10px;background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px #172d482b}#ovChoices{max-height:38vh;overflow:auto}#overview #ovChoices label{display:flex;align-items:center;gap:8px;padding:5px;cursor:pointer}#overview #ovChoices input{min-height:0;width:17px;height:17px}
-#overview #ovTable .sort-button{min-height:34px;background:transparent;color:inherit;border:0;font:inherit;padding:3px 4px;cursor:pointer}#overview .sort-button:focus-visible{outline:2px solid currentColor}</style></head>
+#overview #ovTable .sort-button{min-height:34px;background:transparent;color:inherit;border:0;font:inherit;padding:3px 4px;cursor:pointer}#overview .sort-button:focus-visible{outline:2px solid currentColor}#overview #ovTable tfoot td,#overview #ovTable tfoot .person{background:#fff0da;color:#422507;font-weight:800;border-top:2px solid var(--accent)}</style></head>
 <body class="dashboard-page"><section id="overview" data-role="crm" data-home="https://script.google.com/macros/s/AKfycbx8RrhRuQdYw6srA_wKyRO0FtRT2hzQ9D8jVHWC-2zW8p2Wo8jyIR9oMg7dJTgKfYyieA/exec"><header class="overview-head"><div><span class="branch">PNM CABANG GARUT</span><h1 id="ovTitle"></h1></div><div class="head-actions"><a id="ovHome" target="_top">Menu utama</a><button id="ovExport">Ekspor Excel</button></div></header>
 <section class="filters" aria-label="Filter dashboard">
  <details class="date-box"><summary id="ovDates">Tanggal</summary><div><label>Dari<input type="date" id="ovFrom"></label><label>Sampai<input type="date" id="ovTo"></label><button id="ovApply">Terapkan</button></div></details>
@@ -703,7 +703,25 @@ function buildTable(scope){
   const tr=document.createElement('tr');
   tr.append(Object.assign(text('td','Belum ada data untuk filter ini.'),{colSpan:(role==='AOM'?2:1)+visible.length*columns.length}));body.append(tr);
  }
- table.replaceChildren(head,body);wrap.scrollLeft=oldScroll;
+ const foot=document.createElement('tfoot');
+ if(records.length){
+  const tr=document.createElement('tr');
+  tr.append(Object.assign(text('th','Total'),{scope:'row',className:'person'}));
+  if(role==='AOM')tr.append(text('td',''));
+  for(const i of visible){
+   let plan=0, real=0;
+   for(const record of records){
+    const entry=entryFor(record,i);
+    plan+=entry[field('p')];
+    real+=entry[field('r')];
+   }
+   const format=nominal?cash:value=>nf.format(value);
+   const totals={p:format(plan),r:format(real),pct:formatRate(rate(plan,real))};
+   reportKeys.forEach((key,j)=>tr.append(Object.assign(text('td',totals[key]),{className:j===0?'group-start':''})));
+  }
+  foot.append(tr);
+ }
+ table.replaceChildren(head,body,foot);wrap.scrollLeft=oldScroll;
  return records;
 }
 function ranks(records){
