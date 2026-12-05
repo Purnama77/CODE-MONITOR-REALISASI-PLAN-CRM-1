@@ -49,29 +49,15 @@ input:disabled,select:disabled{background:#EEF1EF}
 <body>
 <main>
 <div class="h"><b id="ttl"></b><span id="sub"></span></div>
-<nav aria-label="Pilih form"><a href="#plan" id="t1">Plan Pagi</a><a href="#realisasi" id="t2">Realisasi</a></nav>
+
 
 <!-- FORM 1: PLAN PAGI -->
-<form id="fp">
-  <label>Nama PIC<input name="pic" required autocomplete="name"></label>
-  <label>Kode CRM (angka saja)<input name="crm" inputmode="numeric" required data-crm><div class="e" hidden>Format penulisan Salah</div></label>
-  <label>Absensi Hari ini<select name="absensi" id="abs" required><option>Masuk Kerja</option><option>Sakit</option><option>Ijin</option><option>Cuti</option></select></label>
-  <div class="sec" id="absW" hidden>
-    <label>Keterangan tidak hadir<input name="ketAbsen" required></label>
-    <label><span id="bktL"></span><input name="bukti" type="file" accept="image/*" required></label>
-  </div>
-  <div class="sec" id="nasW">
-    <b>Plan Kunjungan (Data Nasabah)</b>
-    <div id="cards" class="sec"></div>
-    <button type="button" class="a" id="add">+ Tambah Nasabah</button>
-  </div>
-  <button type="button" class="b" id="ci1">Check In</button>
-</form>
+
 
 <!-- FORM 2: REALISASI -->
-<form id="fr" hidden>
-  <label>Nama PIC<input name="pic" required autocomplete="name"></label>
-  <label>Kode CRM (angka saja)<input name="crm" inputmode="numeric" required data-crm><div class="e" hidden>Format penulisan Salah</div></label>
+<form id="fr">
+  <label>Nama PIC<select id="pic" name="pic" required><option value="">Pilih PIC</option></select></label>
+  <div id="todayList" class="s" aria-live="polite"></div><label>Unit<select id="unit" name="unit" required><option value="">Pilih PIC dahulu</option></select></label><label>Kode CRM (angka saja)<input name="crm" inputmode="numeric" required data-crm><div class="e" hidden>Format penulisan Salah</div></label>
   <label>Keterangan Realisasi<select name="ketReal" id="kr" required><option value="">Pilih</option><option>Sesuai Plan Pagi</option><option>Diluar Plan Pagi</option></select></label>
   <div class="sec" id="sA" hidden>
     <label>Pilih Nama Nasabah<select name="pn" id="pn" required></select></label>
@@ -120,15 +106,7 @@ $$('[data-crm]').forEach(i => i.addEventListener('input', () => {
 }));
 
 /* navigasi */
-function route() {
-  const r = location.hash === '#realisasi';
-  $('#fp').hidden = r; $('#fr').hidden = !r;
-  $('#t1').classList.toggle('on', !r); $('#t2').classList.toggle('on', r);
-  $('#ttl').textContent = r ? 'Form Realisasi' : 'Form Plan Pagi';
-  $('#sub').textContent = r ? 'Isi hasil kunjungan hari ini' : 'Isi rencana kunjungan hari ini';
-  document.title = $('#ttl').textContent;
-}
-addEventListener('hashchange', route);
+$('#ttl').textContent=document.title='Form Realisasi CRM';$('#sub').textContent='Isi hasil kunjungan hari ini';
 
 /* foto -> JPEG terkompres */
 async function img(f) {
@@ -153,6 +131,11 @@ async function post(p) {
 async function checkIn(btn, form, denyMsg, build, done) {
   if (API.startsWith('PASTE')) return dlg('URL Web App belum diisi pada index.html', 'err');
   if (!form.reportValidity()) return;
+  if(loaded && planDate!==new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(new Date())){await selectPIC();return dlg('Tanggal sudah berganti. Periksa kembali jadwal dan unit.','warn')}
+  if(!loaded)return dlg('Pilih ulang PIC untuk memuat jadwal hari ini.','err');
+  const clickTime=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date());
+  const reminder=clickTime>'18:00:00' && scheduled.length ? 'Gimana Ibu '+scheduled.map(r=>r.nama).join(', Ibu ')+' Sudah Done Belum?, Coba Follow Up Lagi Yuk' : '';
+  form.inert=true;
   btn.disabled = true; btn.textContent = 'Memproses...';
   try {
     let loc;
@@ -160,54 +143,10 @@ async function checkIn(btn, form, denyMsg, build, done) {
     catch (e) { return dlg(e.code === 1 ? denyMsg : 'Lokasi tidak terbaca. Aktifkan GPS lalu coba lagi.', 'err'); }
     const p = await build(loc);
     await post(p);
-    done();
+    done(reminder);
   } catch (e) { dlg('Gagal mengirim: ' + e.message, 'err'); }
-  finally { btn.disabled = false; btn.textContent = 'Check In'; }
+  finally { form.inert=false;btn.disabled = false; btn.textContent = 'Check In'; }
 }
-
-/* ===== FORM PLAN PAGI ===== */
-function card() {
-  const d = document.createElement('div'); d.className = 'c';
-  d.innerHTML = `<div class="r"><h3></h3><button type="button" class="x">Hapus</button></div>
-  <label>Nama Nasabah<input data-k="nama" required></label>
-  <div class="g"><label>Unit<input data-k="unit" required></label><label>Kelompok<input data-k="kelompok" required></label></div>
-  <div class="g"><label>Sisa OS (Rp)<input data-k="os" type="number" min="0" step="1" inputmode="numeric" required></label>
-  <label>Rencana Tindakan<select data-k="tindakan" required><option value="">Pilih</option><option value="Cash In">a. Cash In</option><option value="Phase Out">b. Phase Out</option></select></label></div>
-  <label>Rencana Realisasi Nominal (Rp)<input data-k="nominal" type="number" min="0" step="1" inputmode="numeric" required></label>`;
-  d.querySelector('.x').onclick = () => { d.remove(); renum(); };
-  $('#cards').append(d); renum();
-}
-function renum() {
-  const cs = $$('#cards .c');
-  cs.forEach((c, i) => { c.querySelector('h3').textContent = 'Nasabah ' + (i + 1); c.querySelector('.x').hidden = cs.length < 2; });
-}
-$('#add').onclick = card;
-
-const BUKTI = { Sakit: 'Upload Bukti Surat Sakit', Cuti: 'Upload Bukti SS Pengajuan Cuti pada Aplikasi PNM Digi', Ijin: 'Upload Bukti SS Chat WA Permintaan Ijin kepada Pimpinan' };
-function absen() {
-  const m = $('#abs').value === 'Masuk Kerja';
-  sec($('#absW'), !m); sec($('#nasW'), m);
-  if (!m) $('#bktL').textContent = BUKTI[$('#abs').value];
-}
-$('#abs').onchange = absen;
-
-$('#ci1').onclick = e => checkIn(e.target, $('#fp'), 'PLAN TIDAK BISA DI SUBMIT, MOHON IJINKAN AKSES LOKASI',
-  async loc => {
-    const v = Object.fromEntries(new FormData($('#fp')));
-    const m = v.absensi === 'Masuk Kerja';
-    return {
-      type: 'plan', pic: v.pic.trim(), crm: v.crm, absensi: v.absensi, ketAbsen: m ? '' : v.ketAbsen.trim(),
-      bukti: m ? null : await img(v.bukti),
-      nasabah: m ? $$('#cards .c').map(c => Object.fromEntries($$('[data-k]', c).map(i => [i.dataset.k, i.value.trim()]))) : [],
-      loc
-    };
-  },
-  () => {
-    const pic = $('#fp [name=pic]').value, crm = $('#fp [name=crm]').value;
-    $('#fp').reset(); $('#cards').innerHTML = ''; card(); absen();
-    $('#fp [name=pic]').value = pic; $('#fp [name=crm]').value = crm;
-    dlg('Plan Pagi berhasil di submit. Semangat bertugas hari ini! 💪');
-  });
 
 /* ===== FORM REALISASI ===== */
 const TAIL = `<label>Nominal RWO (Rp)<input name="nominal" type="number" min="0" step="1" inputmode="numeric" required></label>
@@ -226,29 +165,40 @@ function realSections() {
   $$('#fr [data-tl]').forEach(t => { const j = $('[name=jenis]', t.parentElement); if (!t.closest('#sA,#sB').hidden) sec(t, j.value !== 'Phase Out'); });
   sec($('#ktW'), v === 'Sesuai Plan Pagi' && $('#kv').value === 'Tidak dikunjungi');
   $('#pm').hidden = true; $('#info').hidden = true;
-  if (v === 'Sesuai Plan Pagi') loadPlan();
+  fillNames();
 }
-async function loadPlan() {
-  const crm = $('#fr [name=crm]').value, pn = $('#pn'), pm = $('#pm');
-  pn.innerHTML = '<option value="">Pilih</option>'; PLAN = []; $('#info').hidden = true;
-  if (!/^\d+$/.test(crm) || API.startsWith('PASTE')) { pm.hidden = false; pm.textContent = 'Isi Kode CRM dengan benar untuk memuat Plan Pagi.'; return; }
-  pm.hidden = false; pm.style.color = '#4B5A52'; pm.textContent = 'Memuat Plan Pagi...';
-  try {
-    const j = await (await fetch(API + '?action=plan&crm=' + encodeURIComponent(crm))).json();
-    if (crm !== $('#fr [name=crm]').value) return;
-    PLAN = j.plan || [];
-    PLAN.forEach((p, i) => { const o = document.createElement('option'); o.value = i; o.textContent = p.nama; pn.append(o); });
-    pm.style.color = '#B42318';
-    if (PLAN.length) pm.hidden = true; else pm.textContent = 'Plan Pagi hari ini untuk Kode CRM ini tidak ditemukan.';
-  } catch (e) { pm.style.color = '#B42318'; pm.textContent = 'Gagal memuat Plan Pagi. Coba lagi.'; }
+let units={}, scheduled=[], ticket=0, loaded=false,planDate='';
+function fillNames(){
+  PLAN=scheduled.filter(r=>r.unit===$('#unit').value);
+  $('#pn').replaceChildren(new Option('Pilih nasabah',''),...PLAN.map((r,i)=>new Option(r.nama,String(i))));
+  $('#pm').hidden=!!PLAN.length || !$('#unit').value;
+  $('#pm').textContent='Tidak ada nasabah terjadwal untuk unit ini.';
 }
-$('#kr').onchange = realSections;
-$('#fr [name=crm]').addEventListener('change', loadPlan);
+async function selectPIC(){
+  const seq=++ticket, pic=$('#pic').value;
+  loaded=false;scheduled=[];fillNames();
+  $('#unit').replaceChildren(new Option('Pilih unit',''),...(units[pic]||[]).map(u=>new Option(u,u)));
+  const list=$('#todayList');list.textContent=pic?'Memuat plan…':'';
+  if(!pic)return;
+  try{
+    const data=await (await fetch(API+'?action=plan&pic='+encodeURIComponent(pic))).json();
+    if(seq!==ticket)return;if(!data.ok||!data.date)throw Error('Periksa versi deployment CRM.');
+    scheduled=data.plan;planDate=data.date;loaded=true;fillNames();
+    list.textContent=scheduled.length?'Ini yang kamu Plan kan P.O hari ini loh, jangan Lupa di Follow Up yaa':'Hari ini belum ada nasabah yang dijadwalkan untuk P.O.';
+    for(const r of scheduled){const line=document.createElement('div');line.textContent=r.nama+' · Rp '+Number(r.os).toLocaleString('id-ID');list.append(line)}
+  }catch(e){if(seq===ticket)list.textContent='Gagal memuat plan. Pilih ulang PIC. '+e.message}
+}
+$('#pic').onchange=selectPIC;$('#unit').onchange=()=>{fillNames();$('#info').hidden=true};$('#kr').onchange=realSections;
+async function initCRM(){
+ try{const j=await(await fetch(API+'?action=directory')).json();if(!j.units)throw Error('Perbarui deployment CRM.');
+ units=j.units;for(const n of Object.keys(units).sort())$('#pic').append(new Option(n,n));}
+ catch(e){dlg('Gagal memuat PIC. '+e.message,'err')}
+}
 $('#kv').onchange = () => sec($('#ktW'), $('#kv').value === 'Tidak dikunjungi');
 $('#pn').onchange = () => {
   const p = PLAN[$('#pn').value], i = $('#info'); i.hidden = !p; if (!p) return;
   i.replaceChildren(...[`Unit: ${p.unit}`, `Kelompok: ${p.kelompok}`, `Sisa OS: Rp ${Number(p.os).toLocaleString('id-ID')}`,
-    `Rencana: ${p.tindakan}, Rp ${Number(p.nominal).toLocaleString('id-ID')}`].flatMap((t, k) => [k ? document.createElement('br') : '', t]));
+    `Rencana: ${'Phase Out'}, Rp ${Number(p.os).toLocaleString('id-ID')}`].flatMap((t, k) => [k ? document.createElement('br') : '', t]));
 };
 
 $('#ci2').onclick = e => checkIn(e.target, $('#fr'), 'REALISASI KUNJUNGAN TIDAK BISA DI SUBMIT, MOHON IJINKAN AKSES LOKASI',
@@ -257,16 +207,17 @@ $('#ci2').onclick = e => checkIn(e.target, $('#fr'), 'REALISASI KUNJUNGAN TIDAK 
     const sesuai = v.ketReal === 'Sesuai Plan Pagi', pl = sesuai ? PLAN[v.pn] : {};
     return {
       type: 'realisasi', pic: v.pic.trim(), crm: v.crm, ketReal: v.ketReal,
-      nasabah: sesuai ? pl.nama : v.nama.trim(), unit: pl.unit || '', kelompok: sesuai ? pl.kelompok : v.kel.trim(),
-      os: pl.os ?? '', rencana: pl.tindakan || '', ketKunjungan: v.kv || '', ketTidak: v.kt || '',
+      nasabah: sesuai ? pl.nama : v.nama.trim(), unit: v.unit, planId: pl.id || '', kelompok: sesuai ? pl.kelompok : v.kel.trim(),
+      os: pl.os ?? '', rencana: sesuai ? 'Phase Out' : '', ketKunjungan: v.kv || '', ketTidak: v.kt || '',
       nominal: v.nominal, jenis: v.jenis, tl: v.jenis === 'Phase Out' ? '' : (v.tl || '').trim(),
       foto: await img(v.foto), waktu: jam() < 18 ? 'Sebelum 18:00' : 'Setelah 18:00', loc
     };
   },
-  () => {
+  reminder => {
     const late = jam() >= 18, pic = $('#fr [name=pic]').value, crm = $('#fr [name=crm]').value;
     $('#fr').reset(); $('#fr [name=pic]').value = pic; $('#fr [name=crm]').value = crm;
     realSections();
+    if(reminder)return dlg('Check In berhasil. '+reminder,'warn');
     late ? dlg('Form Berhasil di Submit, jangan lupa memeriksa kembali seluruh Inputan hari ini ya, HATI - HATI JURNAL GANTUNG', 'warn')
          : dlg('Form Berhasil di Submit, Silahkan Lanjutkan Aktivitas Berikut nya, SEMOGA CEPAT PECAH TELOR 💪');
   });
@@ -313,7 +264,7 @@ $('#fr').addEventListener('reset', () => setTimeout(() => $$('#fr [data-cam]').f
 $$('#fr [data-cam]').forEach(syncCam);
 
 /* mulai */
-card(); absen(); realSections(); route();
+realSections(); initCRM();
 </script>
 </body>
 </html>
