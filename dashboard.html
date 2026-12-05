@@ -498,7 +498,7 @@ document.querySelector('.crm-tools').addEventListener('toggle',e=>{
 (() => {
 const root=document.getElementById('overview'), el=id=>document.getElementById('ov'+id);
 const crm=root.dataset.role==='crm', pcr=root.dataset.role==='cro', role=crm?'CRM':pcr?'PCR':'AOM';
-const categories=crm?['Cash In','Phase Out']:pcr?['Cash In','Luhap','Phase Out','Plang','Lelang','Gugatan Sederhana']:['Canvasing','Follow Up Calon Nasabah','Collection'];
+let categories=crm?['Cash In','Phase Out']:pcr?['Cash In','Luhap','Phase Out','Plang','Lelang','Gugatan Sederhana']:['Canvasing','Follow Up Calon Nasabah','Collection'];
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(new Date());
 const text=(tag,value)=>Object.assign(document.createElement(tag),{textContent:value});
 const norm=x=>String(x??'').trim().toLowerCase().replace(/\s+/g,' ');
@@ -515,8 +515,14 @@ el('Role').textContent=role;
 el('Home').href=root.dataset.home;
 el('From').value=el('To').value=today;
 const activitySelect=el('Activities');
-activitySelect.replaceChildren(new Option('Semua aktivitas','-1'),...categories.map((label,index)=>new Option(label,String(index))));
-activitySelect.value='-1';
+function updateActivityOptions(){
+ if(crm)categories=el('Metric').value==='noa'?['Cash In','Phase Out','Tidak Bayar','Kunjungan lainnya']:['Cash In','Phase Out'];
+ if(activity>=categories.length)activity=-1;
+ activitySelect.replaceChildren(new Option('Semua aktivitas','-1'),...categories.map((label,index)=>new Option(label,String(index))));
+ activitySelect.value=String(activity);
+ activitySelect.dataset.active=String(activity>=0);
+}
+updateActivityOptions();
 activitySelect.onchange=()=>{
  activity=Number(activitySelect.value);
  activitySelect.dataset.active=String(activity>=0);
@@ -617,7 +623,13 @@ function buildTable(scope){
    categories.forEach((c,i)=>{if(found.has(norm(c)))group.cats[i][s]++});
   }else for(const r of rows){
    if(s==='r'&&!r['Nama Nasabah'])continue;
-   const i=categories.findIndex(c=>norm(c)===norm(r[s==='p'?'Rencana Tindakan':'Jenis RWO']));
+   const kind=norm(r[s==='p'?'Rencana Tindakan':'Jenis RWO']);
+   let i=categories.findIndex(c=>norm(c)===kind);
+   if(s==='r' && el('Metric').value==='noa'){
+    const visit=norm(r['Keterangan Kunjungan']);
+    if(visit==='tidak dikunjungi'||kind==='tidak dikunjungi')continue;
+    if(i<0 && visit==='dikunjungi')i=categories.indexOf('Kunjungan lainnya');
+   }
    if(i<0)continue;
    const amount=num(r[s==='p'?'Rencana Nominal':'Nominal RWO']);
    for(const target of [group.cats[i],group.total]){target[s]+=s==='p'?Number(r['Plan NOA']):1;target[s+'n']+=amount}
@@ -806,7 +818,8 @@ el('Export').onclick=()=>{
 };
 el('Apply').onclick=()=>{el('Apply').closest('details').open=false;load()};
 el('Reload').onclick=load;
-for(const id of ['Unit','Stage','Metric'])el(id).onchange=render;
+for(const id of ['Unit','Stage'])el(id).onchange=render;
+el('Metric').onchange=()=>{sortColumn=null;updateActivityOptions();render()};
 const panel=el('MapPanel'),full=el('Full');
 function fullState(){const on=document.fullscreenElement===panel||panel.classList.contains('expanded');full.textContent=on?'Keluar layar penuh':'Layar penuh';full.setAttribute('aria-pressed',on);setTimeout(()=>map?.invalidateSize(),80)}
 full.onclick=async()=>{if(document.fullscreenElement===panel){await document.exitFullscreen();return}if(panel.classList.contains('expanded'))panel.classList.remove('expanded');else try{await panel.requestFullscreen()}catch{panel.classList.add('expanded')}fullState()};
