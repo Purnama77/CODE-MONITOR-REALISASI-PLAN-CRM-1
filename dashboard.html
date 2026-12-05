@@ -149,11 +149,12 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
  .crm-tools{max-width:1524px;margin:0 auto 28px;padding:0 16px}.crm-tools>summary{cursor:pointer;color:#0a2f7a;font-weight:800;background:#fff;padding:12px 16px;border-radius:12px;border:1px solid #d5e1ed}#overview #ovTable .person{position:sticky;left:0;z-index:2;background:#fff;box-shadow:1px 0 var(--line)}
 #overview #ovTable thead .person{z-index:3;background:#fff0da}
 #overview #ovTable tbody tr:nth-child(even) .person{background:#f6f8fa}
+#overview .pic-filter{position:relative;min-width:150px;flex:1;font-size:12px;font-weight:700}#ovPicker{margin-top:4px}#ovSelection{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#overview .pic-panel{position:absolute;z-index:1110;top:100%;left:0;width:min(300px,82vw);padding:10px;background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px #172d482b}#ovChoices{max-height:38vh;overflow:auto}#overview #ovChoices label{display:flex;align-items:center;gap:8px;padding:5px;cursor:pointer}#overview #ovChoices input{min-height:0;width:17px;height:17px}
 </style></head>
 <body class="dashboard-page"><section id="overview" data-role="crm" data-home="https://script.google.com/macros/s/AKfycbx8RrhRuQdYw6srA_wKyRO0FtRT2hzQ9D8jVHWC-2zW8p2Wo8jyIR9oMg7dJTgKfYyieA/exec"><header class="overview-head"><div><span class="branch">PNM CABANG GARUT</span><h1 id="ovTitle"></h1></div><div class="head-actions"><a id="ovHome" target="_top">Menu utama</a><button id="ovExport">Ekspor Excel</button></div></header>
 <section class="filters" aria-label="Filter dashboard">
  <details class="date-box"><summary id="ovDates">Tanggal</summary><div><label>Dari<input type="date" id="ovFrom"></label><label>Sampai<input type="date" id="ovTo"></label><button id="ovApply">Terapkan</button></div></details>
- <label><span id="ovRole"></span><select id="ovPerson"></select></label><label id="ovUnitLabel">Unit<select id="ovUnit"></select></label>
+ <div class="pic-filter"><span id="ovRole">CRM</span><details id="ovPicker"><summary id="ovSelection" aria-label="Pilih nama CRM">Semua CRM</summary><div class="pic-panel"><button id="ovClear" type="button">Semua CRM</button><div id="ovChoices"></div></div></details></div><label id="ovUnitLabel">Unit<select id="ovUnit"></select></label>
  <label class="activity-select">Jenis Aktivitas<select id="ovActivities" data-active="false" aria-label="Jenis Aktivitas"><option value="-1">Semua aktivitas</option></select></label>
  <label>Jenis Report<select id="ovStage"><option value="">Plan dan Realisasi</option><option value="p">Plan</option><option value="r">Realisasi</option></select></label>
  <label>Tampilan Klasemen<select id="ovMetric"><option value="nominal">Nominal</option><option value="noa">NOA</option></select></label>
@@ -530,6 +531,25 @@ function event(src,stage,name,unit,code,lines,coordinates){
  return {src,stage,name,unit,code,lines,lat:coordinates[0],lng:coordinates[1],date:src.Tanggal,ts:src.Timestamp};
 }
 let directory={};
+const selectedPics=new Set();
+function updateChoices(){
+ const choices=el('Choices');choices.replaceChildren();
+ for(const name of selectedPics)if(!Object.hasOwn(directory,name))selectedPics.delete(name);
+ for(const name of Object.keys(directory).sort((a,b)=>a.localeCompare(b,'id'))){
+  const label=document.createElement('label'), box=document.createElement('input');
+  box.type='checkbox';box.value=name;box.checked=selectedPics.has(name);
+  label.append(box,document.createTextNode(name));choices.append(label);
+ }
+}
+el('Choices').onchange=e=>{
+ const box=e.target;
+ if(box.checked)selectedPics.add(box.value);else selectedPics.delete(box.value);
+ render();
+};
+el('Clear').onclick=()=>{selectedPics.clear();updateChoices();render()};
+document.addEventListener('click',e=>{if(!el('Picker').contains(e.target))el('Picker').open=false});
+el('Picker').addEventListener('keydown',e=>{if(e.key==='Escape'){el('Picker').open=false;el('Selection').focus()}});
+
 const identity=value=>String(value||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
 function rosterMatcher(real){
  const known=new Map(Object.keys(directory).map(n=>[identity(n),n]));
@@ -579,7 +599,7 @@ function dates(e){return e.date>=range[0]&&e.date<=range[1]}
 function unitMatch(e,u){return !u||(crm?e.lines.some(r=>identity(r.Unit)===identity(u)):e.unit===u)}
 function dataScope(){
  const day=events.filter(dates), u=el('Unit').value;
- return day.filter(e=>unitMatch(e,u)&&(!el('Person').value||e.name===el('Person').value));
+ return day.filter(e=>unitMatch(e,u)&&(!selectedPics.size||selectedPics.has(e.name)));
 }
 function buildTable(scope){
  const empty=()=>({p:0,r:0,pn:0,rn:0});
@@ -607,12 +627,9 @@ function buildTable(scope){
  const stat=x=>rate(x[field('p')],x[field('r')]);
  const selected=activity>=0, visible=selected?[activity]:categories.map((_,i)=>i).concat(categories.length);
  const entryFor=(record,i)=>i===categories.length?record.total:record.cats[i];
- const sortEntry=record=>selected?record.cats[activity]:record.total;
- const achievement=record=>stage?sortEntry(record)[field(stage)]:stat(sortEntry(record));
  const records=[...grouped.values()].sort((a,b)=>{
-  const av=achievement(a)??-Infinity,bv=achievement(b)??-Infinity;
+  const av=stat(a.total)??-Infinity,bv=stat(b.total)??-Infinity;
   if(av!==bv)return bv>av?1:-1;
-  if(selected){const difference=sortEntry(b)[field('r')]-sortEntry(a)[field('r')];if(difference)return difference}
   return a.name.localeCompare(b.name,'id');
  });
  const table=el('Table'), wrap=el('TableWrap'), head=document.createElement('thead'), groupRow=document.createElement('tr'), detailRow=document.createElement('tr');
@@ -621,7 +638,7 @@ function buildTable(scope){
  wrap.style.setProperty('--table-min',(Math.max(crm?1120:1050,180+(role==='AOM'?90:0)+visible.length*columns.length*(crm?108:72)))+'px');
  wrap.scrollLeft=0;
  el('RecapTitle').textContent='Klasemen Realisasi Kegiatan Harian';
- el('TableHint').textContent=stage?'Urut dari '+columns[0]+' tertinggi · '+(nominal?'Nominal':'NOA'):selected?'Urut: % pencapaian tertinggi → terendah':'Urut: % Total tertinggi → terendah · Geser tabel ke kanan untuk melihat seluruh kolom';
+ el('TableHint').textContent='Urut: % Total '+(nominal?'Nominal':'NOA')+' tertinggi → terendah';
  const th=(row,label,props)=>row.append(Object.assign(text('th',label),props||{}));
  th(groupRow,role,{rowSpan:2,className:'person',scope:'col'});
  if(role==='AOM')th(groupRow,'Unit',{rowSpan:2,className:'unit-col',scope:'col'});
@@ -707,11 +724,10 @@ function renderRecap(){
 }
 function render(){
  if(!raw)return;
- const day=events.filter(dates);
- options('Person',Object.keys(directory),'Semua CRM');
- const pic=el('Person').value;
- options('Unit',directory[pic]||[],pic?'Semua unit':'Pilih CRM dahulu');
- el('Unit').disabled=!pic;
+ const picks=[...selectedPics];
+ el('Selection').textContent=picks.length===0?'Semua CRM':picks.length===1?picks[0]:picks.length+' CRM dipilih';
+ options('Unit',picks.flatMap(n=>directory[n]||[]),picks.length?'Semua unit':'Pilih CRM dahulu');
+ el('Unit').disabled=!picks.length;
  const scope=dataScope(), shown=scope.filter(e=>!el('Stage').value||e.stage===el('Stage').value);
  renderRecap();
  chart(shown);drawMap(shown);
@@ -728,8 +744,7 @@ async function load(){
   const [payload,roster]=await Promise.all([fetchOverview(days,from,to),fetch(API+'?action=directory').then(r=>r.json())]);
   if(!roster.ok||!roster.units)throw Error('Direktori unit belum tersedia. Perbarui backend CRM.');
   if(id!==serial)return;
-  directory=roster.units;
-  if(id!==serial)return;
+  directory=roster.units;updateChoices();
   range=[from,to]; raw=payload; events=crm?fromCrm(raw):fromApps(raw);
   render();el('Export').disabled=false;
   el('Status').textContent='Diperbarui '+new Date().toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB';
@@ -745,7 +760,7 @@ el('Export').onclick=()=>{
 };
 el('Apply').onclick=()=>{el('Apply').closest('details').open=false;load()};
 el('Reload').onclick=load;
-for(const id of ['Unit','Person','Stage','Metric'])el(id).onchange=render;
+for(const id of ['Unit','Stage','Metric'])el(id).onchange=render;
 const panel=el('MapPanel'),full=el('Full');
 function fullState(){const on=document.fullscreenElement===panel||panel.classList.contains('expanded');full.textContent=on?'Keluar layar penuh':'Layar penuh';full.setAttribute('aria-pressed',on);setTimeout(()=>map?.invalidateSize(),80)}
 full.onclick=async()=>{if(document.fullscreenElement===panel){await document.exitFullscreen();return}if(panel.classList.contains('expanded'))panel.classList.remove('expanded');else try{await panel.requestFullscreen()}catch{panel.classList.add('expanded')}fullState()};
