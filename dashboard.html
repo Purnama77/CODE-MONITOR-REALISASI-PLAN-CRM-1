@@ -232,9 +232,9 @@ function normalize(d) {
     const k = r['Timestamp'] + '|' + r['Nama PIC'] + '|' + r['Status'];
     const e = g[k] || (g[k] = { t: r['Timestamp'], tgl: r['Tanggal'], pic: r['Nama PIC'], crm: r['Kode CRM'], form: 'Plan Pagi', sh: 'Plan_Pagi', rows: [], del: r['Status'] === 'Dihapus', edt: false, names: [], nom: 0,
       ket: r['Absensi'] === 'Masuk Kerja' ? '' : r['Absensi'] + (r['Keterangan Tidak Hadir'] ? ': ' + r['Keterangan Tidak Hadir'] : ''),
-      absen: r['Absensi'] !== 'Masuk Kerja', acc: Number(r['Akurasi (m)']), lat: r['Lat'], lng: r['Long'], maps: r['Maps'], file: r['Link Bukti'] });
-    e.rows.push(r); if (r['Diubah']) e.edt = true;
-    if (r['Nama Nasabah']) { e.names.push(r['Nama Nasabah']); e.nom += Number(r['Rencana Nominal']) || 0; }
+      absen: false, acc: Number(r['Akurasi (m)']), lat: r['Lat'], lng: r['Long'], maps: r['Maps'], file: r['Link Bukti'] });
+    e.rows.push(r); e.nom += Number(r['Rencana Nominal'])||0; e.ket=r.Sumber; if (r['Diubah']) e.edt = true;
+    if (r['Nama Nasabah']) { e.names.push(r['Nama Nasabah']); }
   });
   Object.values(g).forEach(e => { e.nasabah = e.names.join(', ') || '-'; e.ket = e.ket || e.names.length + ' nasabah'; ev.push(e); });
   d.real.forEach(r => ev.push({ t: r['Timestamp'], tgl: r['Tanggal'], pic: r['Nama PIC'], crm: r['Kode CRM'], form: 'Realisasi', sh: 'Realisasi', rows: [r], del: r['Status'] === 'Dihapus', edt: !!r['Diubah'], kr: r['Keterangan Realisasi'],
@@ -264,7 +264,7 @@ async function loadFoto(e, ph) {
 function popup(e) {
   const box = h('div', null, { className: 'pop' });
   box.append(h('b', e.pic + ' · ' + e.form + ' · ' + e.t.slice(11, 16)));
-  if (EDIT) { const b = h('button', 'Edit', { type: 'button', className: 'g' }); b.onclick = () => openEdit(e); box.append(b); }
+  if (EDIT && e.sh==='Realisasi') { const b = h('button', 'Edit', { type: 'button', className: 'g' }); b.onclick = () => openEdit(e); box.append(b); }
   if (!e.rwo) { if (e.acc > 0) box.append(h('div', 'Akurasi lokasi ±' + Math.round(e.acc) + ' m')); return { box }; }
   const ph = h('div', null, { className: 'ph' }); box.append(ph);
   const dl = h('dl');
@@ -280,7 +280,7 @@ const nk = s => String(s || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replac
 function renderBelum(day, q) {
   const m = {};
   day.filter(e => !q || String(e.pic).toLowerCase().includes(q)).forEach(e => {
-    const r = m[e.crm || e.pic] || (m[e.crm || e.pic] = { pic: e.pic, plan: [], done: new Set() });
+    const r = m[nk(e.pic)] || (m[nk(e.pic)] = { pic: e.pic, plan: [], done: new Set() });
     if (e.form === 'Plan Pagi') e.rows.forEach(x => { if (x['Nama Nasabah']) r.plan.push({ n: x['Nama Nasabah'], nom: Number(x['Rencana Nominal']) || 0 }); });
     else r.done.add(nk(e.nasabah));
   });
@@ -374,7 +374,7 @@ const jt = n => n >= 1e6 ? 'Rp ' + (n / 1e6).toLocaleString('id-ID', { maximumFr
 function aggAch(day, q) {
   const m = {};
   day.filter(e => !q || String(e.pic).toLowerCase().includes(q)).forEach(e => {
-    const k = e.crm || e.pic, r = m[k] || (m[k] = { pic: e.pic, plan: 0, ses: 0, luar: 0 });
+    const k = nk(e.pic), r = m[k] || (m[k] = { pic: e.pic, plan: 0, ses: 0, luar: 0 });
     r.pic = e.pic;
     if (e.form === 'Plan Pagi') r.plan += e.nom;
     else if (e.kr === 'Diluar Plan Pagi') r.luar += e.nom;
@@ -389,7 +389,7 @@ function renderAch(day, q, tgl) {
   const { rs, T } = aggAch(day, q);
   const kp = [['Plan Pagi hari ini', jt(T.plan), 'total Rencana Nominal'], ['Realisasi sesuai plan', jt(T.ses), pc(T.ses, T.plan) + ' dari plan'],
     ['Realisasi diluar plan', jt(T.luar), pc(T.luar, T.plan) + ' dari plan'], ['Total realisasi hari ini', jt(T.tot), 'sesuai + diluar plan'],
-    ['PIC aktif', rs.length, 'yang check-in hari ini']];
+    ['PIC', rs.length, 'dalam rekap hari ini']];
   $('#kpiN').replaceChildren(...kp.map(([l, v, sub]) => { const c = h('div', null, { className: 'card' }); c.append(h('span', l), h('b', v), h('span', sub)); return c; }));
   $('#achd').textContent = '(tanggal ' + tgl + ')';
 
@@ -413,7 +413,7 @@ function renderAch(day, q, tgl) {
 
 async function load() {
   try {
-    const j = await (await fetch(API + '?action=dash&days=' + DAYS + '&deleted=' + (SHOWDEL ? 1 : 0))).json();
+    const j = await (await fetch(API + '?action=dash&days=' + DAYS + '&to=' + ($('#dt').value||todayStr()) + '&detail=1&deleted=' + (SHOWDEL ? 1 : 0))).json();
     if (!j.ok) throw new Error(j.error);
     EV = normalize(j); $('#login').hidden = true; $('#app').hidden = false;
     $('#upd').textContent = 'Diperbarui ' + new Date().toLocaleTimeString('id-ID'); render(); return true;
@@ -429,13 +429,14 @@ function render() {
   document.querySelectorAll('#thR th[data-k]').forEach(t => { t.textContent = t.textContent.replace(/ [▲▼]$/, '') + (t.dataset.k === SK ? (SD > 0 ? ' ▲' : ' ▼') : ''); });
   renderAch(day, q, d);
   renderBelum(day, q);
-  const k = [['Check-in', day.length], ['PIC aktif', new Set(day.map(e => e.crm)).size], ['Plan masuk', day.filter(e => e.form === 'Plan Pagi').length],
+  const visits=day.filter(e=>e.sh==='Realisasi');
+  const k = [['Check-in', visits.length], ['PIC aktif', new Set(visits.map(e => e.pic)).size], ['Plan masuk', day.filter(e => e.form === 'Plan Pagi').length],
     ['Realisasi masuk', day.filter(e => e.form === 'Realisasi').length], ['Tidak masuk kerja', day.filter(e => e.absen).length],
-    ['Total nominal RWO', rp(day.filter(e => e.rwo).reduce((s, e) => s + e.nom, 0))], ['Check-in terakhir', day.length ? day[0].t.slice(11, 16) : '-'], ['Akurasi lokasi > ' + ACC + ' m', day.filter(e => e.acc > ACC).length]];
+    ['Total nominal RWO', rp(day.filter(e => e.rwo).reduce((s, e) => s + e.nom, 0))], ['Check-in terakhir', visits.length ? visits[0].t.slice(11, 16) : '-'], ['Akurasi lokasi > ' + ACC + ' m', day.filter(e => e.acc > ACC).length]];
   $('#kpi').replaceChildren(...k.map(([l, v]) => { const c = h('div', null, { className: 'card' }); c.append(h('span', l), h('b', v)); return c; }));
 
   const days = [...Array(7)].map((_, i) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(new Date(Date.now() - (6 - i) * 864e5)));
-  const cnt = days.map(x => EV.filter(e => e.tgl === x && !e.del).length), mx = Math.max(1, ...cnt);
+  const cnt = days.map(x => EV.filter(e => e.tgl === x && !e.del && e.sh==='Realisasi').length), mx = Math.max(1, ...cnt);
   $('#bars').replaceChildren(...days.map((x, i) => { const b = h('div', null, { className: 'bar' }), s = h('i'); s.style.height = (cnt[i] / mx * 85) + '%'; b.append(h('span', cnt[i]), s, h('span', x.slice(5))); return b; }));
 
   $('#thA').hidden = !EDIT;
@@ -444,7 +445,7 @@ function render() {
     if (e.del) tr.className = 'dl';
     td(e.t.slice(11, 16)); td(e.pic); td(e.crm); td(e.form); td(e.nasabah, ...(e.del ? [h('span', 'dihapus', { className: 'tag' })] : e.edt ? [h('span', 'diedit', { className: 'tag' })] : [])); td(e.ket); td(e.nom ? rp(e.nom) : '-');
     td(link(e.maps, 'Peta'), ...(e.acc > 0 ? [h('span', '±' + Math.round(e.acc) + ' m', { className: e.acc > ACC ? 'tag w' : 'tag' })] : [])); td(link(e.file, 'Buka'));
-    if (EDIT) { const b = h('button', e.del ? 'Pulihkan' : 'Edit', { type: 'button', className: 'g' }); b.onclick = () => e.del ? restore(e) : openEdit(e); td(b); }
+    if (EDIT && e.sh==='Realisasi') { const b = h('button', e.del ? 'Pulihkan' : 'Edit', { type: 'button', className: 'g' }); b.onclick = () => e.del ? restore(e) : openEdit(e); td(b); }
     return tr;
   }) : [(() => { const tr = h('tr'), c = h('td', 'Belum ada data untuk filter ini.'); c.colSpan = 9; tr.append(c); return tr; })()]));
 
@@ -468,7 +469,7 @@ function render() {
 $('#retry').onclick = () => { $('#lerr').hidden = true; $('#retry').hidden = true; $('#lmsg').textContent = 'Memuat data...'; load(); };
 ['ff', 'q'].forEach(i => $('#' + i).addEventListener('input', render));
 const setDays = n => { DAYS = n; if (![...$('#rg').options].some(o => +o.value === n)) $('#rg').append(new Option(n + ' hari', n)); $('#rg').value = n; };
-$('#dt').addEventListener('input', () => { const need = Math.floor((Date.parse(todayStr()) - Date.parse($('#dt').value)) / 864e5) + 1; if (need > DAYS) { setDays(Math.min(62, need)); load(); } else render(); });
+$('#dt').addEventListener('change',load);
 $('#rg').onchange = () => { DAYS = +$('#rg').value; load(); };
 $('#ex').onclick = exportCsv;
 $('#thR').onclick = ev => { const k = ev.target.dataset && ev.target.dataset.k; if (!k) return; SD = SK === k ? -SD : 1; SK = k; render(); };
@@ -482,8 +483,8 @@ document.querySelector('.crm-tools').addEventListener('toggle',e=>{
 });
 
 </script>
-<script>async function fetchOverview(days){
- const response=await fetch('https://script.google.com/macros/s/AKfycbz3jgrMEIazgH998ecNhrimsC9GLMSC4VCVC5jUy69Ji0T7cTA90lWyaOKviTsbdHadKA/exec?action=dash&days='+days+'&deleted=0');
+<script>async function fetchOverview(days,from,to){
+ const response=await fetch('https://script.google.com/macros/s/AKfycbz3jgrMEIazgH998ecNhrimsC9GLMSC4VCVC5jUy69Ji0T7cTA90lWyaOKviTsbdHadKA/exec?action=dash&days='+days+'&deleted=0&from='+from+'&to='+to);
  if(!response.ok)throw Error('Server CRM merespons '+response.status);
  const data=await response.json();
  if(!data.ok)throw Error(data.error||'Data CRM tidak tersedia');
@@ -561,7 +562,7 @@ function buildTable(scope){
  const empty=()=>({p:0,r:0,pn:0,rn:0});
  const grouped=new Map();
  for(const e of scope){
-  const key=JSON.stringify([e.code||e.name,role==='AOM'?e.unit:'']);
+  const key=JSON.stringify([crm?norm(e.name):(e.code||e.name),role==='AOM'?e.unit:'']);
   if(!grouped.has(key))grouped.set(key,{name:e.name||'—',unit:e.unit||'—',cats:categories.map(empty),total:empty()});
   const group=grouped.get(key), s=e.stage;
   const rows=crm?e.lines.filter(r=>!el('Unit').value||r.Unit===el('Unit').value):e.lines;
@@ -571,11 +572,11 @@ function buildTable(scope){
    if(!pcr&&!found.size)String(e.src[s==='p'?'Plan Kegiatan':'Realisasi Kegiatan']||'').split(',').forEach(v=>found.add(norm(v)));
    categories.forEach((c,i)=>{if(found.has(norm(c)))group.cats[i][s]++});
   }else for(const r of rows){
-   if(!r['Nama Nasabah'])continue;
+   if(s==='r'&&!r['Nama Nasabah'])continue;
    const i=categories.findIndex(c=>norm(c)===norm(r[s==='p'?'Rencana Tindakan':'Jenis RWO']));
    if(i<0)continue;
    const amount=num(r[s==='p'?'Rencana Nominal':'Nominal RWO']);
-   for(const target of [group.cats[i],group.total]){target[s]++;target[s+'n']+=amount}
+   for(const target of [group.cats[i],group.total]){target[s]+=s==='p'?Number(r['Plan NOA']):1;target[s+'n']+=amount}
   }
  }
  const stat=x=>crm?rate(x.pn,x.rn):rate(x.p,x.r);
@@ -674,8 +675,8 @@ function drawMap(scope){
 function renderRecap(){
  if(!raw)return;
  const scope=dataScope(), shown=scope.filter(e=>!el('Stage').value||e.stage===el('Stage').value);
- const active=new Set(shown.map(e=>JSON.stringify([e.code||e.name,role==='AOM'?e.unit:''])));
- ranks(buildTable(scope.filter(e=>active.has(JSON.stringify([e.code||e.name,role==='AOM'?e.unit:''])))));
+ const active=new Set(shown.map(e=>JSON.stringify([crm?norm(e.name):(e.code||e.name),role==='AOM'?e.unit:''])));
+ ranks(buildTable(scope.filter(e=>active.has(JSON.stringify([crm?norm(e.name):(e.code||e.name),role==='AOM'?e.unit:''])))));
 }
 function render(){
  if(!raw)return;
@@ -689,13 +690,13 @@ function render(){
 async function load(){
  const id=++serial;
  const from=el('From').value,to=el('To').value;
- if(!from||!to||from>to||to>today){el('Status').textContent='Pilih rentang tanggal yang valid.';return}
+ if(!from||!to||from>to){el('Status').textContent='Pilih rentang tanggal yang valid.';return}
  const days=Math.max(1,Math.floor((Date.parse(today)-Date.parse(from))/86400000)+1);
- if(days>limit){el('Status').textContent='Tanggal awal harus dalam '+limit+' hari terakhir.';return}
+ if((Date.parse(to)-Date.parse(from))/86400000>=limit){el('Status').textContent='Pilih maksimal '+limit+' hari.';return}
  el('Dates').textContent=from===to?from:from+' – '+to;
  el('Status').textContent='Memuat data…';el('Export').disabled=true;
  try{
-  const payload=await fetchOverview(days);
+  const payload=await fetchOverview(days,from,to);
   if(id!==serial)return;
   range=[from,to]; raw=payload; events=crm?fromCrm(raw):fromApps(raw);
   render();el('Export').disabled=false;
