@@ -63,6 +63,7 @@ tr.dl td{color:#8A968F;text-decoration:line-through}
 .tag{font-size:11px;background:#EEF1EF;color:#4B5A52;border-radius:6px;padding:1px 6px;margin-left:4px;text-decoration:none;display:inline-block}
 [hidden]{display:none!important}
 @media(max-width:800px){.row{grid-template-columns:1fr}}
+.po-reschedule{color:#991b1b!important;background:#fff1f2!important;font-weight:600;overflow-wrap:anywhere}.po-reschedule td{color:#991b1b!important;background:#fff1f2!important}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap">
@@ -165,7 +166,8 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
  <section class="panel-ov recap"><div class="recap-head"><h2 id="ovRecapTitle">Klasemen Realisasi Kegiatan Harian</h2><span id="ovTableHint" aria-live="polite"></span></div><div class="ov-scroll" id="ovTableWrap" data-mode="all" tabindex="0" aria-label="Tabel rekap per petugas"><table id="ovTable" aria-labelledby="ovRecapTitle"></table></div></section>
  <section class="panel-ov recap"><h2>Analisis Plan Phase Out</h2>
  <div id="ovPOChart"></div><h3>Plan belum terealisasi pada akhir periode</h3><p id="ovPODay"></p>
- <div style="overflow-x:auto"><table><thead><tr><th>Tanggal plan Excel</th><th>PIC</th><th>Nasabah</th><th>Unit</th><th>Tindak lanjut</th></tr></thead><tbody id="ovPOList"></tbody></table></div>
+ <div style="overflow-x:auto"><table><thead><tr><th>Tanggal plan Excel</th><th>PIC</th><th>Nasabah</th><th>Unit</th><th>OS Total</th><th>Tindak lanjut</th></tr></thead><tbody id="ovPOList"></tbody></table></div>
+ <section id="ovAgenda" hidden><h3 class="po-reschedule">Plan Hasil Rescheduling dari Plan Sebelumnya</h3><div style="overflow-x:auto"><table><thead><tr><th>Jadwal sebelumnya</th><th>Jadwal baru</th><th>PIC</th><th>Nasabah</th><th>Unit</th><th>OS Total</th><th>Keterangan</th><th>Status</th></tr></thead><tbody id="ovMoves"></tbody></table></div></section>
  <h3>Rasio PIC bulanan</h3><div id="ovPOMonth"></div></section>
  <section class="panel-ov map-panel" id="ovMapPanel"><div class="panel-bar"><h2>Peta check-in</h2><button id="ovFull" aria-pressed="false">Layar penuh</button></div><div id="ovMap" aria-label="Peta lokasi check-in"></div><div class="legend"><span><i></i>Plan</span><span><i></i>Realisasi</span><span id="ovMapStatus"></span></div></section>
  <section class="panel-ov line-panel"><h2>Tren check-in realisasi</h2><div class="chart-scroll" id="ovChart"></div></section>
@@ -780,14 +782,27 @@ function drawMap(scope){
   if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)continue;
   const popup=document.createElement('div');
   popup.append(text('strong',e.name||role),text('div',[e.stage==='p'?'Plan':'Realisasi',e.unit,e.ts].filter(Boolean).join(' · ')));
+  const row=e.src;
+  popup.append(text('div','Jenis kegiatan: '+(row['Jenis RWO']||row['Rencana Tindakan']||'—')),
+   text('div','Nama nasabah: '+(row['Nama Nasabah']||'—')),
+   text('div','Jumlah bayar: '+(row['Nominal RWO']==null||row['Nominal RWO']===''?'—':cash(Number(row['Nominal RWO'])))));
+  if(row.planPO){
+   popup.append(text('div','Plan Phase Out · '+row.planPO.date));
+   if(!row.planPO.moves.length)popup.append(text('div','Belum ada reschedule'));
+   for(const move of row.planPO.moves){
+    const note=text('div','Reschedule '+move.from+' → '+move.to+' · '+move.reason);
+    note.className='po-reschedule';popup.append(note);
+   }
+  }
   const url=e.src['Foto Kegiatan']||e.src['Link Foto']||e.src['Link Bukti'];
   const previews=[];
   String(url||'').split(/\s+/).filter(v=>/^https:\/\//i.test(v)).forEach(v=>{
    const preview=text('div','');
-   popup.append(preview,Object.assign(text('a','Buka foto/bukti'),{href:v,target:'_blank',rel:'noopener'}));
+   popup.append(preview);
    previews.push({url:v,preview});
   });
-  const marker=L.circleMarker([lat,lng],{radius:7,color:'#fff',weight:2,fillColor:e.stage==='p'?'#1d59cb':'#218445',fillOpacity:.92}).bindPopup(popup).addTo(markers);
+  popup.append(Object.assign(text('a','Buka lokasi di Google Maps'),{href:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(lat+','+lng),target:'_blank',rel:'noopener'}));
+  const marker=L.circleMarker([lat,lng],{radius:7,color:'#fff',weight:2,fillColor:e.stage==='p'?'#1d59cb':'#218445',fillOpacity:.92}).bindPopup(popup,{maxHeight:370,maxWidth:300}).addTo(markers);
   marker.on('popupopen',async()=>{
    for(const item of previews){
     await loadFoto({file:item.url,nasabah:e.src['Nama Nasabah']||e.name},item.preview);
@@ -813,8 +828,14 @@ function renderRecap(){
 function renderPhaseOut(){
  const data=raw.analysis,chart=el('POChart'),list=el('POList'),month=el('POMonth');
  chart.replaceChildren();list.replaceChildren();month.replaceChildren();el('PODay').textContent='';
+ el('Agenda').hidden=true;el('Moves').replaceChildren();
  if(!data){chart.textContent='Perbarui backend CRM untuk memuat analisis Phase Out.';return}
  const allowed=r=>(!selectedPics.size||selectedPics.has(r.pic))&&(!el('Unit').value||identity(r.unit)===identity(el('Unit').value));
+ for(const r of (data.agenda||[]).filter(allowed).sort((a,b)=>a.date.localeCompare(b.date)||a.pic.localeCompare(b.pic))){
+  const tr=document.createElement('tr');tr.className='po-reschedule';
+  for(const v of [r.from,r.date,r.pic,r.name,r.unit,cash(r.os),r.reason,r.status])tr.append(text('td',v));
+  el('Moves').append(tr);el('Agenda').hidden=false;
+ }
  const groups=data.groups.filter(allowed),period=groups.filter(r=>r.date>=range[0]&&r.date<=range[1]);
  const plan=period.reduce((s,r)=>s+r.plan,0),done=period.reduce((s,r)=>s+r.done,0);
  chart.append(text('p',range.join(' – ')+' · '+done+' dari '+plan+' NOA terealisasi pada tanggal plan Excel · '+formatRate(rate(plan,done))));
@@ -822,9 +843,10 @@ function renderPhaseOut(){
  el('PODay').textContent=range.join(' – ')+' WIB';
  for(const r of data.pending.filter(allowed)){
   const tr=document.createElement('tr'),note=r.status==='reschedule'?'Reschedule '+r.next+' · '+r.reason:r.status==='sudah'?'Dilaporkan sudah diinput; menunggu transaksi cocok':r.status==='belum'?'Rencana input '+r.hour+' WIB':'Belum ada konfirmasi';
-  for(const v of [r.date,r.pic,r.name,r.unit,note])tr.append(text('td',v));list.append(tr);
+  if(r.move)tr.className='po-reschedule';
+  for(const v of [r.date,r.pic,r.name,r.unit,r.os==null?'—':cash(r.os),note])tr.append(text('td',v));list.append(tr);
  }
- if(!list.children.length){const tr=document.createElement('tr'),cell=text('td','Tidak ada nasabah tertunda pada pilihan ini.');cell.colSpan=5;tr.append(cell);list.append(tr)}
+ if(!list.children.length){const tr=document.createElement('tr'),cell=text('td','Tidak ada nasabah tertunda pada pilihan ini.');cell.colSpan=6;tr.append(cell);list.append(tr)}
  const totals=new Map();
  for(const g of groups.filter(g=>g.date.startsWith(data.month)&&g.date<data.today)){
   const t=totals.get(g.pic)||{pic:g.pic,done:0,plan:0};t.done+=g.done;t.plan+=g.plan;totals.set(g.pic,t);
