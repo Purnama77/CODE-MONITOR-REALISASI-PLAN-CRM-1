@@ -44,6 +44,7 @@ input:disabled,select:disabled{background:#EEF1EF}
 .cbt{flex:1;min-height:48px;border-radius:12px;border:1px solid #fff;background:transparent;color:#fff;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .cbt.p{background:#0B6E4F;border-color:#0B6E4F}
 [hidden]{display:none!important}
+.po-reschedule{color:#991b1b!important;background:#fff1f2!important;font-weight:600;overflow-wrap:anywhere}.po-reschedule td{color:#991b1b!important;background:#fff1f2!important}
 </style>
 </head>
 <body>
@@ -170,9 +171,16 @@ function realSections() {
   fillNames();
 }
 let units={}, scheduled=[], ticket=0, loaded=false,planDate='';
+function markSchedule(parent,plan){
+ const move=plan.moves?.[plan.moves.length-1];
+ if(!move)return;
+ const note=document.createElement('div');note.className='po-reschedule';
+ note.textContent='Plan Hasil Rescheduling dari Plan Sebelumnya · '+move.from+' → '+move.to+' · '+move.reason;
+ parent.append(note);
+}
 function fillNames(){
   PLAN=scheduled.filter(r=>r.unit===$('#unit').value);
-  $('#pn').replaceChildren(new Option('Pilih nasabah',''),...PLAN.map((r,i)=>new Option(r.nama,String(i))));
+  $('#pn').replaceChildren(new Option('Pilih nasabah',''),...PLAN.map((r,i)=>new Option(r.nama+(r.moves?.length?' · Reschedule':''),String(i))));
   $('#pm').hidden=!!PLAN.length || !$('#unit').value;
   $('#pm').textContent='Tidak ada nasabah terjadwal untuk unit ini.';
 }
@@ -187,7 +195,7 @@ async function selectPIC(){
     if(seq!==ticket)return;if(!data.ok||!data.date)throw Error('Periksa versi deployment CRM.');
     scheduled=data.plan;planDate=data.date;loaded=true;fillNames();makeFollow();
     list.textContent=scheduled.length?'Ini yang kamu Plan kan P.O hari ini loh, jangan Lupa di Follow Up yaa':'Hari ini belum ada nasabah yang dijadwalkan untuk P.O.';
-    for(const r of scheduled){const line=document.createElement('div');line.textContent=r.nama+' · Rp '+Number(r.os).toLocaleString('id-ID');list.append(line)}
+    for(const r of scheduled){const line=document.createElement('div');line.textContent=r.nama+' · Rp '+Number(r.os).toLocaleString('id-ID');markSchedule(line,r);list.append(line)}
   }catch(e){if(seq===ticket)list.textContent='Gagal memuat plan. Pilih ulang PIC. '+e.message}
 }
 $('#pic').onchange=selectPIC;$('#unit').onchange=()=>{fillNames();$('#info').hidden=true};$('#kr').onchange=realSections;
@@ -201,6 +209,7 @@ $('#pn').onchange = () => {
   const p = PLAN[$('#pn').value], i = $('#info'); i.hidden = !p; if (!p) return;
   i.replaceChildren(...[`Unit: ${p.unit}`, `Kelompok: ${p.kelompok}`, `Sisa OS: Rp ${Number(p.os).toLocaleString('id-ID')}`,
     `Rencana: ${'Phase Out'}, Rp ${Number(p.os).toLocaleString('id-ID')}`].flatMap((t, k) => [k ? document.createElement('br') : '', t]));
+  markSchedule(i,p);
 };
 
 let submitToken=crypto.randomUUID(), cardsPO=[];
@@ -213,7 +222,7 @@ function addField(box,title,tag,choices){
 function makeFollow(){
  const host=$('#poFields');host.replaceChildren();cardsPO=[];
  for(const plan of scheduled.filter(p=>p.pending)){
-  const box=document.createElement('fieldset');host.append(box);
+  const box=document.createElement('fieldset');host.append(box);markSchedule(box,plan);
   const yes=addField(box,'Apakah Plan Phase Out atas nama '+plan.nama+' akan terealisasi hari ini?','select',[['ya','Ya'],['tidak','Tidak']]);
   const status=addField(box,'Status input','select',[['sudah','Sudah diinput'],['belum','Belum diinput']]);
   const hour=addField(box,'Plan jam input (WIB)','select',Array.from({length:11},(_,i)=>{const h=(i+13)+':00';return [h,h]}));
