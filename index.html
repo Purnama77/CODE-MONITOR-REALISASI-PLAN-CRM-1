@@ -154,18 +154,15 @@ async function checkIn(btn, form, denyMsg, build, done) {
 /* ===== FORM REALISASI ===== */
 const TAIL = `<label>Nominal RWO (Rp)<input name="nominal" type="number" min="0" step="1" inputmode="numeric" required></label>
 <label>Jenis RWO<select name="jenis" required><option value="">Pilih</option><option>Cash In</option><option>Phase Out</option><option>Tidak dikunjungi</option><option>Tidak Bayar</option></select></label>
-<label data-tl>Tindak Lanjut<input name="tl" required></label>
+<label>Tindak Lanjut<input name="tl" required></label>
 <div class="cw" data-cam><span class="lb">Dokumentasi Kunjungan</span><input name="foto" type="file" accept="image/*" class="cam-in" tabindex="-1" required><button type="button" class="a" data-cam-btn>📷 Ambil Foto</button><img class="pv" alt="Foto dokumentasi" hidden></div>`;
 $$('[data-tail]').forEach(t => {
   t.innerHTML = TAIL;
-  const j = $('[name=jenis]', t), tl = $('[data-tl]', t);
-  j.onchange = () => sec(tl, j.value !== 'Phase Out');
 });
 var PLAN = [];
 function realSections() {
   const v = $('#kr').value;
   sec($('#sA'), v === 'Sesuai Plan Pagi'); sec($('#sB'), v === 'Diluar Plan Pagi');
-  $$('#fr [data-tl]').forEach(t => { const j = $('[name=jenis]', t.parentElement); if (!t.closest('#sA,#sB').hidden) sec(t, j.value !== 'Phase Out'); });
   sec($('#ktW'), v === 'Sesuai Plan Pagi' && $('#kv').value === 'Tidak dikunjungi');
   $('#pm').hidden = true; $('#info').hidden = true;
   fillNames();
@@ -179,7 +176,7 @@ function markSchedule(parent,plan){
  parent.append(note);
 }
 function fillNames(){
-  PLAN=scheduled.filter(r=>r.unit===$('#unit').value);
+  PLAN=scheduled.filter(r=>r.selectable&&r.unit===$('#unit').value);
   $('#pn').replaceChildren(new Option('Pilih nasabah',''),...PLAN.map((r,i)=>new Option(r.nama+(r.moves?.length?' · Reschedule':''),String(i))));
   $('#pm').hidden=!!PLAN.length || !$('#unit').value;
   $('#pm').textContent='Tidak ada nasabah terjadwal untuk unit ini.';
@@ -239,11 +236,9 @@ function makeFollow(){
 }
 function syncFollow(){
  const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date());
- const linked=$('#kr').value==='Sesuai Plan Pagi'?PLAN[$('#pn').value]:null;
- const closing=linked && $('#kv').value!=='Tidak dikunjungi' && $('#sA [name=jenis]').value==='Phase Out' && Number($('#sA [name=nominal]').value)>0;
  let visible=false;
  for(const c of cardsPO){
-  const show=clock>'12:00:00' && !(closing&&linked.key===c.plan.key);
+  const show=clock>'12:00:00';
   c.box.hidden=!show;visible=visible||show;
   for(const [input,on] of [[c.yes,true],[c.status,c.yes.value==='ya'],[c.hour,c.yes.value==='ya'&&c.status.value==='belum'],[c.reason,c.yes.value==='tidak'],[c.next,c.yes.value==='tidak']]){
    input.disabled=!(show&&on);input.required=!input.disabled;input.parentElement.hidden=!on;
@@ -265,7 +260,7 @@ $('#ci2').onclick = e => checkIn(e.target, $('#fr'), 'REALISASI KUNJUNGAN TIDAK 
       type: 'realisasi', token:submitToken, planDate,planKey:pl.key||'',followup:readFollow(),pic: v.pic.trim(), crm: v.crm, ketReal: v.ketReal,
       nasabah: sesuai ? pl.nama : v.nama.trim(), unit: v.unit, planId: pl.id || '', kelompok: sesuai ? pl.kelompok : v.kel.trim(),
       os: pl.os ?? '', rencana: sesuai ? 'Phase Out' : '', ketKunjungan: v.kv || '', ketTidak: v.kt || '',
-      nominal: v.nominal, jenis: v.jenis, tl: v.jenis === 'Phase Out' ? '' : (v.tl || '').trim(),
+      nominal: v.nominal, jenis: v.jenis, tl: (v.tl || '').trim(),
       foto: await img(v.foto), waktu: jam() < 18 ? 'Sebelum 18:00' : 'Setelah 18:00', loc
     };
   },
