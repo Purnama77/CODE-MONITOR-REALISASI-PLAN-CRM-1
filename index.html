@@ -192,10 +192,14 @@ async function selectPIC(){
   if(!pic)return;
   try{
     const data=await (await fetch(API+'?action=plan&pic='+encodeURIComponent(pic))).json();
-    if(seq!==ticket)return;if(!data.ok||!data.date)throw Error('Periksa versi deployment CRM.');
+    if(seq!==ticket)return;if(!data.ok||!data.date||!Array.isArray(data.daily))throw Error('Periksa versi deployment CRM.');
     scheduled=data.plan;planDate=data.date;loaded=true;fillNames();makeFollow();
-    list.textContent=scheduled.length?'Ini yang kamu Plan kan P.O hari ini loh, jangan Lupa di Follow Up yaa':'Hari ini belum ada nasabah yang dijadwalkan untuk P.O.';
-    for(const r of scheduled){const line=document.createElement('div');line.textContent=r.nama+' · Rp '+Number(r.os).toLocaleString('id-ID');markSchedule(line,r);list.append(line)}
+    list.textContent=data.daily.length?'Plan Phase Out hari ini · '+data.daily.length+' nasabah. Ini yang kamu Plan kan P.O hari ini loh, jangan Lupa di Follow Up yaa':'Hari ini belum ada nasabah yang dijadwalkan untuk P.O.';
+    for(const r of data.daily){
+      const line=document.createElement('div');
+      line.textContent=r.nama+' · '+r.unit+' · Rp '+Number(r.os).toLocaleString('id-ID')+' · '+r.status;
+      markSchedule(line,r);list.append(line);
+    }
   }catch(e){if(seq===ticket)list.textContent='Gagal memuat plan. Pilih ulang PIC. '+e.message}
 }
 $('#pic').onchange=selectPIC;$('#unit').onchange=()=>{fillNames();$('#info').hidden=true};$('#kr').onchange=realSections;
