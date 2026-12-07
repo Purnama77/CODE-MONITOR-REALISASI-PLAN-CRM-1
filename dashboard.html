@@ -164,8 +164,8 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 <div class="overview-grid">
  <section class="panel-ov recap"><div class="recap-head"><h2 id="ovRecapTitle">Klasemen Realisasi Kegiatan Harian</h2><span id="ovTableHint" aria-live="polite"></span></div><div class="ov-scroll" id="ovTableWrap" data-mode="all" tabindex="0" aria-label="Tabel rekap per petugas"><table id="ovTable" aria-labelledby="ovRecapTitle"></table></div></section>
  <section class="panel-ov recap"><h2>Analisis Plan Phase Out</h2>
- <div id="ovPOChart"></div><h3>Plan belum terealisasi hari ini</h3><p id="ovPODay"></p>
- <div style="overflow-x:auto"><table><thead><tr><th>PIC</th><th>Nasabah</th><th>Unit</th><th>Tindak lanjut</th></tr></thead><tbody id="ovPOList"></tbody></table></div>
+ <div id="ovPOChart"></div><h3>Plan belum terealisasi pada akhir periode</h3><p id="ovPODay"></p>
+ <div style="overflow-x:auto"><table><thead><tr><th>Tanggal plan Excel</th><th>PIC</th><th>Nasabah</th><th>Unit</th><th>Tindak lanjut</th></tr></thead><tbody id="ovPOList"></tbody></table></div>
  <h3>Rasio PIC bulanan</h3><div id="ovPOMonth"></div></section>
  <section class="panel-ov map-panel" id="ovMapPanel"><div class="panel-bar"><h2>Peta check-in</h2><button id="ovFull" aria-pressed="false">Layar penuh</button></div><div id="ovMap" aria-label="Peta lokasi check-in"></div><div class="legend"><span><i></i>Plan</span><span><i></i>Realisasi</span><span id="ovMapStatus"></span></div></section>
  <section class="panel-ov line-panel"><h2>Tren check-in realisasi</h2><div class="chart-scroll" id="ovChart"></div></section>
@@ -493,7 +493,7 @@ document.querySelector('.crm-tools').addEventListener('toggle',e=>{
 
 </script>
 <script>async function fetchOverview(days,from,to){
- const response=await fetch('https://script.google.com/macros/s/AKfycbz3jgrMEIazgH998ecNhrimsC9GLMSC4VCVC5jUy69Ji0T7cTA90lWyaOKviTsbdHadKA/exec?action=dash&days='+days+'&deleted=0&from='+from+'&to='+to);
+ const response=await fetch(API+'?action=dash&days='+days+'&deleted=0&from='+from+'&to='+to);
  if(!response.ok)throw Error('Server CRM merespons '+response.status);
  const data=await response.json();
  if(!data.ok)throw Error(data.error||'Data CRM tidak tersedia');
@@ -530,7 +530,7 @@ updateActivityOptions();
 activitySelect.onchange=()=>{
  activity=Number(activitySelect.value);
  activitySelect.dataset.active=String(activity>=0);
- renderRecap();
+ render();
 };
 function options(id,values,placeholder){
  const select=el(id), value=select.value;
@@ -538,7 +538,7 @@ function options(id,values,placeholder){
  if([...select.options].some(o=>o.value===value))select.value=value;
 }
 function event(src,stage,name,unit,code,lines,coordinates){
- return {src,stage,name,unit,code,lines,lat:coordinates[0],lng:coordinates[1],date:src.Tanggal,ts:src.Timestamp};
+ return {src,stage,name,unit,code,lines,lat:coordinates[0],lng:coordinates[1],date:String(src.Tanggal||src.Timestamp||'').slice(0,10),ts:src.Timestamp};
 }
 let directory={};
 const selectedPics=new Set();
@@ -749,11 +749,21 @@ function ranks(records){
   el(id).replaceChildren(...items.flatMap(([k,v])=>[text('dt',k),text('dd',v)]));
  }
 }
+function trendActivity(e){
+ if(activity<0)return true;
+ const category=categories[activity];
+ return e.lines.some(r=>{
+  const kind=norm(r['Jenis RWO']);
+  if(el('Metric').value==='noa'&&norm(r['Keterangan Kunjungan'])==='tidak dikunjungi')return false;
+  if(category==='Kunjungan lainnya')return norm(r['Keterangan Kunjungan'])==='dikunjungi'&&!categories.some(c=>norm(c)===kind);
+  return kind===norm(category);
+ });
+}
 function chart(scope){
- const ticks=[8,10,12,14,16,18,19], n=ticks.map(()=>0);
- scope.filter(e=>e.stage==='r').forEach(e=>{const m=String(e.ts).match(/[ T](\d{1,2}):(\d{2})/);if(!m)return;const minutes=+m[1]*60+ +m[2];const idx=ticks.findIndex(h=>minutes<=h*60);if(idx>=0)n[idx]++});
+ const ticks=[8,10,12,14,16,18,19,24], n=ticks.map(()=>0);
+ scope.filter(e=>e.stage==='r'&&trendActivity(e)).forEach(e=>{const m=String(e.ts).match(/[ T](\d{1,2}):(\d{2})/);if(!m)return;const minutes=+m[1]*60+ +m[2];const idx=ticks.findIndex(h=>minutes<=h*60);if(idx>=0)n[idx]++});
  for(let i=1;i<n.length;i++)n[i]+=n[i-1];
- const width=480, height=175, x=i=>45+i*67, ymax=Math.max(1,...n), y=v=>132-v*96/ymax;
+ const width=480, height=175, x=i=>45+i*402/(ticks.length-1), ymax=Math.max(1,...n), y=v=>132-v*96/ymax;
  const svg=(tag,attrs={},value)=>{const a=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>a.setAttribute(k,v));if(value!=null)a.textContent=value;return a};
  const s=svg('svg',{viewBox:'0 0 '+width+' '+height,role:'img','aria-label':'Check-in realisasi kumulatif hingga tiap jam WIB'});
  s.append(svg('path',{d:'M45 36V132H447',fill:'none',stroke:'#aabdd0'}),svg('polyline',{points:n.map((v,i)=>x(i)+','+y(v)).join(' '),fill:'none',stroke:'#0d65ba','stroke-width':3}));
@@ -771,8 +781,24 @@ function drawMap(scope){
   const popup=document.createElement('div');
   popup.append(text('strong',e.name||role),text('div',[e.stage==='p'?'Plan':'Realisasi',e.unit,e.ts].filter(Boolean).join(' · ')));
   const url=e.src['Foto Kegiatan']||e.src['Link Foto']||e.src['Link Bukti'];
-  String(url||'').split(/\s+/).filter(v=>/^https:\/\//i.test(v)).forEach(v=>popup.append(Object.assign(text('a','Lihat foto/bukti'),{href:v,target:'_blank',rel:'noopener'}),document.createElement('br')));
-  L.circleMarker([lat,lng],{radius:7,color:'#fff',weight:2,fillColor:e.stage==='p'?'#1d59cb':'#218445',fillOpacity:.92}).bindPopup(popup).addTo(markers);
+  const previews=[];
+  String(url||'').split(/\s+/).filter(v=>/^https:\/\//i.test(v)).forEach(v=>{
+   const preview=text('div','');
+   popup.append(preview,Object.assign(text('a','Buka foto/bukti'),{href:v,target:'_blank',rel:'noopener'}));
+   previews.push({url:v,preview});
+  });
+  const marker=L.circleMarker([lat,lng],{radius:7,color:'#fff',weight:2,fillColor:e.stage==='p'?'#1d59cb':'#218445',fillOpacity:.92}).bindPopup(popup).addTo(markers);
+  marker.on('popupopen',async()=>{
+   for(const item of previews){
+    await loadFoto({file:item.url,nasabah:e.src['Nama Nasabah']||e.name},item.preview);
+    const img=item.preview.querySelector('img');
+    if(img){
+     img.style.cssText='display:block;width:200px;height:145px;object-fit:contain';
+     img.onload=()=>{if(marker.isPopupOpen())marker.getPopup().update()};
+    }
+    if(marker.isPopupOpen())marker.getPopup().update();
+   }
+  });
   points.push([lat,lng]);
  }
  if(points.length)map.fitBounds(points,{padding:[24,24],maxZoom:16});else map.setView([-7.22,107.9],11);
@@ -793,18 +819,18 @@ function renderPhaseOut(){
  const plan=period.reduce((s,r)=>s+r.plan,0),done=period.reduce((s,r)=>s+r.done,0);
  chart.append(text('p',range.join(' – ')+' · '+done+' dari '+plan+' NOA terealisasi pada tanggal plan Excel · '+formatRate(rate(plan,done))));
  const bar=document.createElement('progress');bar.max=plan||1;bar.value=done;bar.style.cssText='width:100%;height:22px;accent-color:#16765a';bar.setAttribute('aria-label','Rasio realisasi plan Phase Out');chart.append(bar);
- el('PODay').textContent=data.today+' WIB';
+ el('PODay').textContent=range.join(' – ')+' WIB';
  for(const r of data.pending.filter(allowed)){
   const tr=document.createElement('tr'),note=r.status==='reschedule'?'Reschedule '+r.next+' · '+r.reason:r.status==='sudah'?'Dilaporkan sudah diinput; menunggu transaksi cocok':r.status==='belum'?'Rencana input '+r.hour+' WIB':'Belum ada konfirmasi';
-  for(const v of [r.pic,r.name,r.unit,note])tr.append(text('td',v));list.append(tr);
+  for(const v of [r.date,r.pic,r.name,r.unit,note])tr.append(text('td',v));list.append(tr);
  }
- if(!list.children.length){const tr=document.createElement('tr'),cell=text('td','Tidak ada nasabah tertunda pada pilihan ini.');cell.colSpan=4;tr.append(cell);list.append(tr)}
+ if(!list.children.length){const tr=document.createElement('tr'),cell=text('td','Tidak ada nasabah tertunda pada pilihan ini.');cell.colSpan=5;tr.append(cell);list.append(tr)}
  const totals=new Map();
  for(const g of groups.filter(g=>g.date.startsWith(data.month)&&g.date<data.today)){
   const t=totals.get(g.pic)||{pic:g.pic,done:0,plan:0};t.done+=g.done;t.plan+=g.plan;totals.set(g.pic,t);
  }
  const ranked=[...totals.values()].sort((a,b)=>b.done*a.plan-a.done*b.plan||a.pic.localeCompare(b.pic,'id'));
- month.append(text('p',data.month+' · Berdasarkan tanggal plan yang sudah selesai, sampai dengan kemarin WIB.'));
+ month.append(text('p',data.month+' · Sampai akhir filter, hanya tanggal yang sudah lewat (WIB).'));
  if(!ranked.length){month.append(text('p','Belum ada plan yang memenuhi periode ini.'));return}
  for(const [label,best] of [['Tertinggi',ranked[0]],['Terendah',ranked[ranked.length-1]]]){
   const tied=ranked.filter(r=>r.done*best.plan===best.done*r.plan);
