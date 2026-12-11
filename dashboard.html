@@ -762,15 +762,55 @@ function trendActivity(e){
  });
 }
 function chart(scope){
- const ticks=[8,10,12,14,16,18,19,24], n=ticks.map(()=>0);
- scope.filter(e=>e.stage==='r'&&trendActivity(e)).forEach(e=>{const m=String(e.ts).match(/[ T](\d{1,2}):(\d{2})/);if(!m)return;const minutes=+m[1]*60+ +m[2];const idx=ticks.findIndex(h=>minutes<=h*60);if(idx>=0)n[idx]++});
+ const ticks=Array.from({length:17},(_,i)=>8+i);
+ const n=ticks.map(()=>0);
+ for(const e of scope){
+  if(e.stage!=='r'||!trendActivity(e))continue;
+  const time=String(e.ts).match(/[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if(!time)continue;
+  const hour=+time[1],minute=+time[2],second=Number(time[3]||0);
+  if(hour>23||minute>59||second>59)continue;
+  const cutoff=hour+(minute||second?1:0);
+  n[Math.max(0,cutoff-8)]++;
+ }
  for(let i=1;i<n.length;i++)n[i]+=n[i-1];
- const width=480, height=175, x=i=>45+i*402/(ticks.length-1), ymax=Math.max(1,...n), y=v=>132-v*96/ymax;
- const svg=(tag,attrs={},value)=>{const a=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>a.setAttribute(k,v));if(value!=null)a.textContent=value;return a};
- const s=svg('svg',{viewBox:'0 0 '+width+' '+height,role:'img','aria-label':'Check-in realisasi kumulatif hingga tiap jam WIB'});
- s.append(svg('path',{d:'M45 36V132H447',fill:'none',stroke:'#aabdd0'}),svg('polyline',{points:n.map((v,i)=>x(i)+','+y(v)).join(' '),fill:'none',stroke:'#0d65ba','stroke-width':3}));
- ticks.forEach((t,i)=>s.append(svg('circle',{cx:x(i),cy:y(n[i]),r:4,fill:'#0d65ba'}),svg('text',{x:x(i),y:y(n[i])-11,'text-anchor':'middle',fill:'#162b46'},n[i]),svg('text',{x:x(i),y:153,'text-anchor':'middle',fill:'#425970'},String(t).padStart(2,'0')+':00')));
+ const width=1050,x=i=>42+i*60,max=Math.max(1,...n),y=v=>145-v*90/max;
+ const svg=(tag,attrs={},value)=>{
+  const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,v));
+  if(value!=null)node.textContent=value;
+  return node;
+ };
+ const s=svg('svg',{viewBox:'0 0 '+width+' 206',role:'img','aria-label':'Check-in realisasi kumulatif dan tambahan check-in tiap jam, waktu WIB'});
+ s.style.minWidth='970px';
+ s.append(svg('path',{d:'M42 48V145H1002',fill:'none',stroke:'#aabdd0'}));
+ const path=n.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join(' ');
+ s.append(svg('path',{d:path,fill:'none',stroke:'#0d65ba','stroke-width':3}));
+ s.append(svg('text',{x:42,y:19,fill:'#162b46'},'Jumlah kumulatif · GAP = tambahan check-in dari jam sebelumnya'));
+ ticks.forEach((hour,i)=>{
+  s.append(svg('circle',{cx:x(i),cy:y(n[i]),r:4,fill:'#0d65ba'}),
+   svg('text',{x:x(i),y:y(n[i])-13,'text-anchor':'middle'},n[i]),
+   svg('text',{x:x(i),y:171,'text-anchor':'middle'},String(hour).padStart(2,'0')+'.00'));
+  if(!i)return;
+  const gap=n[i]-n[i-1],label=svg('text',{x:x(i),y:191,'text-anchor':'middle',fill:gap?'#087656':'#576979'},'+'+gap);
+  s.append(label);
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+   label.append(svg('animate',{attributeName:'opacity',values:'0.45;1;1',begin:((i-1)*0.36)+'s',dur:'0.36s',repeatCount:1}));
+  }
+ });
+ if(n.at(-1)>0&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const marker=svg('circle',{r:7,fill:'#e48916',stroke:'white','stroke-width':2});
+  const times=ticks.map((_,i)=>i/(ticks.length-1)).join(';');
+  for(const [attr,values] of [['cx',ticks.map((_,i)=>x(i))],['cy',n.map(y)]]){
+   marker.setAttribute(attr,values[0]);
+   marker.append(svg('animate',{attributeName:attr,values:values.join(';'),keyTimes:times,dur:'5.76s',fill:'freeze',begin:'indefinite'}));
+  }
+  s.append(marker);
+ }
  el('Chart').replaceChildren(s);
+ for(const anim of s.querySelectorAll('animate')){
+  if(typeof anim.beginElementAt==='function')anim.beginElementAt(parseFloat(anim.getAttribute('begin'))||0);
+ }
 }
 function drawMap(scope){
  if(!window.L){el('MapStatus').textContent='Peta tidak tersedia';return}
@@ -897,7 +937,7 @@ function renderDailyPlans(){
     if(b&&key&&!b.rows.has(key))b.rows.set(key,[day,pic,name,u,os==null?'—':cash(os),status]);
    }
    for(const r of pendingRows||[])if(isOriginalPending(r,day)){
-    const status=r.next?'Reschedule ke '+r.next+(r.reason?' · '+r.reason:''):r.status==='belum'&&r.hour?'Rencana input '+r.hour+' WIB':r.status==='sudah'?'Menunggu transaksi cocok':'Belum terealisasi';
+    const status=r.next?'Reschedule ke '+r.next+(r.reason?' · '+r.reason:''):/reschedul|jadwal ulang|dijadwalkan ulang/i.test(r.status)?r.status:r.status==='belum'&&r.hour?'Rencana input '+r.hour+' WIB':r.status==='sudah'?'Menunggu transaksi cocok':'Belum terealisasi';
     add(r.pic,r.unit,r.name,r.os,status);
    }
    for(const r of linkedRows)add(r['Nama PIC'],r.Unit,r['Nama Nasabah'],r['Sisa OS'],r['Jenis RWO']||'Ada laporan realisasi');
@@ -909,6 +949,7 @@ function renderDailyPlans(){
     if(b.rows.size>b.expected)continue;
     for(const cells of b.rows.values()){
      const tr=document.createElement('tr');
+     if(/reschedul|dijadwalkan ulang|jadwal ulang/i.test(String(cells[5])))tr.className='po-reschedule';
      for(const value of cells)tr.append(text('td',value??'—'));
      body.append(tr);
     }
