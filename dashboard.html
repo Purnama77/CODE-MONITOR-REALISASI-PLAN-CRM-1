@@ -579,12 +579,55 @@ function rosterMatcher(real){
    return matches?.size===1?[...matches][0]:name;
  };
 }
+// Target nominal Cash In dihitung untuk satu PIC dan satu tanggal plan.
+function cashPlanRows(rows,roster,match,from,to){
+ const names=new Set(roster), daily=new Map(), result=[];
+ for(const src of rows){
+  if(src.Status==='Dihapus')continue;
+  const day=String(src.Tanggal||src.Timestamp||'').slice(0,10);
+  if(day<from||day>to)continue;
+  const name=match(src),kind=norm(src['Rencana Tindakan']);
+  if(!name){result.push(src);continue}
+  names.add(name);
+  const key=JSON.stringify([name,day]);
+  if(!daily.has(key))daily.set(key,{phase:0,cash:[]});
+  const item=daily.get(key);
+  if(kind==='cash in'){
+   const row={...src};item.cash.push(row);result.push(row);
+  }else{
+   if(kind==='phase out')item.phase+=num(src['Rencana Nominal']);
+   result.push(src);
+  }
+ }
+ for(let time=Date.parse(from);time<=Date.parse(to);time+=86400000){
+  const date=new Date(time),day=date.toISOString().slice(0,10);
+  for(const name of names){
+   const item=daily.get(JSON.stringify([name,day]))||{phase:0,cash:[]};
+   const gap=date.getUTCDay()===0?0:Math.max(0,1000000-item.phase);
+   if(!item.cash.length){
+    if(gap)result.push({Tanggal:day,'Nama PIC':name,'Rencana Tindakan':'Cash In','Rencana Nominal':gap,'Plan NOA':0});
+    continue;
+   }
+   // Pertahankan proporsi antarbaris tanpa menggandakan target PIC.
+   const weights=item.cash.map(row=>Math.max(0,num(row['Rencana Nominal'])));
+   const total=weights.reduce((a,b)=>a+b,0);
+   let allocated=0,cumulative=0;
+   item.cash.forEach((row,i)=>{
+    cumulative+=weights[i];
+    const upto=i===weights.length-1?gap:Math.round(gap*(total?cumulative/total:(i+1)/weights.length));
+    row['Rencana Nominal']=upto-allocated;allocated=upto;
+   });
+  }
+ }
+ return result;
+}
+let recapEvents=[],recapPlan=[];
 function fromCrm(d){
  const grouped=new Map(), results=[];
  const match=rosterMatcher(d.real);
  for(const [stage,rows] of [['p',d.plan],['r',d.real]])for(const row of rows){
   if(row.Status==='Dihapus')continue;
-  const key=joinKey(row.Timestamp,row['Kode CRM']||row['Nama PIC'],stage);
+  const key=JSON.stringify([row.Tanggal,joinKey(row.Timestamp,row['Kode CRM']||row['Nama PIC'],stage)]);
   if(stage==='p'&&grouped.has(key)){grouped.get(key).lines.push(row);continue}
   const e=event(row,stage,match(row),row.Unit,row['Kode CRM'],[row],[row.Lat,row.Long]);
   if(stage==='p')grouped.set(key,e);
@@ -609,8 +652,8 @@ function fromApps(d){
 }
 function dates(e){return e.date>=range[0]&&e.date<=range[1]}
 function unitMatch(e,u){return !u||(crm?e.lines.some(r=>identity(r.Unit)===identity(u)):e.unit===u)}
-function dataScope(){
- const day=events.filter(dates), u=el('Unit').value;
+function dataScope(source=events){
+ const day=source.filter(dates), u=el('Unit').value;
  return day.filter(e=>unitMatch(e,u)&&(!selectedPics.size||selectedPics.has(e.name)));
 }
 let sortColumn=null;
@@ -861,7 +904,7 @@ function drawMap(scope){
 }
 function renderRecap(){
  if(!raw)return;
- const scope=dataScope(), shown=scope.filter(e=>!el('Stage').value||e.stage===el('Stage').value);
+ const scope=dataScope(crm&&el('Metric').value==='nominal'?recapEvents:events), shown=scope.filter(e=>!el('Stage').value||e.stage===el('Stage').value);
  const active=new Set(shown.map(e=>JSON.stringify([crm?norm(e.name):(e.code||e.name),role==='AOM'?e.unit:''])));
  ranks(buildTable(scope.filter(e=>active.has(JSON.stringify([crm?norm(e.name):(e.code||e.name),role==='AOM'?e.unit:''])))));
 }
@@ -1008,7 +1051,7 @@ async function load(){
  const id=++serial;
  const from=el('From').value,to=el('To').value;
  if(!from||!to||from>to){el('Status').textContent='Pilih rentang tanggal yang valid.';return}
- const days=Math.max(1,Math.floor((Date.parse(today)-Date.parse(from))/86400000)+1);
+ const days=Math.max(1,Math.floor((Date.parse(to)-Date.parse(from))/86400000)+1);
  if((Date.parse(to)-Date.parse(from))/86400000>=limit){el('Status').textContent='Pilih maksimal '+limit+' hari.';return}
  el('Dates').textContent=from===to?from:from+' – '+to;
  el('Status').textContent='Memuat data…';el('Export').disabled=true;
@@ -1023,6 +1066,10 @@ async function load(){
   linkedRows=(currentPayload?.real||[]).filter(r=>r.Status!=='Dihapus'&&r.planPO?.date===day);
   directory=roster.units;updateChoices();
   range=[from,to]; raw=payload; events=crm?fromCrm(raw):fromApps(raw);
+  if(crm){
+   recapPlan=cashPlanRows(raw.plan,Object.keys(directory),rosterMatcher(raw.real),from,to);
+   recapEvents=fromCrm({...raw,plan:recapPlan});
+  }
   void loadDailyPlans(id);render();el('Export').disabled=false;
   el('Status').textContent='Diperbarui '+new Date().toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB';
  }catch(error){if(id===serial)el('Status').textContent='Gagal memuat data. '+(error.message||error)}
@@ -1031,7 +1078,7 @@ el('Export').onclick=()=>{
  if(!raw||!window.XLSX){el('Status').textContent='Ekspor Excel gagal dimuat. Coba lagi setelah memuat ulang.';return}
  const book=XLSX.utils.book_new();
  const inRange=r=>{const d=r.Tanggal||String(r.Timestamp||'').slice(0,10);return d>=range[0]&&d<=range[1]};
- const sheets=crm?[['Plan CRM',raw.plan],['Realisasi CRM',raw.real]]:pcr?[['Plan PCR',raw.cp],['Realisasi PCR',raw.cr],['Check-in PCR',raw.rows.filter(r=>/CRO|PCR/i.test(r['Jenis Form']))]]:[['Plan AOM',raw.det.filter(r=>r.Tahap==='Plan')],['Realisasi AOM',raw.det.filter(r=>r.Tahap==='Realisasi')],['Check-in AOM',raw.rows.filter(r=>!/CRO|PCR/i.test(r['Jenis Form']))]];
+ const sheets=crm?[['Plan CRM',recapPlan],['Realisasi CRM',raw.real]]:pcr?[['Plan PCR',raw.cp],['Realisasi PCR',raw.cr],['Check-in PCR',raw.rows.filter(r=>/CRO|PCR/i.test(r['Jenis Form']))]]:[['Plan AOM',raw.det.filter(r=>r.Tahap==='Plan')],['Realisasi AOM',raw.det.filter(r=>r.Tahap==='Realisasi')],['Check-in AOM',raw.rows.filter(r=>!/CRO|PCR/i.test(r['Jenis Form']))]];
  for(const [title,rows] of sheets){const clean=(rows||[]).filter(r=>inRange(r)&&r.Status!=='Dihapus');const sheet=clean.length?XLSX.utils.json_to_sheet(clean):XLSX.utils.aoa_to_sheet([['Belum ada data pada rentang ini']]);XLSX.utils.book_append_sheet(book,sheet,title)}
  XLSX.writeFile(book,role+'_'+range.join('_')+'.xlsx');
 };
