@@ -167,9 +167,7 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
  <section class="panel-ov recap"><h2>Plan Phase Out murni hari ini</h2><p id="ovOriginalInfo" aria-live="polite"></p><div style="overflow-x:auto"><table><thead><tr><th>Tanggal plan</th><th>PIC</th><th>Nasabah</th><th>Unit</th><th>OS Total</th><th>Status</th></tr></thead><tbody id="ovOriginalRows"></tbody></table></div></section>
  <section class="panel-ov recap"><h2>Plan Hasil Reschedule dari Plan Sebelumnya</h2><p id="ovMovedInfo" aria-live="polite"></p><div style="overflow-x:auto"><table><thead><tr><th>Jadwal sebelumnya</th><th>Jadwal baru</th><th>PIC</th><th>Nasabah</th><th>Unit</th><th>OS Total</th><th>Keterangan</th><th>Status</th></tr></thead><tbody id="ovMovedRows"></tbody></table></div></section>
  <section class="panel-ov recap"><h2>Analisis Plan Phase Out</h2>
- <div id="ovPOChart"></div><h3>Plan belum terealisasi pada akhir periode</h3><p id="ovPODay"></p>
- <div style="overflow-x:auto"><table><thead><tr><th>Tanggal plan Excel</th><th>PIC</th><th>Nasabah</th><th>Unit</th><th>OS Total</th><th>Tindak lanjut</th></tr></thead><tbody id="ovPOList"></tbody></table></div>
-
+ <div id="ovPOChart"></div>
  <h3>Rasio PIC bulanan</h3><div id="ovPOMonth"></div></section>
  <section class="panel-ov map-panel" id="ovMapPanel"><div class="panel-bar"><h2>Peta check-in</h2><button id="ovFull" aria-pressed="false">Layar penuh</button></div><div id="ovMap" aria-label="Peta lokasi check-in"></div><div class="legend"><span><i></i>Plan</span><span><i></i>Realisasi</span><span id="ovMapStatus"></span></div></section>
  <section class="panel-ov line-panel"><h2>Tren check-in realisasi</h2><div class="chart-scroll" id="ovChart"></div></section>
@@ -845,11 +843,14 @@ function splitDailyPlans(payload,day){
   rows.set(rowKey(row),{...detail,...row,moves:detail?.moves?.length?detail.moves:row.moves});
  }
  for(const row of payload.plan){
-  if(row.moves?.length&&!rows.has(rowKey(row)))rows.set(rowKey(row),row);
+  if((row.date===day||row.moves?.length)&&!rows.has(rowKey(row)))rows.set(rowKey(row),row);
  }
  return [...rows.values()].flatMap(row=>{
   const move=row.moves?.at(-1);
-  if(move&&move.to!==day)return [];
+  if(move&&move.to!==day){
+   if(row.moves[0].from!==day)return [];
+   return [{row:{...row,status:'Reschedule ke '+move.to},move:null}];
+  }
   return [{row,move}];
  });
 }
@@ -877,8 +878,24 @@ function renderDailyPlans(){
   const body=el(prefix+'Rows'),info=el(prefix+'Info');
   body.replaceChildren();
   if(!state||state.day!==day){info.textContent='Memuat jadwal '+day+' WIB…';continue}
+  // Cocokkan rincian Excel dengan agenda PIC satu per satu agar plan yang sama hanya tampil sekali.
+  const excelCounts=new Map();
+  const matchKey=(pic,name,unit,os)=>JSON.stringify([norm(pic),norm(name),norm(unit),String(os??'')]);
+  if(!moved&&pendingDay===day)for(const r of pendingRows||[]){
+   if(!isOriginalPending(r,day)||(selectedPics.size&&!selectedPics.has(r.pic))||(unit&&identity(unit)!==identity(r.unit)))continue;
+   const k=matchKey(r.pic,r.name,r.unit,r.os);
+   excelCounts.set(k,(excelCounts.get(k)||0)+1);
+   const status=r.next?'Reschedule ke '+r.next+(r.reason?' · '+r.reason:''):r.status==='belum'&&r.hour?'Rencana input '+r.hour+' WIB':r.status==='sudah'?'Menunggu transaksi cocok':'Belum terealisasi';
+   const tr=document.createElement('tr');
+   for(const v of [day,r.pic,r.name,r.unit,r.os==null?'—':cash(r.os),status])tr.append(text('td',v));
+   body.append(tr);
+  }
   for(const pic of pics)for(const {row,move} of state.byPic.get(pic)||[]){
    if(Boolean(move)!==moved||(unit&&identity(unit)!==identity(row.unit)))continue;
+   if(!moved){
+    const k=matchKey(pic,row.nama,row.unit,row.os);
+    if(excelCounts.get(k)>0){excelCounts.set(k,excelCounts.get(k)-1);continue}
+   }
    const cells=[pic,row.nama,row.unit,row.os==null?'—':cash(row.os)];
    const values=move?[move.from,move.to,...cells,move.reason,row.status]:[day,...cells,row.status];
    const tr=document.createElement('tr');if(move)tr.className='po-reschedule';
@@ -888,12 +905,13 @@ function renderDailyPlans(){
   const failed=pics.filter(pic=>state.failed.has(pic));
   const loading=pics.some(pic=>!state.byPic.has(pic)&&!state.failed.has(pic));
   info.textContent=day+' WIB · '+body.children.length+' nasabah'+(loading?' · Memuat…':'')+
+   (!moved&&(pendingDay!==day||!Array.isArray(pendingRows))?' · Rincian Excel belum tersedia.':'')+
    (failed.length?' · Data belum lengkap untuk '+failed.join(', ')+'. Klik Muat ulang.':'');
  }
 }
 function renderPhaseOut(){
- const data=raw.analysis,chart=el('POChart'),list=el('POList'),month=el('POMonth');
- chart.replaceChildren();list.replaceChildren();month.replaceChildren();el('PODay').textContent='';
+ const data=raw.analysis,chart=el('POChart'),month=el('POMonth');
+ chart.replaceChildren();month.replaceChildren();
  renderDailyPlans();
  if(!data){chart.textContent='Perbarui backend CRM untuk memuat analisis Phase Out.';return}
  const allowed=r=>(!selectedPics.size||selectedPics.has(r.pic))&&(!el('Unit').value||identity(r.unit)===identity(el('Unit').value));
@@ -901,14 +919,6 @@ function renderPhaseOut(){
  const plan=period.reduce((s,r)=>s+r.plan,0),done=period.reduce((s,r)=>s+r.done,0);
  chart.append(text('p',range.join(' – ')+' · '+done+' dari '+plan+' NOA terealisasi pada tanggal plan Excel · '+formatRate(rate(plan,done))));
  const bar=document.createElement('progress');bar.max=plan||1;bar.value=done;bar.style.cssText='width:100%;height:22px;accent-color:#16765a';bar.setAttribute('aria-label','Rasio realisasi plan Phase Out');chart.append(bar);
- const day=todayStr();
- const ready=pendingDay===day&&Array.isArray(pendingRows);
- el('PODay').textContent=day+' WIB · Berdasarkan tanggal plan awal di Excel';
- for(const r of (ready?pendingRows:[]).filter(r=>allowed(r)&&isOriginalPending(r,day))){
-  const tr=document.createElement('tr'),note=r.next||r.status==='reschedule'?['Reschedule',r.next].filter(Boolean).join(' ')+(r.reason?' · '+r.reason:''):r.status==='sudah'?'Dilaporkan sudah diinput; menunggu transaksi cocok':r.status==='belum'?'Rencana input '+r.hour+' WIB':'Belum ada konfirmasi';
-  for(const v of [r.date,r.pic,r.name,r.unit,r.os==null?'—':cash(r.os),note])tr.append(text('td',v));list.append(tr);
- }
- if(!list.children.length){const tr=document.createElement('tr'),cell=text('td',ready?'Tidak ada plan awal hari ini yang belum terealisasi untuk pilihan ini.':'Data hari berjalan belum tersedia. Klik Muat ulang.');cell.colSpan=6;tr.append(cell);list.append(tr)}
  const totals=new Map();
  for(const g of groups.filter(g=>g.date.startsWith(data.month)&&g.date<data.today)){
   const t=totals.get(g.pic)||{pic:g.pic,done:0,plan:0};t.done+=g.done;t.plan+=g.plan;totals.set(g.pic,t);
