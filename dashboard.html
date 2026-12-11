@@ -829,7 +829,7 @@ function renderRecap(){
 }
 let dailyPlans=null, pendingDay='', pendingRows=null;
 function isOriginalPending(row,day){
- return row.date===day&&!row.move&&!row.moves?.length&&!row.next&&norm(row.status)!=='reschedule';
+ return row.date===day;
 }
 function splitDailyPlans(payload,day){
  if(!payload.ok||payload.date!==day||!Array.isArray(payload.daily)||!Array.isArray(payload.plan)){
@@ -903,9 +903,9 @@ function renderPhaseOut(){
  const bar=document.createElement('progress');bar.max=plan||1;bar.value=done;bar.style.cssText='width:100%;height:22px;accent-color:#16765a';bar.setAttribute('aria-label','Rasio realisasi plan Phase Out');chart.append(bar);
  const day=todayStr();
  const ready=pendingDay===day&&Array.isArray(pendingRows);
- el('PODay').textContent=day+' WIB · Plan awal hari ini';
+ el('PODay').textContent=day+' WIB · Berdasarkan tanggal plan awal di Excel';
  for(const r of (ready?pendingRows:[]).filter(r=>allowed(r)&&isOriginalPending(r,day))){
-  const tr=document.createElement('tr'),note=r.status==='sudah'?'Dilaporkan sudah diinput; menunggu transaksi cocok':r.status==='belum'?'Rencana input '+r.hour+' WIB':'Belum ada konfirmasi';
+  const tr=document.createElement('tr'),note=r.next||r.status==='reschedule'?['Reschedule',r.next].filter(Boolean).join(' ')+(r.reason?' · '+r.reason:''):r.status==='sudah'?'Dilaporkan sudah diinput; menunggu transaksi cocok':r.status==='belum'?'Rencana input '+r.hour+' WIB':'Belum ada konfirmasi';
   for(const v of [r.date,r.pic,r.name,r.unit,r.os==null?'—':cash(r.os),note])tr.append(text('td',v));list.append(tr);
  }
  if(!list.children.length){const tr=document.createElement('tr'),cell=text('td',ready?'Tidak ada plan awal hari ini yang belum terealisasi untuk pilihan ini.':'Data hari berjalan belum tersedia. Klik Muat ulang.');cell.colSpan=6;tr.append(cell);list.append(tr)}
