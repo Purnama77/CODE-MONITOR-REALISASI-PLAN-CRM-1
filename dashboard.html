@@ -151,24 +151,24 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 #overview #ovTable thead .person{z-index:3;background:#fff0da}
 #overview #ovTable tbody tr:nth-child(even) .person{background:#f6f8fa}
 #overview .pic-filter{position:relative;min-width:150px;flex:1;font-size:12px;font-weight:700}#ovPicker{margin-top:4px}#ovSelection{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#overview .pic-panel{position:absolute;z-index:1110;top:100%;left:0;width:min(300px,82vw);padding:10px;background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px #172d482b}#ovChoices{max-height:38vh;overflow:auto}#overview #ovChoices label{display:flex;align-items:center;gap:8px;padding:5px;cursor:pointer}#overview #ovChoices input{min-height:0;width:17px;height:17px}
-#overview #ovTable .sort-button{min-height:34px;background:transparent;color:inherit;border:0;font:inherit;padding:3px 4px;cursor:pointer}#overview .sort-button:focus-visible{outline:2px solid currentColor}#overview #ovTable tfoot td,#overview #ovTable tfoot .person{background:#fff0da;color:#422507;font-weight:800;border-top:2px solid var(--accent)}</style></head>
+#overview #ovTable .sort-button{min-height:34px;background:transparent;color:inherit;border:0;font:inherit;padding:3px 4px;cursor:pointer}#overview .sort-button:focus-visible{outline:2px solid currentColor}#overview #ovTable tfoot td,#overview #ovTable tfoot .person{background:#fff0da;color:#422507;font-weight:800;border-top:2px solid var(--accent)}@keyframes gapPulse{50%{opacity:.22}}#ovChart .gap-low{animation:gapPulse 1.4s ease-in-out infinite}@media(prefers-reduced-motion:reduce){#ovChart .gap-low{animation:none}}#overview [hidden]{display:none!important}</style></head>
 <body class="dashboard-page"><section id="overview" data-role="crm" data-home="https://script.google.com/macros/s/AKfycbx8RrhRuQdYw6srA_wKyRO0FtRT2hzQ9D8jVHWC-2zW8p2Wo8jyIR9oMg7dJTgKfYyieA/exec"><header class="overview-head"><div><span class="branch">PNM CABANG GARUT</span><h1 id="ovTitle"></h1></div><div class="head-actions"><a id="ovHome" target="_top">Menu utama</a><button id="ovExport">Ekspor Excel</button></div></header>
 <section class="filters" aria-label="Filter dashboard">
  <details class="date-box"><summary id="ovDates">Tanggal</summary><div><label>Dari<input type="date" id="ovFrom"></label><label>Sampai<input type="date" id="ovTo"></label><button id="ovApply">Terapkan</button></div></details>
  <div class="pic-filter"><span id="ovRole">CRM</span><details id="ovPicker"><summary id="ovSelection" aria-label="Pilih nama CRM">Semua CRM</summary><div class="pic-panel"><button id="ovClear" type="button">Semua CRM</button><div id="ovChoices"></div></div></details></div><label id="ovUnitLabel">Unit<select id="ovUnit"></select></label>
  <label class="activity-select">Jenis Aktivitas<select id="ovActivities" data-active="false" aria-label="Jenis Aktivitas"><option value="-1">Semua aktivitas</option></select></label>
- <label>Jenis Report<select id="ovStage"><option value="">Plan dan Realisasi</option><option value="p">Plan</option><option value="r">Realisasi</option></select></label>
+ <label>Jenis Report<select id="ovStage"><option value="">Plan dan Realisasi</option><option value="p">Plan</option><option value="r">Realisasi</option><option value="noCash">Hilangkan Plan Cash In</option></select></label>
  <label>Tampilan Klasemen<select id="ovMetric"><option value="nominal">Nominal</option><option value="noa">NOA</option></select></label>
  <button id="ovReload">Muat ulang</button>
 </section>
 <p id="ovStatus" role="status"></p>
 <div class="overview-grid">
  <section class="panel-ov recap"><div class="recap-head"><h2 id="ovRecapTitle">Klasemen Realisasi Kegiatan Harian</h2><span id="ovTableHint" aria-live="polite"></span></div><div class="ov-scroll" id="ovTableWrap" data-mode="all" tabindex="0" aria-label="Tabel rekap per petugas"><table id="ovTable" aria-labelledby="ovRecapTitle"></table></div></section>
- <section class="panel-ov recap"><h2>Plan Phase Out murni hari ini</h2><p id="ovOriginalInfo" aria-live="polite"></p><div style="overflow-x:auto"><table><thead><tr><th>Tanggal plan</th><th>PIC</th><th>Nasabah</th><th>Unit</th><th>OS Total</th><th>Status</th></tr></thead><tbody id="ovOriginalRows"></tbody></table></div></section>
+ <section class="panel-ov recap"><h2>Plan Phase Out murni</h2><p id="ovOriginalInfo" aria-live="polite"></p><div style="overflow-x:auto"><table><thead><tr><th>Tanggal plan</th><th>PIC</th><th>Nasabah</th><th>Unit</th><th>OS Total</th><th>Status</th></tr></thead><tbody id="ovOriginalRows"></tbody></table></div></section>
  <section class="panel-ov recap"><h2>Plan Hasil Reschedule dari Plan Sebelumnya</h2><p id="ovMovedInfo" aria-live="polite"></p><div style="overflow-x:auto"><table><thead><tr><th>Jadwal sebelumnya</th><th>Jadwal baru</th><th>PIC</th><th>Nasabah</th><th>Unit</th><th>OS Total</th><th>Keterangan</th><th>Status</th></tr></thead><tbody id="ovMovedRows"></tbody></table></div></section>
  <section class="panel-ov recap"><h2>Analisis Plan Phase Out</h2>
  <div id="ovPOChart"></div>
- <h3>Rasio PIC bulanan</h3><div id="ovPOMonth"></div></section>
+ <h3>Rasio PIC pada periode terpilih</h3><div id="ovPOMonth"></div></section>
  <section class="panel-ov map-panel" id="ovMapPanel"><div class="panel-bar"><h2>Peta check-in</h2><button id="ovFull" aria-pressed="false">Layar penuh</button></div><div id="ovMap" aria-label="Peta lokasi check-in"></div><div class="legend"><span><i></i>Plan</span><span><i></i>Realisasi</span><span id="ovMapStatus"></span></div></section>
  <section class="panel-ov line-panel"><h2>Tren check-in realisasi</h2><div class="chart-scroll" id="ovChart"></div></section>
  <div class="ov-ranks">
@@ -176,90 +176,14 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
   <section class="panel-ov"><h2>Pencapaian terendah</h2><dl id="ovLow"></dl></section>
  </div>
 </div>
-</section><details class="crm-tools"><summary>Rincian dan pengelolaan CRM</summary>
-<div id="login" class="card">
-  <h1>Dashboard Monitoring</h1>
-  <p id="lmsg">Memuat data...</p>
-  <div class="err" id="lerr" hidden></div>
-  <button id="retry" type="button" hidden>Coba lagi</button>
-</div>
-
-<main id="app" hidden>
-  <div class="top">
-    <div><h1>Dashboard Monitoring PIC</h1><span id="upd" style="font-size:13px;color:#4B5A52"></span></div>
-    <div class="tools">
-      <input type="date" id="dt" aria-label="Tanggal">
-      <select id="rg" aria-label="Rentang data"><option value="7">7 hari</option><option value="14">14 hari</option><option value="31">31 hari</option></select>
-      <select id="ff" aria-label="Jenis form"><option value="">Semua form</option><option>Plan Pagi</option><option>Realisasi</option></select>
-      <input type="search" id="q" placeholder="Cari PIC / nasabah" aria-label="Cari">
-      <button id="rf" type="button">Muat ulang</button>
-      <button id="ex" type="button" class="g">Ekspor CSV</button>
-      <button id="ed" type="button" class="g">Mode edit</button>
-      <label id="sdW" hidden><input type="checkbox" id="sd" style="min-height:0"> Tampilkan data dihapus</label>
-    </div>
-  </div>
-  <div class="kpi" id="kpiN"></div>
-  <div class="row">
-    <div class="card"><h2 class="ct">Pencapaian nominal terhadap Plan Pagi per PIC (%)</h2>
-      <div class="n2">Diurutkan dari realisasi tertinggi. <i class="sw g"></i>Sesuai plan <i class="sw o"></i>Diluar plan <em id="achd" style="font-style:normal"></em></div>
-      <div id="ach"></div></div>
-    <div class="card"><h2 class="ct">Total tim</h2><div class="dn" id="dn"></div><div class="n2" id="dnt" style="text-align:center"></div></div>
-  </div>
-  <div class="card"><h2 class="ct">Data Pencapaian (%) terhadap Plan Pagi hari ini</h2>
-    <div class="scroll"><table id="pt"><thead><tr><th>#</th><th>PIC</th><th>Plan Pagi (Rp)</th><th>Realisasi Sesuai Plan hari ini (Rp)</th><th>Realisasi diluar Plan hari ini (Rp)</th><th>% Plan hari ini</th><th>% diluar Plan hari ini</th><th>Total Realisasi Hari Ini (urut tertinggi)</th></tr></thead><tbody id="ptb"></tbody></table></div>
-  </div>
-  <div class="card"><h2 class="ct">Nasabah Plan Pagi yang belum direalisasi hari ini</h2>
-    <div class="n2"><span id="bn"></span> Dicocokkan berdasarkan nama nasabah (huruf besar/kecil dan spasi diabaikan).</div>
-    <div class="scroll"><table id="bt"><thead><tr><th>PIC</th><th>Belum</th><th>Nasabah</th><th>Nominal Plan belum (Rp)</th></tr></thead><tbody id="btb"></tbody></table></div>
-  </div>
-  <div class="kpi" id="kpi"></div>
-  <div class="row">
-    <div class="card"><h2 class="ct">Peta lokasi check-in</h2><div id="map"></div></div>
-    <div class="card"><h2 class="ct">Check-in 7 hari terakhir</h2><div class="bars" id="bars"></div></div>
-  </div>
-  <div class="card"><h2 class="ct">Rekap check-in</h2>
-    <div class="scroll"><table><thead id="thR"><tr><th data-k="t">Waktu</th><th data-k="pic">PIC</th><th data-k="crm">Kode CRM</th><th data-k="form">Form</th><th data-k="nasabah">Nasabah</th><th data-k="ket">Keterangan</th><th data-k="nom">Nominal</th><th>Lokasi</th><th>Foto/Bukti</th><th id="thA" hidden>Aksi</th></tr></thead><tbody id="tb"></tbody></table></div>
-  </div>
-</main></details>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+</section><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbz3jgrMEIazgH998ecNhrimsC9GLMSC4VCVC5jUy69Ji0T7cTA90lWyaOKviTsbdHadKA/exec';   // URL Web App yang sama dengan index.html
-const $ = s => document.querySelector(s);
-const rp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 const todayStr = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(new Date());
-let EV = [], map, layer, EDIT = false, SHOWDEL = false, et, DAYS = 7, SK = '', SD = 1;
-const ACC = 100;
-
 function h(tag, text, attrs) {
   const e = document.createElement(tag); if (text != null) e.textContent = text;
   Object.assign(e, attrs || {}); return e;
 }
-const link = (url, label) => /^https:\/\//.test(url || '') ? h('a', label, { href: url, target: '_blank', rel: 'noopener' }) : document.createTextNode('-');
-
-function normalize(d) {
-  const ev = [], g = {};
-  d.plan.forEach(r => {
-    const k = r['Timestamp'] + '|' + r['Nama PIC'] + '|' + r['Status'];
-    const e = g[k] || (g[k] = { t: r['Timestamp'], tgl: r['Tanggal'], pic: r['Nama PIC'], crm: r['Kode CRM'], form: 'Plan Pagi', sh: 'Plan_Pagi', rows: [], del: r['Status'] === 'Dihapus', edt: false, names: [], nom: 0,
-      ket: r['Absensi'] === 'Masuk Kerja' ? '' : r['Absensi'] + (r['Keterangan Tidak Hadir'] ? ': ' + r['Keterangan Tidak Hadir'] : ''),
-      absen: false, acc: Number(r['Akurasi (m)']), lat: r['Lat'], lng: r['Long'], maps: r['Maps'], file: r['Link Bukti'] });
-    e.rows.push(r); e.nom += Number(r['Rencana Nominal'])||0; e.ket=r.Sumber; if (r['Diubah']) e.edt = true;
-    if (r['Nama Nasabah']) { e.names.push(r['Nama Nasabah']); }
-  });
-  Object.values(g).forEach(e => { e.nasabah = e.names.join(', ') || '-'; e.ket = e.ket || e.names.length + ' nasabah'; ev.push(e); });
-  d.real.forEach(r => ev.push({ t: r['Timestamp'], tgl: r['Tanggal'], pic: r['Nama PIC'], crm: r['Kode CRM'], form: 'Realisasi', sh: 'Realisasi', rows: [r], del: r['Status'] === 'Dihapus', edt: !!r['Diubah'], kr: r['Keterangan Realisasi'],
-    nasabah: r['Nama Nasabah'], ket: r['Jenis RWO'] + (r['Ket. Tidak Dikunjungi'] ? ' (' + r['Ket. Tidak Dikunjungi'] + ')' : '') + ' · ' + r['Waktu Submit'],
-    nom: Number(r['Nominal RWO']) || 0, acc: Number(r['Akurasi (m)']), lat: r['Lat'], lng: r['Long'], maps: r['Maps'], file: r['Link Foto'], rwo: true,
-    det: [['Nasabah', r['Nama Nasabah']], ['Unit', r['Unit']], ['Kelompok', r['Kelompok Nasabah']],
-      ['Sisa OS', r['Sisa OS'] === '' ? '' : rp(r['Sisa OS'])], ['Keterangan Realisasi', r['Keterangan Realisasi']],
-      ['Rencana Tindakan', r['Rencana Tindakan']], ['Keterangan Kunjungan', r['Keterangan Kunjungan']],
-      ['Ket. Tidak Dikunjungi', r['Ket. Tidak Dikunjungi']], ['Jenis RWO', r['Jenis RWO']], ['Nominal RWO', rp(r['Nominal RWO'])],
-      ['Tindak Lanjut', r['Tindak Lanjut']], ['Waktu Submit', r['Waktu Submit']],
-      ['Akurasi lokasi', r['Akurasi (m)'] === '' ? '' : '±' + Math.round(r['Akurasi (m)']) + ' m']] }));
-  return ev.sort((a, b) => b.t.localeCompare(a.t));
-}
-
 const FOTO = {};
 async function loadFoto(e, ph) {
   try {
@@ -272,227 +196,6 @@ async function loadFoto(e, ph) {
     ph.replaceChildren(h('img', null, { src: FOTO[e.file], alt: 'Foto kunjungan ' + e.nasabah }));
   } catch (err) { ph.textContent = 'Foto gagal dimuat: ' + err.message; }
 }
-function popup(e) {
-  const box = h('div', null, { className: 'pop' });
-  box.append(h('b', e.pic + ' · ' + e.form + ' · ' + e.t.slice(11, 16)));
-  if (EDIT && e.sh==='Realisasi') { const b = h('button', 'Edit', { type: 'button', className: 'g' }); b.onclick = () => openEdit(e); box.append(b); }
-  if (!e.rwo) { if (e.acc > 0) box.append(h('div', 'Akurasi lokasi ±' + Math.round(e.acc) + ' m')); return { box }; }
-  const ph = h('div', null, { className: 'ph' }); box.append(ph);
-  const dl = h('dl');
-  e.det.filter(([, v]) => v !== '' && v != null).forEach(([k, v]) => dl.append(h('dt', k), h('dd', String(v))));
-  box.append(dl);
-  const ada = /^https:\/\//.test(e.file || '');
-  if (!ada) ph.textContent = 'Tidak ada foto.';
-  return { box, open: ada ? () => loadFoto(e, ph) : null };
-}
-
-/* ===== NASABAH PLAN BELUM DIREALISASI ===== */
-const nk = s => String(s || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
-function renderBelum(day, q) {
-  const m = {};
-  day.filter(e => !q || String(e.pic).toLowerCase().includes(q)).forEach(e => {
-    const r = m[nk(e.pic)] || (m[nk(e.pic)] = { pic: e.pic, plan: [], done: new Set() });
-    if (e.form === 'Plan Pagi') e.rows.forEach(x => { if (x['Nama Nasabah']) r.plan.push({ n: x['Nama Nasabah'], nom: Number(x['Rencana Nominal']) || 0 }); });
-    else r.done.add(nk(e.nasabah));
-  });
-  const rs = Object.values(m).filter(r => r.plan.length).map(r => { const b = r.plan.filter(p => !r.done.has(nk(p.n)));
-    return { pic: r.pic, tot: r.plan.length, b, nom: b.reduce((s, p) => s + p.nom, 0) }; })
-    .sort((a, b) => b.b.length - a.b.length || b.nom - a.nom);
-  const T = rs.reduce((t, r) => t + r.b.length, 0);
-  $('#bn').textContent = rs.length ? T + ' nasabah belum direalisasi dari ' + rs.reduce((t, r) => t + r.tot, 0) + ' nasabah di Plan Pagi.' : '';
-  $('#btb').replaceChildren(...(rs.length ? rs.map(r => { const tr = h('tr');
-    [r.pic, r.b.length + ' dari ' + r.tot, r.b.map(p => p.n).join(', ') || 'Semua sudah direalisasi', rp(r.nom)].forEach(v => tr.append(h('td', v))); return tr; })
-    : [(() => { const tr = h('tr'), c = h('td', 'Belum ada Plan Pagi untuk tanggal ini.'); c.colSpan = 4; tr.append(c); return tr; })()]));
-}
-
-/* ===== EKSPOR CSV ===== */
-function exportCsv() {
-  const f = $('#ff').value, q = $('#q').value.toLowerCase();
-  const rs = EV.filter(e => !e.del && (!f || e.form === f) && (!q || (e.pic + ' ' + e.nasabah).toLowerCase().includes(q)));
-  if (!rs.length) { alert('Tidak ada data untuk diekspor.'); return; }
-  const t = v => { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-  const n = v => (v === '' || v == null || isNaN(+v)) ? '' : String(+v).replace('.', ',');
-  const head = ['Tanggal', 'Waktu', 'PIC', 'Kode CRM', 'Form', 'Nasabah', 'Keterangan', 'Nominal', 'Akurasi (m)', 'Lat', 'Long', 'Maps'];
-  const lines = rs.map(e => [t(e.tgl), t(e.t.slice(11, 19)), t(e.pic), t(e.crm), t(e.form), t(e.nasabah), t(e.ket), n(e.nom), n(e.acc), n(e.lat), n(e.lng), t(e.maps)].join(';'));
-  const blob = new Blob(['\ufeff' + [head.map(t).join(';'), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
-  const a = h('a', null, { href: URL.createObjectURL(blob), download: 'rekap_pic_' + todayStr() + '.csv' });
-  document.body.append(a); a.click(); a.remove();
-}
-
-/* ===== EDIT ADMIN ===== */
-const FR = [['Nama Nasabah'], ['Unit'], ['Kelompok Nasabah'], ['Sisa OS', 'n'], ['Keterangan Realisasi', 's', ['Sesuai Plan Pagi', 'Diluar Plan Pagi']], ['Keterangan Kunjungan'], ['Ket. Tidak Dikunjungi'], ['Nominal RWO', 'n'], ['Jenis RWO', 's'], ['Tindak Lanjut']];
-const FP = [['Nama Nasabah'], ['Unit'], ['Kelompok'], ['Sisa OS', 'n'], ['Rencana Tindakan', 's'], ['Rencana Nominal', 'n']];
-const FA = [['Absensi', 's'], ['Keterangan Tidak Hadir']];
-const opts = k => [...new Set(EV.flatMap(x => x.rows.map(r => r[k])).filter(v => v !== '' && v != null))];
-async function adm(op, e, row, changes, alasan) {
-  const r = await (await fetch(API, { method: 'POST', body: JSON.stringify({ type: 'admin', op, sheet: e.sh, id: row['ID'], changes, alasan }) })).json();
-  if (!r.ok) throw new Error(r.error);
-}
-function setEdit(v) {
-  EDIT = v; clearTimeout(et); if (v) et = setTimeout(() => setEdit(false), 6e5);
-  const was = SHOWDEL; if (!v) SHOWDEL = false;
-  $('#ed').textContent = v ? 'Mode edit aktif' : 'Mode edit'; $('#ed').className = v ? '' : 'g';
-  $('#sdW').hidden = !v; $('#sd').checked = SHOWDEL;
-  if (was && !v) load(); else render();
-}
-async function restore(e) {
-  const a = prompt('Alasan memulihkan data ini?'); if (!a || !a.trim()) return;
-  try { for (const r of e.rows) await adm('pulihkan', e, r, null, a.trim()); await load(); } catch (x) { alert(x.message); }
-}
-function openEdit(e) {
-  if (e.rows.some(r => !r['ID'])) { alert('Data lama belum punya ID. Jalankan fungsi siapkan() di Apps Script lebih dulu.'); return; }
-  const md = h('div', null, { className: 'mb', id: 'md' }), c = h('div', null, { className: 'mc' }), er = h('div', null, { className: 'err' });
-  er.hidden = true;
-  const al = h('input', null, { placeholder: 'Contoh: salah ketik nominal' });
-  const busy = on => c.querySelectorAll('button').forEach(b => b.disabled = on);
-  const run = async fn => {
-    if (!al.value.trim()) { er.textContent = 'Isi alasan perubahan dulu'; er.hidden = false; al.focus(); return; }
-    er.hidden = true; busy(true);
-    try { await fn(); md.remove(); await load(); } catch (x) { er.textContent = x.message; er.hidden = false; busy(false); }
-  };
-  c.append(h('b', 'Edit ' + e.form + ' · ' + e.pic + ' · ' + e.t.slice(11, 16)));
-  const fs = e.rows.map(r => {
-    const f = h('fieldset'), ins = {};
-    (e.rwo ? FR : r['Nama Nasabah'] ? FP : FA).forEach(([k, t, o]) => {
-      const l = h('label', k); let i;
-      if (t === 's') { i = h('select'); [...new Set([...(o || opts(k)), r[k]].filter(v => v !== '' && v != null))].forEach(v => i.append(new Option(v, v))); i.value = r[k]; }
-      else i = h('input', null, { type: t === 'n' ? 'number' : 'text', min: 0, value: r[k] == null ? '' : r[k] });
-      ins[k] = i; l.append(i); f.append(l);
-    });
-    const dbtn = h('button', e.rows.length > 1 ? 'Hapus baris ini' : 'Hapus data ini', { type: 'button', className: 'd' });
-    dbtn.onclick = () => { if (confirm('Hapus data ini? Data tetap tersimpan sebagai "Dihapus" dan bisa dipulihkan.')) run(() => adm('hapus', e, r, null, al.value.trim())); };
-    f.append(dbtn); c.append(f); return { r, ins };
-  });
-  const lab = h('label', 'Alasan perubahan (wajib)'); lab.append(al);
-  al.oninput = () => { er.hidden = true; };
-  const sv = h('button', 'Simpan perubahan', { type: 'button' }), cn = h('button', 'Batal', { type: 'button', className: 'g' });
-  cn.onclick = () => md.remove();
-  sv.onclick = () => run(async () => {
-    let n = 0;
-    for (const { r, ins } of fs) {
-      const ch = {}; Object.keys(ins).forEach(k => { if (String(ins[k].value) !== String(r[k] == null ? '' : r[k])) ch[k] = ins[k].value; });
-      if (Object.keys(ch).length) { await adm('edit', e, r, ch, al.value.trim()); n++; }
-    }
-    if (!n) throw new Error('Tidak ada perubahan');
-  });
-  const bt = h('div', null, { className: 'tools' }); bt.append(sv, cn);
-  c.append(lab, er, h('div', 'Waktu, lokasi, dan foto terkunci sebagai bukti.', { className: 'n2' }), bt); md.append(c); document.body.append(md);
-}
-
-/* ===== PENCAPAIAN NOMINAL TERHADAP PLAN PAGI ===== */
-const pc = (a, b) => b > 0 ? (a / b * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%' : '-';
-const jt = n => n >= 1e6 ? 'Rp ' + (n / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' jt' : rp(n);
-function aggAch(day, q) {
-  const m = {};
-  day.filter(e => !q || String(e.pic).toLowerCase().includes(q)).forEach(e => {
-    const k = nk(e.pic), r = m[k] || (m[k] = { pic: e.pic, plan: 0, ses: 0, luar: 0 });
-    r.pic = e.pic;
-    if (e.form === 'Plan Pagi') r.plan += e.nom;
-    else if (e.kr === 'Diluar Plan Pagi') r.luar += e.nom;
-    else if (e.kr === 'Sesuai Plan Pagi') r.ses += e.nom;
-  });
-  const rs = Object.values(m).map(r => ({ ...r, tot: r.ses + r.luar })).sort((a, b) => b.tot - a.tot || b.plan - a.plan);
-  const T = rs.reduce((t, r) => ({ plan: t.plan + r.plan, ses: t.ses + r.ses, luar: t.luar + r.luar }), { plan: 0, ses: 0, luar: 0 });
-  T.tot = T.ses + T.luar;
-  return { rs, T };
-}
-function renderAch(day, q, tgl) {
-  const { rs, T } = aggAch(day, q);
-  const kp = [['Plan Pagi hari ini', jt(T.plan), 'total Rencana Nominal'], ['Realisasi sesuai plan', jt(T.ses), pc(T.ses, T.plan) + ' dari plan'],
-    ['Realisasi diluar plan', jt(T.luar), pc(T.luar, T.plan) + ' dari plan'], ['Total realisasi hari ini', jt(T.tot), 'sesuai + diluar plan'],
-    ['PIC', rs.length, 'dalam rekap hari ini']];
-  $('#kpiN').replaceChildren(...kp.map(([l, v, sub]) => { const c = h('div', null, { className: 'card' }); c.append(h('span', l), h('b', v), h('span', sub)); return c; }));
-  $('#achd').textContent = '(tanggal ' + tgl + ')';
-
-  const bar = (cls, v, plan) => { const w = plan > 0 ? Math.min(100, v / plan * 100) * .8 : 0, d = h('div', null, { className: 'ab' }), i = h('i', null, { className: cls });
-    i.style.width = w + '%'; d.append(i, h('em', pc(v, plan))); return d; };
-  $('#ach').replaceChildren(...(rs.length ? rs.map((r, n) => { const row = h('div', null, { className: 'ar' }), b = h('div');
-    b.append(bar('g', r.ses, r.plan), bar('o', r.luar, r.plan)); row.append(h('div', (n + 1) + '. ' + r.pic), b); return row; })
-    : [h('div', 'Belum ada data untuk tanggal ini.')]));
-
-  const ps = T.plan > 0 ? T.ses / T.plan * 100 : 0, pl = T.plan > 0 ? T.luar / T.plan * 100 : 0, a = Math.min(100, ps) * 3.6, b2 = Math.min(100, ps + pl) * 3.6;
-  $('#dn').style.background = T.plan > 0 ? `conic-gradient(#0B6E4F 0 ${a}deg,#E8590C ${a}deg ${b2}deg,#DDE5E0 ${b2}deg 360deg)` : '#DDE5E0';
-  const mid = h('div'); mid.append(h('strong', pc(T.ses, T.plan)), h('small', 'sesuai plan')); $('#dn').replaceChildren(mid);
-  $('#dnt').textContent = 'Sesuai plan ' + pc(T.ses, T.plan) + ' | Diluar plan ' + pc(T.luar, T.plan) + ' | Belum ' + (T.plan > 0 ? Math.max(0, 100 - ps - pl).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%' : '-');
-
-  const trs = rs.map((r, n) => { const tr = h('tr'), td = t => { const c = h('td'); c.append(t); tr.append(c); };
-    [n + 1, r.pic, rp(r.plan), rp(r.ses), rp(r.luar), pc(r.ses, r.plan), pc(r.luar, r.plan), rp(r.tot)].forEach(v => td(String(v))); return tr; });
-  if (rs.length) { const tr = h('tr', null, { className: 'tot' }); ['', 'Total', rp(T.plan), rp(T.ses), rp(T.luar), pc(T.ses, T.plan), pc(T.luar, T.plan), rp(T.tot)].forEach(v => tr.append(h('td', v))); trs.push(tr); }
-  else { const tr = h('tr'), c = h('td', 'Belum ada data untuk tanggal ini.'); c.colSpan = 8; tr.append(c); trs.push(tr); }
-  $('#ptb').replaceChildren(...trs);
-}
-
-async function load() {
-  try {
-    const j = await (await fetch(API + '?action=dash&days=' + DAYS + '&to=' + ($('#dt').value||todayStr()) + '&detail=1&deleted=' + (SHOWDEL ? 1 : 0))).json();
-    if (!j.ok) throw new Error(j.error);
-    EV = normalize(j); $('#login').hidden = true; $('#app').hidden = false;
-    $('#upd').textContent = 'Diperbarui ' + new Date().toLocaleTimeString('id-ID'); render(); return true;
-  } catch (e) { if ($('#app').hidden) { $('#lmsg').textContent = 'Dashboard belum bisa dibuka'; $('#retry').hidden = false; } $('#lerr').hidden = false; $('#lerr').textContent = 'Gagal memuat data: ' + e.message; return false; }
-}
-
-function render() {
-  const d = $('#dt').value, f = $('#ff').value, q = $('#q').value.toLowerCase();
-  const all = EV.filter(e => e.tgl === d), day = all.filter(e => !e.del);
-  const mt = e => (!f || e.form === f) && (!q || (e.pic + ' ' + e.nasabah).toLowerCase().includes(q));
-  const list = day.filter(mt), tbl = (SHOWDEL ? all : day).filter(mt);
-  if (SK) tbl.sort((a, b) => SD * (SK === 'nom' ? a.nom - b.nom : String(a[SK]).localeCompare(String(b[SK]), 'id', { numeric: true })));
-  document.querySelectorAll('#thR th[data-k]').forEach(t => { t.textContent = t.textContent.replace(/ [▲▼]$/, '') + (t.dataset.k === SK ? (SD > 0 ? ' ▲' : ' ▼') : ''); });
-  renderAch(day, q, d);
-  renderBelum(day, q);
-  const visits=day.filter(e=>e.sh==='Realisasi');
-  const k = [['Check-in', visits.length], ['PIC aktif', new Set(visits.map(e => e.pic)).size], ['Plan masuk', day.filter(e => e.form === 'Plan Pagi').length],
-    ['Realisasi masuk', day.filter(e => e.form === 'Realisasi').length], ['Tidak masuk kerja', day.filter(e => e.absen).length],
-    ['Total nominal RWO', rp(day.filter(e => e.rwo).reduce((s, e) => s + e.nom, 0))], ['Check-in terakhir', visits.length ? visits[0].t.slice(11, 16) : '-'], ['Akurasi lokasi > ' + ACC + ' m', day.filter(e => e.acc > ACC).length]];
-  $('#kpi').replaceChildren(...k.map(([l, v]) => { const c = h('div', null, { className: 'card' }); c.append(h('span', l), h('b', v)); return c; }));
-
-  const days = [...Array(7)].map((_, i) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(new Date(Date.now() - (6 - i) * 864e5)));
-  const cnt = days.map(x => EV.filter(e => e.tgl === x && !e.del && e.sh==='Realisasi').length), mx = Math.max(1, ...cnt);
-  $('#bars').replaceChildren(...days.map((x, i) => { const b = h('div', null, { className: 'bar' }), s = h('i'); s.style.height = (cnt[i] / mx * 85) + '%'; b.append(h('span', cnt[i]), s, h('span', x.slice(5))); return b; }));
-
-  $('#thA').hidden = !EDIT;
-  $('#tb').replaceChildren(...(tbl.length ? tbl.map(e => {
-    const tr = h('tr'), td = (...n) => { const c = h('td'); c.append(...n); tr.append(c); };
-    if (e.del) tr.className = 'dl';
-    td(e.t.slice(11, 16)); td(e.pic); td(e.crm); td(e.form); td(e.nasabah, ...(e.del ? [h('span', 'dihapus', { className: 'tag' })] : e.edt ? [h('span', 'diedit', { className: 'tag' })] : [])); td(e.ket); td(e.nom ? rp(e.nom) : '-');
-    td(link(e.maps, 'Peta'), ...(e.acc > 0 ? [h('span', '±' + Math.round(e.acc) + ' m', { className: e.acc > ACC ? 'tag w' : 'tag' })] : [])); td(link(e.file, 'Buka'));
-    if (EDIT && e.sh==='Realisasi') { const b = h('button', e.del ? 'Pulihkan' : 'Edit', { type: 'button', className: 'g' }); b.onclick = () => e.del ? restore(e) : openEdit(e); td(b); }
-    return tr;
-  }) : [(() => { const tr = h('tr'), c = h('td', 'Belum ada data untuk filter ini.'); c.colSpan = 9; tr.append(c); return tr; })()]));
-
-  document.querySelectorAll('.crm-tools .scroll table').forEach(table=>{
-    const headers=[...table.querySelectorAll('thead th')];
-    table.querySelectorAll('tbody tr').forEach(row=>[...row.cells].forEach((cell,index)=>{
-      if(cell.colSpan===1)cell.dataset.label=(headers[index]?.textContent||'').replace(/ [▲▼]$/,'');
-    }));
-  });
-  if (!map) { map = L.map('map').setView([-6.2, 106.8], 10); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map); layer = L.layerGroup().addTo(map); }
-  layer.clearLayers(); const pts = [];
-  list.forEach(e => { if (isNaN(+e.lat) || e.lat === '' || e.lng === '' || isNaN(+e.lng) || Math.abs(+e.lat) > 90 || Math.abs(+e.lng) > 180) return; pts.push([+e.lat, +e.lng]);
-    const p = popup(e);
-    const m = L.circleMarker([+e.lat, +e.lng], { radius: 8, color: e.acc > ACC ? '#E8590C' : '#fff', weight: e.acc > ACC ? 3 : 2, fillOpacity: .95, fillColor: e.form === 'Plan Pagi' ? '#1D4ED8' : '#0B6E4F' })
-      .bindPopup(p.box, { maxWidth: 300, maxHeight: 430 }).addTo(layer);
-    if (p.open) m.on('popupopen', p.open); });
-  if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 16 });
-  setTimeout(() => map.invalidateSize(), 50);
-}
-
-$('#retry').onclick = () => { $('#lerr').hidden = true; $('#retry').hidden = true; $('#lmsg').textContent = 'Memuat data...'; load(); };
-['ff', 'q'].forEach(i => $('#' + i).addEventListener('input', render));
-const setDays = n => { DAYS = n; if (![...$('#rg').options].some(o => +o.value === n)) $('#rg').append(new Option(n + ' hari', n)); $('#rg').value = n; };
-$('#dt').addEventListener('change',load);
-$('#rg').onchange = () => { DAYS = +$('#rg').value; load(); };
-$('#ex').onclick = exportCsv;
-$('#thR').onclick = ev => { const k = ev.target.dataset && ev.target.dataset.k; if (!k) return; SD = SK === k ? -SD : 1; SK = k; render(); };
-$('#rf').onclick = load;
-$('#ed').onclick = () => setEdit(!EDIT);
-$('#sd').onchange = () => { SHOWDEL = $('#sd').checked; load(); };
-setInterval(() => { if (document.querySelector('.crm-tools').open && !$('#app').hidden && !$('#md') && !(map && map.getPane('popupPane').childElementCount)) load(); }, 60000);
-$('#dt').value = todayStr();
-document.querySelector('.crm-tools').addEventListener('toggle',e=>{
- if(e.currentTarget.open){if($('#app').hidden)load();else if(map)map.invalidateSize()}
-});
-
 </script>
 <script>async function fetchOverview(days,from,to){
  const response=await fetch(API+'?action=dash&days='+days+'&deleted=0&from='+from+'&to='+to);
@@ -652,9 +355,31 @@ function fromApps(d){
 }
 function dates(e){return e.date>=range[0]&&e.date<=range[1]}
 function unitMatch(e,u){return !u||(crm?e.lines.some(r=>identity(r.Unit)===identity(u)):e.unit===u)}
+function rowCategory(row,stage){
+ const kind=norm(row[stage==='p'?'Rencana Tindakan':'Jenis RWO']);
+ const visit=norm(row['Keterangan Kunjungan']);
+ if(stage==='r'&&el('Metric').value==='noa'){
+  if(visit==='tidak dikunjungi'||kind==='tidak dikunjungi')return '';
+  if(visit==='dikunjungi'&&!categories.some(c=>norm(c)===kind))return 'kunjungan lainnya';
+ }
+ return kind;
+}
 function dataScope(source=events){
- const day=source.filter(dates), u=el('Unit').value;
- return day.filter(e=>unitMatch(e,u)&&(!selectedPics.size||selectedPics.has(e.name)));
+ const unit=el('Unit').value,report=el('Stage').value,selected=norm(categories[activity]);
+ const result=[];
+ for(const e of source){
+  if(!dates(e)||(selectedPics.size&&!selectedPics.has(e.name)))continue;
+  if((report==='p'||report==='r')&&report!==e.stage)continue;
+  const lines=e.lines.filter(row=>{
+   if(unit&&identity(unit)!==identity(row.Unit))return false;
+   const kind=rowCategory(row,e.stage);
+   if(report==='noCash'&&(e.stage==='p'?kind!=='phase out':!['phase out','cash in'].includes(kind)))return false;
+   if(e.stage==='r'&&el('Metric').value==='noa'&&!kind)return false;
+   return activity<0||kind===selected;
+  });
+  if(lines.length)result.push({...e,lines,src:lines[0]});
+ }
+ return result;
 }
 let sortColumn=null;
 function buildTable(scope){
@@ -681,17 +406,18 @@ function buildTable(scope){
    }
    if(i<0)continue;
    const amount=num(r[s==='p'?'Rencana Nominal':'Nominal RWO']);
-   for(const target of [group.cats[i],group.total]){target[s]+=s==='p'?Number(r['Plan NOA']):1;target[s+'n']+=amount}
+   for(const target of [group.cats[i],group.total]){target[s]+=s==='p'?num(r['Plan NOA']):1;target[s+'n']+=amount}
   }
  }
- const nominal=el('Metric').value==='nominal', stage=el('Stage').value;
+ const nominal=el('Metric').value==='nominal', stage=['p','r'].includes(el('Stage').value)?el('Stage').value:'';
  const field=key=>key+(nominal?'n':'');
  const stat=x=>rate(x[field('p')],x[field('r')]);
  const selected=activity>=0, visible=selected?[activity]:categories.map((_,i)=>i).concat(categories.length);
  const entryFor=(record,i)=>i===categories.length?record.total:record.cats[i];
  const reportKeys=stage?[stage]:['p','r','pct'];
+ const keysFor=i=>el('Stage').value==='noCash'&&categories[i]==='Cash In'?['r']:reportKeys;
  if(sortColumn && sortColumn.key!=='name' &&
-    (!visible.includes(sortColumn.group)||!reportKeys.includes(sortColumn.key)))sortColumn=null;
+    (!visible.includes(sortColumn.group)||!keysFor(sortColumn.group).includes(sortColumn.key)))sortColumn=null;
  const order=sortColumn||{group:categories.length,key:'pct',direction:-1};
  const valueOf=record=>{
   const entry=entryFor(record,order.group);
@@ -733,8 +459,8 @@ function buildTable(scope){
  if(role==='AOM')th(groupRow,'Unit',{rowSpan:2,className:'unit-col',scope:'col'});
  for(const i of visible){
   const isTotal=i===categories.length;
-  th(groupRow,isTotal?'Total':categories[i],{colSpan:columns.length,scope:'colgroup',className:'group-start'+(isTotal?' group-total':'')});
-  columns.forEach((c,j)=>sortHeader(detailRow,c,i,reportKeys[j],{scope:'col',className:j===0?'group-start':''}));
+  th(groupRow,isTotal?'Total':categories[i],{colSpan:keysFor(i).length,scope:'colgroup',className:'group-start'+(isTotal?' group-total':'')});
+  keysFor(i).forEach((k,j)=>sortHeader(detailRow,({p:'Plan',r:'Realisasi',pct:'%'})[k],i,k,{scope:'col',className:j===0?'group-start':''}));
  }
  head.append(groupRow,detailRow);
  const body=document.createElement('tbody');
@@ -750,11 +476,11 @@ function buildTable(scope){
   for(const i of visible){
    const entry=entryFor(record,i),isTotal=i===categories.length;
    const display=k=>nominal?cash(entry[field(k)]):nf.format(entry[field(k)]);
-   const values=stage?[display(stage)]:[display('p'),display('r'),formatRate(stat(entry))];
+   const values=keysFor(i).map(k=>k==='pct'?formatRate(stat(entry)):display(k));
    values.forEach((value,j)=>{
     const cell=document.createElement('td');
     cell.className=[isTotal?'total':'',j===0?'group-start':''].filter(Boolean).join(' ');
-    if(!stage&&(selected||isTotal)&&j===values.length-1)cell.append(badge(stat(entry)));else cell.textContent=value;
+    if(keysFor(i)[j]==='pct'&&(selected||isTotal))cell.append(badge(stat(entry)));else cell.textContent=value;
     tr.append(cell);
    });
   }
@@ -778,7 +504,7 @@ function buildTable(scope){
    }
    const format=nominal?cash:value=>nf.format(value);
    const totals={p:format(plan),r:format(real),pct:formatRate(rate(plan,real))};
-   reportKeys.forEach((key,j)=>tr.append(Object.assign(text('td',totals[key]),{className:j===0?'group-start':''})));
+   keysFor(i).forEach((key,j)=>tr.append(Object.assign(text('td',totals[key]),{className:j===0?'group-start':''})));
   }
   foot.append(tr);
  }
@@ -791,69 +517,67 @@ function ranks(records){
  const fmt=nominal?cash:n=>nf.format(n)+' NOA';
  const best=(f,order,eligible=()=>true)=>{const xs=records.filter(eligible).sort((a,b)=>order*(f(b)-f(a)));return xs.length?xs.filter(x=>f(x)===f(xs[0])).map(x=>x.name).join(', ')+' · '+fmt(f(xs[0])):'—'};
  for(const [id,items] of [['Best',[['Plan tertinggi',best(p,1)],['Realisasi tertinggi',best(r,1)],['Target tercapai atau terlampaui',best(gap,1,x=>p(x)>0&&gap(x)>=0)]]],['Low',[['Plan terendah',best(p,-1)],['Realisasi terendah',best(r,-1)],['Selisih di bawah target terbesar',best(x=>-gap(x),1,x=>gap(x)<0)]]]]){
-  el(id).replaceChildren(...items.flatMap(([k,v])=>[text('dt',k),text('dd',v)]));
+  const stage=el('Stage').value;
+  const visible=items.filter(([label])=>stage==='p'?label.startsWith('Plan'):stage==='r'?label.startsWith('Realisasi'):true);
+  el(id).replaceChildren(...visible.flatMap(([k,v])=>[text('dt',k),text('dd',v)]));
  }
-}
-function trendActivity(e){
- if(activity<0)return true;
- const category=categories[activity];
- return e.lines.some(r=>{
-  const kind=norm(r['Jenis RWO']);
-  if(el('Metric').value==='noa'&&norm(r['Keterangan Kunjungan'])==='tidak dikunjungi')return false;
-  if(category==='Kunjungan lainnya')return norm(r['Keterangan Kunjungan'])==='dikunjungi'&&!categories.some(c=>norm(c)===kind);
-  return kind===norm(category);
- });
 }
 function chart(scope){
- const ticks=Array.from({length:17},(_,i)=>8+i);
- const n=ticks.map(()=>0);
+ const host=el('Chart');host.replaceChildren();
+ const checks=[];
  for(const e of scope){
-  if(e.stage!=='r'||!trendActivity(e))continue;
-  const time=String(e.ts).match(/[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/);
-  if(!time)continue;
-  const hour=+time[1],minute=+time[2],second=Number(time[3]||0);
-  if(hour>23||minute>59||second>59)continue;
-  const cutoff=hour+(minute||second?1:0);
-  n[Math.max(0,cutoff-8)]++;
+  if(e.stage!=='r')continue;
+  const m=String(e.ts).match(/^(\d{4}-\d{2}-\d{2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if(!m)continue;
+  const instant=Date.parse(m[1]+'T'+m[2].padStart(2,'0')+':'+m[3]+':'+(m[4]||'00')+'Z');
+  if(Number.isFinite(instant))checks.push({instant,e});
  }
- for(let i=1;i<n.length;i++)n[i]+=n[i-1];
- const width=1050,x=i=>42+i*60,max=Math.max(1,...n),y=v=>145-v*90/max;
- const svg=(tag,attrs={},value)=>{
+ if(!checks.length){host.textContent='Belum ada check-in realisasi untuk filter ini.';return}
+ checks.sort((a,b)=>a.instant-b.instant);
+ const last=checks.at(-1),hour=3600000,format=t=>new Date(t).toISOString().slice(0,19).replace('T',' ');
+ const dayStart=Date.parse(range[0]+'T08:00:00Z');
+ const start=Math.min(dayStart,Math.floor(checks[0].instant/hour)*hour),end=last.instant;
+ const times=[];
+ for(let t=start;t<end;t+=hour)times.push(t);
+ times.push(end);
+ let seen=0;
+ const totals=times.map(t=>{while(seen<checks.length&&checks[seen].instant<=t)seen++;return seen});
+ const gaps=totals.map((n,i)=>i?n-totals[i-1]:null);
+ const low=gaps.length>1?Math.min(...gaps.slice(1)):null;
+ const detail=text('p','Check-in terakhir: '+format(end)+' WIB · '+last.e.name+' · '+(last.e.src.Unit||'—')+' · '+(last.e.src['Nama Nasabah']||'—'));
+ host.append(detail);
+ if(low!==null)host.append(text('p','Titik merah: GAP terendah +'+low+' check-in. GAP dihitung antar titik, termasuk interval terakhir hingga waktu check-in.'));
+ const svg=(tag,attrs,value)=>{
   const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
   Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,v));
-  if(value!=null)node.textContent=value;
-  return node;
+  if(value!=null)node.textContent=value;return node;
  };
- const s=svg('svg',{viewBox:'0 0 '+width+' 206',role:'img','aria-label':'Check-in realisasi kumulatif dan tambahan check-in tiap jam, waktu WIB'});
- s.style.minWidth='970px';
- s.append(svg('path',{d:'M42 48V145H1002',fill:'none',stroke:'#aabdd0'}));
- const path=n.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join(' ');
- s.append(svg('path',{d:path,fill:'none',stroke:'#0d65ba','stroke-width':3}));
- s.append(svg('text',{x:42,y:19,fill:'#162b46'},'Jumlah kumulatif · GAP = tambahan check-in dari jam sebelumnya'));
- ticks.forEach((hour,i)=>{
-  s.append(svg('circle',{cx:x(i),cy:y(n[i]),r:4,fill:'#0d65ba'}),
-   svg('text',{x:x(i),y:y(n[i])-13,'text-anchor':'middle'},n[i]),
-   svg('text',{x:x(i),y:171,'text-anchor':'middle'},String(hour).padStart(2,'0')+'.00'));
-  if(!i)return;
-  const gap=n[i]-n[i-1],label=svg('text',{x:x(i),y:191,'text-anchor':'middle',fill:gap?'#087656':'#576979'},'+'+gap);
-  s.append(label);
-  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-   label.append(svg('animate',{attributeName:'opacity',values:'0.45;1;1',begin:((i-1)*0.36)+'s',dur:'0.36s',repeatCount:1}));
-  }
+ const width=Math.min(12000,Math.max(540,times.length*64)),x=t=>42+(width-95)*(t-start)/Math.max(1,end-start),y=v=>138-94*v/checks.length;
+ const plot=svg('svg',{viewBox:'0 0 '+width+' 208',role:'img','aria-label':'Check-in kumulatif hingga '+format(end)+' WIB'});
+ plot.style.minWidth=width+'px';
+ const path=times.map((t,i)=>(i?'L':'M')+x(t)+' '+y(totals[i])).join(' ');
+ plot.append(svg('path',{d:path,fill:'none',stroke:'#0d65ba','stroke-width':3}));
+ const stride=Math.max(1,Math.ceil(times.length/(width/65)));
+ times.forEach((t,i)=>{
+  const minimum=i>0&&gaps[i]===low, label=format(t);
+  const point=svg('circle',{cx:x(t),cy:y(totals[i]),r:minimum?5:3,fill:minimum?'#c51e35':'#0d65ba'});
+  point.append(svg('title',{},label+' WIB · '+totals[i]+' check-in'+(i?' · GAP +'+gaps[i]:'')));
+  if(minimum)point.classList.add('gap-low');
+  plot.append(point);
+  if(i!==times.length-1&&(i%stride||end-t<hour*.65))return;
+  const labelAt=(line,value)=>plot.append(svg('text',{x:x(t),y:line,'text-anchor':'middle'},value));
+  labelAt(y(totals[i])-12,totals[i]);labelAt(164,label.slice(11,16));if(range[0]!==range[1])labelAt(181,label.slice(5,10));
+  if(i)labelAt(199,'+'+gaps[i]);
  });
- if(n.at(-1)>0&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-  const marker=svg('circle',{r:7,fill:'#e48916',stroke:'white','stroke-width':2});
-  const times=ticks.map((_,i)=>i/(ticks.length-1)).join(';');
-  for(const [attr,values] of [['cx',ticks.map((_,i)=>x(i))],['cy',n.map(y)]]){
-   marker.setAttribute(attr,values[0]);
-   marker.append(svg('animate',{attributeName:attr,values:values.join(';'),keyTimes:times,dur:'5.76s',fill:'freeze',begin:'indefinite'}));
+ if(times.length>1&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const dot=svg('circle',{r:5,fill:'#d98108',cx:x(start),cy:y(totals[0])});
+  const keyTimes=times.map(t=>(t-start)/(end-start)).join(';');
+  for(const [field,values] of [['cx',times.map(x)],['cy',totals.map(y)]]){
+   dot.append(svg('animate',{attributeName:field,values:values.join(';'),keyTimes,dur:'4s',begin:'indefinite'}));
   }
-  s.append(marker);
- }
- el('Chart').replaceChildren(s);
- for(const anim of s.querySelectorAll('animate')){
-  if(typeof anim.beginElementAt==='function')anim.beginElementAt(parseFloat(anim.getAttribute('begin'))||0);
- }
+  plot.prepend(dot);host.append(plot);
+  dot.querySelectorAll('animate').forEach(a=>a.beginElement?.());
+ }else host.append(plot);
 }
 function drawMap(scope){
  if(!window.L){el('MapStatus').textContent='Peta tidak tersedia';return}
@@ -904,121 +628,99 @@ function drawMap(scope){
 }
 function renderRecap(){
  if(!raw)return;
- const scope=dataScope(crm&&el('Metric').value==='nominal'?recapEvents:events), shown=scope.filter(e=>!el('Stage').value||e.stage===el('Stage').value);
- const active=new Set(shown.map(e=>JSON.stringify([crm?norm(e.name):(e.code||e.name),role==='AOM'?e.unit:''])));
- ranks(buildTable(scope.filter(e=>active.has(JSON.stringify([crm?norm(e.name):(e.code||e.name),role==='AOM'?e.unit:''])))));
+ ranks(buildTable(dataScope(el('Metric').value==='nominal'?recapEvents:events)));
 }
-let dailyPlans=null, pendingDay='', pendingRows=null, excelGroups=null, linkedRows=[];
-function isOriginalPending(row,day){
- return row.date===day;
+let todayByPic=new Map(),planDays=[],loadingDays=false,failedDays=0;
+const inPeriod=d=>d>=range[0]&&d<=range[1];
+function acceptsPlan(pic,unit){
+ return (!selectedPics.size||selectedPics.has(pic))&&(!el('Unit').value||identity(el('Unit').value)===identity(unit));
 }
-function splitDailyPlans(payload,day){
- if(!payload.ok||payload.date!==day||!Array.isArray(payload.daily)||!Array.isArray(payload.plan)){
-  throw Error('Jadwal harian belum tersedia.');
- }
- const latest=new Map();
- // Daftar plan berisi riwayat pindah jadwal, termasuk plan dari hari sebelumnya.
- for(const row of payload.plan)if(row.key)latest.set(row.key,row);
- const rows=new Map();
- const rowKey=row=>row.key||row.id||JSON.stringify([row.unit,row.nama,row.os]);
- for(const row of payload.daily){
-  const detail=latest.get(row.key);
-  rows.set(rowKey(row),{...detail,...row,moves:detail?.moves?.length?detail.moves:row.moves});
- }
- for(const row of payload.plan){
-  if((row.date===day||row.moves?.length)&&!rows.has(rowKey(row)))rows.set(rowKey(row),row);
- }
- return [...rows.values()].flatMap(row=>{
-  const move=row.moves?.at(-1);
-  if(move&&move.to!==day){
-   if(row.moves[0].from!==day)return [];
-   return [{row:{...row,status:'Reschedule ke '+move.to},move:null}];
-  }
-  return [{row,move}];
- });
+function phaseVisible(){
+ return el('Stage').value!=='r'&&(activity<0||categories[activity]==='Phase Out');
 }
-async function loadDailyPlans(id){
- const day=todayStr(), names=Object.keys(directory), state={day,byPic:new Map(),failed:new Set()};
- dailyPlans=state;
- let index=0;
+async function loadPlanDays(id,payload){
+ const dates=[...new Set((payload.analysis?.groups||[]).filter(g=>inPeriod(g.date)&&g.plan>0).map(g=>g.date))].sort();
+ planDays=[];todayByPic=new Map();failedDays=0;loadingDays=true;
+ const today=todayStr(),pics=inPeriod(today)?Object.keys(directory):[];
+ const tasks=[...dates.map(date=>({date})),...pics.map(pic=>({pic}))];
+ let next=0;
  async function worker(){
-  while(index<names.length&&id===serial){
-   const pic=names[index++];
+  while(next<tasks.length&&id===serial){
+   const {date,pic}=tasks[next++];
    try{
-    const response=await fetch(API+'?action=plan&pic='+encodeURIComponent(pic));
-    if(!response.ok)throw Error('Gagal memuat jadwal');
-    state.byPic.set(pic,splitDailyPlans(await response.json(),day));
-   }catch{state.failed.add(pic)}
+    if(pic){
+     const response=await fetch(API+'?action=plan&pic='+encodeURIComponent(pic));
+     const d=await response.json();
+     if(!response.ok||!d.ok||d.date!==today||!Array.isArray(d.plan)||!Array.isArray(d.daily))throw Error();
+     if(id!==serial)return;
+     const items=new Map();
+     for(const r of [...d.plan,...d.daily]){
+      const key=r.key||r.id||JSON.stringify([r.nama,r.unit,r.os]);
+      const prev=items.get(key);
+      items.set(key,{...prev,...r,moves:prev?.moves?.length?prev.moves:r.moves});
+     }
+     todayByPic.set(pic,[...items.values()]);continue;
+    }
+    const d=date===range[1]?payload:await fetchOverview(1,date,date);
+    if(id!==serial)return;
+    if(!Array.isArray(d.analysis?.pending))throw Error();
+    planDays.push({date,pending:d.analysis.pending,real:d.real||[]});
+   }catch{if(id===serial)failedDays++}
   }
  }
- await Promise.all(Array.from({length:Math.min(3,names.length)},worker));
- if(id===serial)renderDailyPlans();
+ await Promise.all(Array.from({length:Math.min(3,tasks.length)},worker));
+ if(id===serial){loadingDays=false;renderDailyPlans()}
 }
 function renderDailyPlans(){
- const day=todayStr(),state=dailyPlans,unit=el('Unit').value;
- const pics=selectedPics.size?[...selectedPics]:Object.keys(directory);
- for(const [prefix,moved] of [['Original',false],['Moved',true]]){
-  const body=el(prefix+'Rows'),info=el(prefix+'Info');
-  body.replaceChildren();
-  if(!state||state.day!==day){info.textContent='Memuat jadwal '+day+' WIB…';continue}
-  if(!moved){
-   if(pendingDay!==day||!Array.isArray(excelGroups)){
-    info.textContent=day+' WIB · Rekap plan Excel belum tersedia.';continue;
-   }
-   const allowed=(pic,u)=>(!selectedPics.size||selectedPics.has(pic))&&(!unit||identity(unit)===identity(u));
-   const groups=excelGroups.filter(g=>g.date===day&&allowed(g.pic,g.unit));
-   const total=groups.reduce((sum,g)=>sum+Number(g.plan||0),0);
-   const buckets=new Map();
-   const bucketKey=(pic,u)=>JSON.stringify([norm(pic),norm(u)]);
-   for(const g of groups){
-    const key=bucketKey(g.pic,g.unit);
-    const b=buckets.get(key)||{expected:0,rows:new Map()};
-    b.expected+=Number(g.plan||0);buckets.set(key,b);
-   }
-   function add(pic,u,name,os,status){
-    const b=buckets.get(bucketKey(pic,u)),key=norm(name);
-    if(b&&key&&!b.rows.has(key))b.rows.set(key,[day,pic,name,u,os==null?'—':cash(os),status]);
-   }
-   for(const r of pendingRows||[])if(isOriginalPending(r,day)){
-    const status=r.next?'Reschedule ke '+r.next+(r.reason?' · '+r.reason:''):/reschedul|jadwal ulang|dijadwalkan ulang/i.test(r.status)?r.status:r.status==='belum'&&r.hour?'Rencana input '+r.hour+' WIB':r.status==='sudah'?'Menunggu transaksi cocok':'Belum terealisasi';
-    add(r.pic,r.unit,r.name,r.os,status);
-   }
-   for(const r of linkedRows)add(r['Nama PIC'],r.Unit,r['Nama Nasabah'],r['Sisa OS'],r['Jenis RWO']||'Ada laporan realisasi');
-   for(const pic of pics)for(const {row} of state.byPic.get(pic)||[]){
-    const original=row.moves?.length?row.moves[0].from:row.date;
-    if(original===day)add(pic,row.unit,row.nama,row.os,row.status);
-   }
-   for(const b of buckets.values()){
-    if(b.rows.size>b.expected)continue;
-    for(const cells of b.rows.values()){
-     const tr=document.createElement('tr');
-     if(/reschedul|dijadwalkan ulang|jadwal ulang/i.test(String(cells[5])))tr.className='po-reschedule';
-     for(const value of cells)tr.append(text('td',value??'—'));
-     body.append(tr);
-    }
-   }
-   info.textContent=day+' WIB · '+total+' nasabah sesuai rekap plan awal Excel'+(body.children.length===total?'':' · Rincian terverifikasi '+body.children.length+' dari '+total);
-   continue;
-  }
-  for(const pic of pics)for(const {row,move} of state.byPic.get(pic)||[]){
-   if(Boolean(move)!==moved||(unit&&identity(unit)!==identity(row.unit)))continue;
-   const cells=[pic,row.nama,row.unit,row.os==null?'—':cash(row.os)];
-   const values=move?[move.from,move.to,...cells,move.reason,row.status]:[day,...cells,row.status];
-   const tr=document.createElement('tr');if(move)tr.className='po-reschedule';
-   for(const value of values)tr.append(text('td',value??'—'));
-   body.append(tr);
-  }
-  const failed=pics.filter(pic=>state.failed.has(pic));
-  const loading=pics.some(pic=>!state.byPic.has(pic)&&!state.failed.has(pic));
-  info.textContent=day+' WIB · '+body.children.length+' nasabah'+(loading?' · Memuat…':'')+
-   (!moved&&(pendingDay!==day||!Array.isArray(pendingRows))?' · Rincian Excel belum tersedia.':'')+
-   (failed.length?' · Data belum lengkap untuk '+failed.join(', ')+'. Klik Muat ulang.':'');
+ const period=range.join(' – ')+' WIB',data=raw.analysis;
+ for(const prefix of ['Original','Moved'])el(prefix+'Info').closest('section').hidden=!phaseVisible();
+ if(!phaseVisible())return;
+ const body=el('OriginalRows'),moves=el('MovedRows');body.replaceChildren();moves.replaceChildren();
+ const rows=new Map(),bucket=(date,pic,unit)=>JSON.stringify([date,norm(pic),identity(unit)]);
+ let expected=0;
+ for(const g of data?.groups||[])if(inPeriod(g.date)&&acceptsPlan(g.pic,g.unit)){
+  const key=bucket(g.date,g.pic,g.unit),b=rows.get(key)||{limit:0,names:new Map()};
+  b.limit+=Number(g.plan||0);expected+=Number(g.plan||0);rows.set(key,b);
  }
+ function add(date,pic,name,unit,os,status){
+  const b=rows.get(bucket(date,pic,unit));
+  if(b&&name&&!b.names.has(norm(name)))b.names.set(norm(name),[date,pic,name,unit,os==null?'—':cash(os),status]);
+ }
+ function append(table,values,red){
+  const tr=document.createElement('tr');if(red)tr.className='po-reschedule';
+  for(const v of values)tr.append(text('td',v??'—'));table.append(tr);
+ }
+ for(const d of planDays){
+  for(const r of d.pending)if(r.date===d.date)add(r.date,r.pic,r.name,r.unit,r.os,r.next?'Reschedule ke '+r.next+(r.reason?' · '+r.reason:''):r.status==='belum'&&r.hour?'Rencana input '+r.hour+' WIB':r.status==='sudah'?'Menunggu transaksi cocok':r.status||'Belum terealisasi');
+ }
+ for(const r of [...(raw.real||[]),...planDays.flatMap(d=>d.real)])if(r.Status!=='Dihapus'&&r.planPO)add(r.planPO.date,r['Nama PIC'],r['Nama Nasabah'],r.Unit,r['Sisa OS'],r['Jenis RWO']||'Ada laporan realisasi');
+ for(const [pic,items] of todayByPic)for(const r of items){
+  const last=r.moves?.at(-1),original=r.moves?.[0]?.from||r.date;
+  add(original,pic,r.nama,r.unit,r.os,last?'Reschedule ke '+last.to:r.status);
+ }
+ for(const r of [...(data?.agenda||[])].sort((a,b)=>b.date.localeCompare(a.date))){
+  add(r.from,r.pic,r.name,r.unit,r.os,'Reschedule ke '+r.date);
+ }
+ for(const b of [...rows.entries()].sort(([a],[c])=>a.localeCompare(c)).map(e=>e[1])){
+  if(b.names.size>b.limit)continue;
+  for(const v of b.names.values())append(body,v,/reschedul|jadwal ulang/i.test(v[5]));
+ }
+ const movedRows=(data?.agenda||[]).filter(r=>r.date!==todayStr()||!todayByPic.has(r.pic));
+ for(const [pic,items] of todayByPic)for(const r of items){
+  const last=r.moves?.at(-1);
+  if(last?.to===todayStr())movedRows.push({pic,name:r.nama,unit:r.unit,os:r.os,date:last.to,from:last.from,reason:last.reason,status:r.status});
+ }
+ for(const r of movedRows.filter(r=>inPeriod(r.date)&&acceptsPlan(r.pic,r.unit)).sort((a,b)=>a.date.localeCompare(b.date)||a.pic.localeCompare(b.pic))){
+  append(moves,[r.from,r.date,r.pic,r.name,r.unit,r.os==null?'—':cash(r.os),r.reason,r.status],true);
+ }
+ el('OriginalInfo').textContent=period+' · '+expected+' nasabah sesuai rekap Excel'+(body.children.length!==expected?' · Rincian tersedia '+body.children.length+' dari '+expected:'')+(loadingDays?' · Memuat…':'')+(failedDays?' · Sebagian data gagal dimuat.':'');
+ el('MovedInfo').textContent=period+' · '+moves.children.length+' jadwal ulang'+(loadingDays?' · Memuat…':'')+(failedDays?' · Sebagian data belum terverifikasi.':'');
 }
 function renderPhaseOut(){
  const data=raw.analysis,chart=el('POChart'),month=el('POMonth');
  chart.replaceChildren();month.replaceChildren();
- renderDailyPlans();
+ renderDailyPlans();chart.closest('section').hidden=!phaseVisible();
+ if(!phaseVisible())return;
  if(!data){chart.textContent='Perbarui backend CRM untuk memuat analisis Phase Out.';return}
  const allowed=r=>(!selectedPics.size||selectedPics.has(r.pic))&&(!el('Unit').value||identity(r.unit)===identity(el('Unit').value));
  const groups=data.groups.filter(allowed),period=groups.filter(r=>r.date>=range[0]&&r.date<=range[1]);
@@ -1026,11 +728,11 @@ function renderPhaseOut(){
  chart.append(text('p',range.join(' – ')+' · '+done+' dari '+plan+' NOA terealisasi pada tanggal plan Excel · '+formatRate(rate(plan,done))));
  const bar=document.createElement('progress');bar.max=plan||1;bar.value=done;bar.style.cssText='width:100%;height:22px;accent-color:#16765a';bar.setAttribute('aria-label','Rasio realisasi plan Phase Out');chart.append(bar);
  const totals=new Map();
- for(const g of groups.filter(g=>g.date.startsWith(data.month)&&g.date<data.today)){
+ for(const g of period){
   const t=totals.get(g.pic)||{pic:g.pic,done:0,plan:0};t.done+=g.done;t.plan+=g.plan;totals.set(g.pic,t);
  }
  const ranked=[...totals.values()].sort((a,b)=>b.done*a.plan-a.done*b.plan||a.pic.localeCompare(b.pic,'id'));
- month.append(text('p',data.month+' · Sampai akhir filter, hanya tanggal yang sudah lewat (WIB).'));
+ month.append(text('p',range.join(' – ')+' WIB'));
  if(!ranked.length){month.append(text('p','Belum ada plan yang memenuhi periode ini.'));return}
  for(const [label,best] of [['Tertinggi',ranked[0]],['Terendah',ranked[ranked.length-1]]]){
   const tied=ranked.filter(r=>r.done*best.plan===best.done*r.plan);
@@ -1041,11 +743,9 @@ function render(){
  if(!raw)return;
  const picks=[...selectedPics];
  el('Selection').textContent=picks.length===0?'Semua CRM':picks.length===1?picks[0]:picks.length+' CRM dipilih';
- options('Unit',picks.flatMap(n=>directory[n]||[]),picks.length?'Semua unit':'Pilih CRM dahulu');
- el('Unit').disabled=!picks.length;
- const scope=dataScope(), shown=scope.filter(e=>!el('Stage').value||e.stage===el('Stage').value);
- renderRecap();
- chart(shown);drawMap(shown);renderPhaseOut();
+ options('Unit',(picks.length?picks:Object.keys(directory)).flatMap(n=>directory[n]||[]),'Semua unit');
+ const shown=dataScope();
+ renderRecap();chart(shown);drawMap(shown);renderPhaseOut();
 }
 async function load(){
  const id=++serial;
@@ -1056,30 +756,28 @@ async function load(){
  el('Dates').textContent=from===to?from:from+' – '+to;
  el('Status').textContent='Memuat data…';el('Export').disabled=true;
  try{
-  const day=todayStr(), overview=fetchOverview(days,from,to);
-  const current=from===day&&to===day?overview:fetchOverview(1,day,day).catch(()=>null);
-  const [payload,roster,currentPayload]=await Promise.all([overview,fetch(API+'?action=directory').then(r=>r.json()),current]);
-  if(!roster.ok||!roster.units)throw Error('Direktori unit belum tersedia. Perbarui backend CRM.');
+  const [payload,roster]=await Promise.all([fetchOverview(days,from,to),fetch(API+'?action=directory').then(r=>r.json())]);
+  if(!roster.ok||!roster.units)throw Error('Direktori unit belum tersedia.');
   if(id!==serial)return;
-  pendingDay=day;pendingRows=currentPayload?.analysis?.pending;
-  excelGroups=currentPayload?.analysis?.groups;
-  linkedRows=(currentPayload?.real||[]).filter(r=>r.Status!=='Dihapus'&&r.planPO?.date===day);
   directory=roster.units;updateChoices();
   range=[from,to]; raw=payload; events=crm?fromCrm(raw):fromApps(raw);
   if(crm){
    recapPlan=cashPlanRows(raw.plan,Object.keys(directory),rosterMatcher(raw.real),from,to);
    recapEvents=fromCrm({...raw,plan:recapPlan});
   }
-  void loadDailyPlans(id);render();el('Export').disabled=false;
+  void loadPlanDays(id,payload);render();el('Export').disabled=false;
   el('Status').textContent='Diperbarui '+new Date().toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB';
  }catch(error){if(id===serial)el('Status').textContent='Gagal memuat data. '+(error.message||error)}
 }
 el('Export').onclick=()=>{
  if(!raw||!window.XLSX){el('Status').textContent='Ekspor Excel gagal dimuat. Coba lagi setelah memuat ulang.';return}
  const book=XLSX.utils.book_new();
- const inRange=r=>{const d=r.Tanggal||String(r.Timestamp||'').slice(0,10);return d>=range[0]&&d<=range[1]};
- const sheets=crm?[['Plan CRM',recapPlan],['Realisasi CRM',raw.real]]:pcr?[['Plan PCR',raw.cp],['Realisasi PCR',raw.cr],['Check-in PCR',raw.rows.filter(r=>/CRO|PCR/i.test(r['Jenis Form']))]]:[['Plan AOM',raw.det.filter(r=>r.Tahap==='Plan')],['Realisasi AOM',raw.det.filter(r=>r.Tahap==='Realisasi')],['Check-in AOM',raw.rows.filter(r=>!/CRO|PCR/i.test(r['Jenis Form']))]];
- for(const [title,rows] of sheets){const clean=(rows||[]).filter(r=>inRange(r)&&r.Status!=='Dihapus');const sheet=clean.length?XLSX.utils.json_to_sheet(clean):XLSX.utils.aoa_to_sheet([['Belum ada data pada rentang ini']]);XLSX.utils.book_append_sheet(book,sheet,title)}
+ const scope=dataScope(el('Metric').value==='nominal'?recapEvents:events);
+ for(const [title,stage] of [['Plan CRM','p'],['Realisasi CRM','r']]){
+  if(['p','r'].includes(el('Stage').value)&&el('Stage').value!==stage)continue;
+  const rows=scope.filter(e=>e.stage===stage).flatMap(e=>e.lines);
+  XLSX.utils.book_append_sheet(book,rows.length?XLSX.utils.json_to_sheet(rows):XLSX.utils.aoa_to_sheet([['Tidak ada data sesuai filter']]),title);
+ }
  XLSX.writeFile(book,role+'_'+range.join('_')+'.xlsx');
 };
 let displayedDay=todayStr();
