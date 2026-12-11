@@ -825,7 +825,7 @@ function renderRecap(){
  const active=new Set(shown.map(e=>JSON.stringify([crm?norm(e.name):(e.code||e.name),role==='AOM'?e.unit:''])));
  ranks(buildTable(scope.filter(e=>active.has(JSON.stringify([crm?norm(e.name):(e.code||e.name),role==='AOM'?e.unit:''])))));
 }
-let dailyPlans=null, pendingDay='', pendingRows=null;
+let dailyPlans=null, pendingDay='', pendingRows=null, excelGroups=null, linkedRows=[];
 function isOriginalPending(row,day){
  return row.date===day;
 }
@@ -878,24 +878,46 @@ function renderDailyPlans(){
   const body=el(prefix+'Rows'),info=el(prefix+'Info');
   body.replaceChildren();
   if(!state||state.day!==day){info.textContent='Memuat jadwal '+day+' WIB…';continue}
-  // Cocokkan rincian Excel dengan agenda PIC satu per satu agar plan yang sama hanya tampil sekali.
-  const excelCounts=new Map();
-  const matchKey=(pic,name,unit,os)=>JSON.stringify([norm(pic),norm(name),norm(unit),String(os??'')]);
-  if(!moved&&pendingDay===day)for(const r of pendingRows||[]){
-   if(!isOriginalPending(r,day)||(selectedPics.size&&!selectedPics.has(r.pic))||(unit&&identity(unit)!==identity(r.unit)))continue;
-   const k=matchKey(r.pic,r.name,r.unit,r.os);
-   excelCounts.set(k,(excelCounts.get(k)||0)+1);
-   const status=r.next?'Reschedule ke '+r.next+(r.reason?' · '+r.reason:''):r.status==='belum'&&r.hour?'Rencana input '+r.hour+' WIB':r.status==='sudah'?'Menunggu transaksi cocok':'Belum terealisasi';
-   const tr=document.createElement('tr');
-   for(const v of [day,r.pic,r.name,r.unit,r.os==null?'—':cash(r.os),status])tr.append(text('td',v));
-   body.append(tr);
+  if(!moved){
+   if(pendingDay!==day||!Array.isArray(excelGroups)){
+    info.textContent=day+' WIB · Rekap plan Excel belum tersedia.';continue;
+   }
+   const allowed=(pic,u)=>(!selectedPics.size||selectedPics.has(pic))&&(!unit||identity(unit)===identity(u));
+   const groups=excelGroups.filter(g=>g.date===day&&allowed(g.pic,g.unit));
+   const total=groups.reduce((sum,g)=>sum+Number(g.plan||0),0);
+   const buckets=new Map();
+   const bucketKey=(pic,u)=>JSON.stringify([norm(pic),norm(u)]);
+   for(const g of groups){
+    const key=bucketKey(g.pic,g.unit);
+    const b=buckets.get(key)||{expected:0,rows:new Map()};
+    b.expected+=Number(g.plan||0);buckets.set(key,b);
+   }
+   function add(pic,u,name,os,status){
+    const b=buckets.get(bucketKey(pic,u)),key=norm(name);
+    if(b&&key&&!b.rows.has(key))b.rows.set(key,[day,pic,name,u,os==null?'—':cash(os),status]);
+   }
+   for(const r of pendingRows||[])if(isOriginalPending(r,day)){
+    const status=r.next?'Reschedule ke '+r.next+(r.reason?' · '+r.reason:''):r.status==='belum'&&r.hour?'Rencana input '+r.hour+' WIB':r.status==='sudah'?'Menunggu transaksi cocok':'Belum terealisasi';
+    add(r.pic,r.unit,r.name,r.os,status);
+   }
+   for(const r of linkedRows)add(r['Nama PIC'],r.Unit,r['Nama Nasabah'],r['Sisa OS'],r['Jenis RWO']||'Ada laporan realisasi');
+   for(const pic of pics)for(const {row} of state.byPic.get(pic)||[]){
+    const original=row.moves?.length?row.moves[0].from:row.date;
+    if(original===day)add(pic,row.unit,row.nama,row.os,row.status);
+   }
+   for(const b of buckets.values()){
+    if(b.rows.size>b.expected)continue;
+    for(const cells of b.rows.values()){
+     const tr=document.createElement('tr');
+     for(const value of cells)tr.append(text('td',value??'—'));
+     body.append(tr);
+    }
+   }
+   info.textContent=day+' WIB · '+total+' nasabah sesuai rekap plan awal Excel'+(body.children.length===total?'':' · Rincian terverifikasi '+body.children.length+' dari '+total);
+   continue;
   }
   for(const pic of pics)for(const {row,move} of state.byPic.get(pic)||[]){
    if(Boolean(move)!==moved||(unit&&identity(unit)!==identity(row.unit)))continue;
-   if(!moved){
-    const k=matchKey(pic,row.nama,row.unit,row.os);
-    if(excelCounts.get(k)>0){excelCounts.set(k,excelCounts.get(k)-1);continue}
-   }
    const cells=[pic,row.nama,row.unit,row.os==null?'—':cash(row.os)];
    const values=move?[move.from,move.to,...cells,move.reason,row.status]:[day,...cells,row.status];
    const tr=document.createElement('tr');if(move)tr.className='po-reschedule';
@@ -956,6 +978,8 @@ async function load(){
   if(!roster.ok||!roster.units)throw Error('Direktori unit belum tersedia. Perbarui backend CRM.');
   if(id!==serial)return;
   pendingDay=day;pendingRows=currentPayload?.analysis?.pending;
+  excelGroups=currentPayload?.analysis?.groups;
+  linkedRows=(currentPayload?.real||[]).filter(r=>r.Status!=='Dihapus'&&r.planPO?.date===day);
   directory=roster.units;updateChoices();
   range=[from,to]; raw=payload; events=crm?fromCrm(raw):fromApps(raw);
   void loadDailyPlans(id);render();el('Export').disabled=false;
