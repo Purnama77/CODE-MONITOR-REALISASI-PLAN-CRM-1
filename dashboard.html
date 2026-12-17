@@ -191,7 +191,7 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
  #overview #ovReload{grid-column:span 3}
  #overview #ovPicPanel{max-height:calc(100dvh - 170px)}
 }
-#ovMap .crm-trail{position:absolute;pointer-events:none;z-index:2}
+#ovMap .crm-trail{position:absolute;pointer-events:none;z-index:625}
 #overview .legend{flex-wrap:wrap;row-gap:4px}
 #ovRouteBox{margin-top:10px;border-top:1px solid #d5e1ed;padding-top:9px;font-size:12px;color:#334b66}
 #ovRouteBox small{display:block;font-size:11px;margin-top:6px}
@@ -806,7 +806,7 @@ function animateRoutes(session){
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  canvas.className='crm-trail leaflet-zoom-hide';
  canvas.setAttribute('aria-hidden','true');
- map.getPane('overlayPane').append(canvas);
+ map.getPane('mapPane').append(canvas);
  let frame=0,last=0,width=0,height=0,zooming=false;
  function pause(){
   cancelAnimationFrame(frame);frame=0;
