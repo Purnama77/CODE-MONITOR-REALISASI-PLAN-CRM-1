@@ -230,7 +230,7 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
  <h3>Rasio PIC pada periode terpilih</h3><div id="ovPOMonth"></div></section>
  <section class="panel-ov map-panel" id="ovMapPanel"><div class="panel-bar"><h2>Peta check-in</h2><button id="ovFull" aria-pressed="false">Layar penuh</button></div><div id="ovMap" aria-label="Peta lokasi check-in"></div><div class="legend"><strong>Check-in Realisasi per PIC</strong><span><i class="tip" style="--tone:#d66d70"></i> &lt;5</span><span><i class="tip" style="--tone:#e3bc50"></i> 5–15</span><span><i class="tip" style="--tone:#50a184"></i> &gt;15</span><span><i></i>Plan</span><span id="ovMapStatus"></span></div><div id="ovRouteBox" hidden>
  
- <div id="ovRouteList" aria-live="polite"></div>
+ <button type="button" id="ovFollow" hidden style="margin:6px 0">Ikuti panah</button><div id="ovRouteList" aria-live="polite"></div>
  <small>Estimasi jalan antarlokasi, bukan rekaman GPS. Koordinat dibulatkan dan dikirim ke <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">OSRM · FOSSGIS</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Koreksi peta</a></small>
 </div></section>
  <section class="panel-ov line-panel"><h2>Tren check-in realisasi</h2><div class="chart-scroll" id="ovChart"></div><div id="ovTrendPics" aria-label="CRM terpilih"></div></section>
@@ -807,6 +807,48 @@ function makePopup(e,lat,lng,marker){
 }
 const routeColor=n=>n<5?'#d66d70':n<=15?'#e3bc50':'#50a184';
 let routeSession=null;
+function focusVisits(session,points){
+ map.stop();
+ if(!points.length){map.setView([-7.22,107.9],11);return}
+ const options={paddingTopLeft:[40,75],paddingBottomRight:[40,42],maxZoom:16};
+ if(!session||!session.follow){
+  map.fitBounds(points,{...options,animate:false});return;
+ }
+ const starts=session.groups.filter(g=>g.points.length>1).map(g=>g.points[0].split(',').reverse().map(Number));
+ session.flying=true;
+ function landed(){
+  if(session!==routeSession)return;
+  session.flying=false;
+  session.project?.();
+ }
+ session.land=landed;
+ map.once('moveend',landed);
+ if(starts.length===1){
+  const zoom=Math.max(12,Math.min(16,map.getBoundsZoom(L.latLngBounds(points))+2));
+  session.zoom=zoom;map.flyTo(starts[0],zoom,{duration:1.65});
+ }else map.flyToBounds(points,{...options,duration:1.65});
+}
+function stopFollowing(){
+ const s=routeSession;
+ if(!s?.follow)return;
+ s.follow=false;
+ if(s.land)map.off('moveend',s.land);
+ s.flying=false;
+ map.stop();
+ if(s.restore)s.restore();else s.project?.();
+ el('Follow').hidden=!s.routes.length;
+}
+function resumeFollowing(){
+ const s=routeSession;
+ if(!s?.routes.length)return;
+ s.follow=true;el('Follow').hidden=true;
+ const positions=s.routes.map(r=>r.head||r.geometry[0]);
+ s.flying=true;
+ s.land=()=>{if(s===routeSession){s.flying=false;s.project?.()}};
+ map.once('moveend',s.land);
+ if(positions.length===1)map.flyTo(positions[0],s.zoom||15,{duration:1.15});
+ else map.flyToBounds(s.routes.flatMap(r=>r.geometry),{maxZoom:15,padding:[85,85],duration:1.15});
+}
 function animateRoutes(session){
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  canvas.className='crm-trail leaflet-zoom-hide';
@@ -846,16 +888,17 @@ function animateRoutes(session){
    const node=item.marker?.getElement();
    if(!node?.animate)continue;
    pulses.get(node)?.cancel();
-   item.marker.setZIndexOffset(2000);
-   const anim=node.animate([{scale:'1'},{scale:'1.16',offset:.38},{scale:'1'}],{duration:650,easing:'ease-in-out'});
+   const base=node.style.transform;
+   const anim=node.animate([1,1.23,1].map(k=>({transform:base+' scale('+k+')',easing:'ease-in-out'})),{duration:380});
    pulses.set(node,anim);
-   anim.oncancel=()=>{if(!pulses.has(node))item.marker?.setZIndexOffset(0)};
-   anim.onfinish=()=>{if(pulses.get(node)===anim){pulses.delete(node);item.marker?.setZIndexOffset(0)}};
+   anim.onfinish=()=>{if(pulses.get(node)===anim)pulses.delete(node)};
+   break;
   }
  }
  function draw(route,now){
   const {path,length,color}=route;
   if(!length)return;
+  if(route.start==null)route.start=now;
   const cycle=route.duration+1800,phase=(now-route.start)%cycle;
   const progress=Math.min(1,Math.max(0,phase/route.duration));
   const round=Math.floor((now-route.start)/cycle);
@@ -866,6 +909,8 @@ function animateRoutes(session){
   while(lo<hi){const mid=(lo+hi)>>1;if(path[mid].s<distance)lo=mid+1;else hi=mid}
   const a=path[lo-1],b=path[lo],t=(distance-a.s)/(b.s-a.s);
   const x=a.x+t*(b.x-a.x),y=a.y+t*(b.y-a.y);
+  route.screen={x,y};
+  if(session.follow)route.head=map.containerPointToLatLng([x,y]);
   ctx.beginPath();ctx.moveTo(path[0].x,path[0].y);
   for(let i=1;i<lo;i++)ctx.lineTo(path[i].x,path[i].y);
   ctx.lineTo(x,y);ctx.lineJoin='round';ctx.lineCap='round';
@@ -879,18 +924,38 @@ function animateRoutes(session){
    ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 10px system-ui';ctx.fillText(route.initials,x,y+22);
   }
  }
+ let panAt=0;
+ function follow(now){
+  if(!session.follow||session.flying||now<panAt)return;
+  const heads=session.routes.map(r=>r.screen).filter(Boolean);
+  if(!heads.length)return;
+  const xs=heads.map(p=>p.x),ys=heads.map(p=>p.y);
+  const dx=(Math.min(...xs)+Math.max(...xs)-width)/2;
+  const dy=(Math.min(...ys)+Math.max(...ys)-height)/2-18;
+  const d=Math.hypot(dx,dy);
+  if(d<3)return;
+  panAt=now+260;
+  if(d>Math.min(width,height)*.8){
+   session.flying=true;
+   session.land=()=>{if(session===routeSession){session.flying=false;project()}};
+   map.once('moveend',session.land);
+   map.flyTo(map.containerPointToLatLng([width/2+dx,height/2+dy]),map.getZoom(),{duration:1.1});
+   return;
+  }
+  map.panBy([Math.round(dx*.69),Math.round(dy*.69)],{animate:true,duration:.25,easeLinearity:.85,noMoveStart:true});
+ }
  function tick(now){
   frame=0;if(session!==routeSession||document.hidden||zooming)return;
-  if(now-last>=33){last=now;ctx.clearRect(0,0,width,height);for(const r of session.routes)draw(r,now)}
+  if(now-last>=33){last=now;ctx.clearRect(0,0,width,height);for(const r of session.routes)draw(r,now);follow(now)}
   resume();
  }
- function resume(){if(!frame&&!document.hidden&&!zooming&&session.routes.length)frame=requestAnimationFrame(tick)}
- function hide(){zooming=true;pause();canvas.style.visibility='hidden'}
+ function resume(){if(!frame&&!session.flying&&!document.hidden&&!zooming&&session.routes.length)frame=requestAnimationFrame(tick)}
+ function hide(){for(const anim of pulses.values())anim.cancel();pulses.clear();zooming=true;pause();canvas.style.visibility='hidden'}
  function show(){zooming=false;canvas.style.visibility='';project()}
  function visibility(){if(document.hidden)pause();else resume()}
  map.on('zoomstart',hide);map.on('zoomend',show);map.on('moveend resize',project);
  document.addEventListener('visibilitychange',visibility);
- session.project=project;
+ session.project=project;session.restore=show;
  session.dispose=()=>{
   for(const a of pulses.values())a.cancel();pulses.clear();
   pause();map.off('zoomstart',hide);map.off('zoomend',show);map.off('moveend resize',project);
@@ -946,12 +1011,14 @@ async function updateRoutes(scope){
  const signature=JSON.stringify(groups);
  if(routeSession?.signature===signature&&!routeSession.failed)return;
  if(routeSession){
+  if(routeSession.land)map.off('moveend',routeSession.land);
   routeSession.request?.abort();routeSession.dispose?.();routeSession=null;
  }
+ el('Follow').hidden=true;
  list.replaceChildren();box.hidden=!selectedPics.size;
  if(box.hidden)return;
  if(!groups.length){list.textContent='Belum ada check-in Realisasi sesuai filter.';return}
- const session=routeSession={signature,routes:[],multiple:groups.length>1};
+ const session=routeSession={signature,groups,follow:true,routes:[],multiple:groups.length>1};
  for(const g of groups){
   const entry=text('span',''),dot=text('i',''),state=text('small','');
   dot.style.setProperty('--tone',g.color);
@@ -976,8 +1043,9 @@ async function updateRoutes(scope){
     g.state.textContent='Lokasi berimpit';continue;
    }
    if(!session.project)animateRoutes(session);
-   session.routes.push({...g,geometry,stops:stops.map(d=>d/(stops.at(-1)||1)),start:performance.now(),duration:Math.min(150000,Math.max(12000,(g.points.length-1)*2500))});
+   session.routes.push({...g,geometry,stops:stops.map(d=>d/(stops.at(-1)||1)),start:null,duration:Math.min(150000,Math.max(12000,(g.points.length-1)*2500))});
    g.state.textContent=session.multiple?'('+g.initials+')':'';
+   if(!session.follow)el('Follow').hidden=false;
    session.project();
   }catch(err){
    if(session!==routeSession)return;
@@ -987,9 +1055,14 @@ async function updateRoutes(scope){
 }
 async function drawMap(scope){
  if(!window.L){el('MapStatus').textContent='Peta tidak tersedia';return}
- if(!map){map=L.map(el('Map'),{markerZoomAnimation:false}).setView([-7.22,107.9],11);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,updateWhenIdle:true,updateWhenZooming:false,attribution:'&copy; OpenStreetMap'}).addTo(map);markers=L.layerGroup().addTo(map);map.on('moveend resize',refreshVisiblePins)}
+ if(!map){map=L.map(el('Map'),{markerZoomAnimation:false}).setView([-7.22,107.9],11);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,updateWhenIdle:true,updateWhenZooming:false,attribution:'&copy; OpenStreetMap'}).addTo(map);markers=L.layerGroup().addTo(map);map.on('moveend resize',refreshVisiblePins);
+  map.on('dragstart popupopen',stopFollowing);
+  for(const type of ['wheel','pointerdown','keydown','dblclick'])el('Map').addEventListener(type,stopFollowing,{capture:true,passive:true});
+  el('Follow').onclick=resumeFollowing;
+ }
+ const previousSession=routeSession;
  updateRoutes(scope);
- if(previousRows.length===scope.length&&scope.length&&scope.every((e,i)=>e.src===previousRows[i]))return;
+ if(previousSession===routeSession&&previousRows.length===scope.length&&scope.length&&scope.every((e,i)=>e.src===previousRows[i]))return;
  previousRows=scope.map(e=>e.src);
  const rev=++mapRevision,items=[],points=[];
  markers.clearLayers();mapItems=[];
@@ -1007,8 +1080,7 @@ async function drawMap(scope){
  if(rev!==mapRevision)return;
  items.forEach((item,i)=>item.icon=icons[i]);
  mapItems=items;
- if(points.length)map.fitBounds(points,{animate:false,paddingTopLeft:[32,62],paddingBottomRight:[32,26],maxZoom:16});
- else map.setView([-7.22,107.9],11);
+ focusVisits(routeSession,points);
  refreshVisiblePins();
  el('MapStatus').textContent=points.length?nf.format(points.length)+' titik':'Belum ada titik';
 }
