@@ -151,11 +151,29 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 #overview #ovTable thead .person{z-index:3;background:#fff0da}
 #overview #ovTable tbody tr:nth-child(even) .person{background:#f6f8fa}
 #overview .pic-filter{position:relative;min-width:150px;flex:1;font-size:12px;font-weight:700}#ovPicker{margin-top:4px}#ovSelection{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#overview .pic-panel{position:absolute;z-index:1110;top:100%;left:0;width:min(300px,82vw);padding:10px;background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px #172d482b}#ovChoices{max-height:38vh;overflow:auto}#overview #ovChoices label{display:flex;align-items:center;gap:8px;padding:5px;cursor:pointer}#overview #ovChoices input{min-height:0;width:17px;height:17px}
-#overview #ovTable .sort-button{min-height:34px;background:transparent;color:inherit;border:0;font:inherit;padding:3px 4px;cursor:pointer}#overview .sort-button:focus-visible{outline:2px solid currentColor}#overview #ovTable tfoot td,#overview #ovTable tfoot .person{background:#fff0da;color:#422507;font-weight:800;border-top:2px solid var(--accent)}@keyframes gapPulse{50%{opacity:.22}}#ovChart .gap-low{animation:gapPulse 1.4s ease-in-out infinite}@media(prefers-reduced-motion:reduce){#ovChart .gap-low{animation:none}}#overview [hidden]{display:none!important}</style></head>
+#overview #ovTable .sort-button{min-height:34px;background:transparent;color:inherit;border:0;font:inherit;padding:3px 4px;cursor:pointer}#overview .sort-button:focus-visible{outline:2px solid currentColor}#overview #ovTable tfoot td,#overview #ovTable tfoot .person{background:#fff0da;color:#422507;font-weight:800;border-top:2px solid var(--accent)}@keyframes gapPulse{50%{opacity:.22}}#ovChart .gap-low{animation:gapPulse 1.4s ease-in-out infinite}@media(prefers-reduced-motion:reduce){#ovChart .gap-low{animation:none}}#overview [hidden]{display:none!important}
+#overview #ovPicPanel{width:min(324px,calc(100vw - 24px));margin-top:5px;max-height:78dvh;overflow:auto}
+#overview #ovSearchPic{width:100%;min-height:36px;padding:8px 10px}
+#overview #ovPicPanel input[type=checkbox]{appearance:auto;accent-color:var(--accent);flex:0 0 17px;width:17px;height:17px;min-height:0;margin:0;padding:0;cursor:pointer}
+#overview #ovPicPanel label{display:flex;align-items:center;gap:9px;min-height:36px;padding:6px 8px;cursor:pointer;font-size:13px}
+#overview #ovPicPanel label:hover,#overview #ovPicPanel label:focus-within{background:var(--wash)}
+#overview #ovPicPanel .pic-all{margin-top:5px;border-bottom:1px solid var(--line);color:var(--navy)}
+#overview #ovChoices{max-height:min(36vh,320px);overscroll-behavior:contain}
+#overview #ovPicCount{border-top:1px solid var(--line);padding:9px 6px;color:#425970}
+#overview .pic-buttons{display:flex;justify-content:flex-end;gap:8px}
+#overview #ovUsePics{background:var(--accent);color:white}
+#overview #ovUsePics:disabled{opacity:.45;cursor:not-allowed}
+</style></head>
 <body class="dashboard-page"><section id="overview" data-role="crm" data-home="https://script.google.com/macros/s/AKfycbx8RrhRuQdYw6srA_wKyRO0FtRT2hzQ9D8jVHWC-2zW8p2Wo8jyIR9oMg7dJTgKfYyieA/exec"><header class="overview-head"><div><span class="branch">PNM CABANG GARUT</span><h1 id="ovTitle"></h1></div><div class="head-actions"><a id="ovHome" target="_top">Menu utama</a><button id="ovExport">Ekspor Excel</button></div></header>
 <section class="filters" aria-label="Filter dashboard">
  <details class="date-box"><summary id="ovDates">Tanggal</summary><div><label>Dari<input type="date" id="ovFrom"></label><label>Sampai<input type="date" id="ovTo"></label><button id="ovApply">Terapkan</button></div></details>
- <div class="pic-filter"><span id="ovRole">CRM</span><details id="ovPicker"><summary id="ovSelection" aria-label="Pilih nama CRM">Semua CRM</summary><div class="pic-panel"><button id="ovClear" type="button">Semua CRM</button><div id="ovChoices"></div></div></details></div><label id="ovUnitLabel">Unit<select id="ovUnit"></select></label>
+ <div class="pic-filter"><span id="ovRole">CRM</span><details id="ovPicker"><summary id="ovSelection" aria-label="Pilih nama CRM">Semua CRM</summary><div class="pic-panel" id="ovPicPanel">
+ <input type="search" id="ovSearchPic" placeholder="Cari nama CRM…" aria-label="Cari nama CRM" autocomplete="off">
+ <label class="pic-all"><input id="ovAllPics" type="checkbox" checked><span id="ovAllLabel">Pilih Semua</span></label>
+ <div id="ovChoices" role="group" aria-label="Daftar CRM"></div>
+ <div id="ovPicCount" aria-live="polite"></div>
+ <div class="pic-buttons"><button type="button" id="ovCancelPics">Batal</button><button type="button" id="ovUsePics" disabled>Terapkan</button></div>
+ </div></details></div><label id="ovUnitLabel">Unit<select id="ovUnit"></select></label>
  <label class="activity-select">Jenis Aktivitas<select id="ovActivities" data-active="false" aria-label="Jenis Aktivitas"><option value="-1">Semua aktivitas</option></select></label>
  <label>Jenis Report<select id="ovStage"><option value="">Plan dan Realisasi</option><option value="p">Plan</option><option value="r">Realisasi</option><option value="noCash">Hilangkan Plan Cash In</option></select></label>
  <label>Tampilan Klasemen<select id="ovMetric"><option value="nominal">Nominal</option><option value="noa">NOA</option></select></label>
@@ -247,24 +265,76 @@ function event(src,stage,name,unit,code,lines,coordinates){
 }
 let directory={};
 const selectedPics=new Set();
-function updateChoices(){
- const choices=el('Choices');choices.replaceChildren();
- for(const name of selectedPics)if(!Object.hasOwn(directory,name))selectedPics.delete(name);
- for(const name of Object.keys(directory).sort((a,b)=>a.localeCompare(b,'id'))){
+let draftPics=new Set();
+const picNames=()=>Object.keys(directory).sort((a,b)=>a.localeCompare(b,'id'));
+function visiblePics(){
+ const q=norm(el('SearchPic').value);
+ return picNames().filter(name=>norm(name).includes(q));
+}
+function picState(){
+ const shown=visiblePics(), n=shown.filter(name=>draftPics.has(name)).length;
+ const all=el('AllPics');
+ all.disabled=!shown.length;
+ all.checked=shown.length>0&&n===shown.length;
+ all.indeterminate=n>0&&n<shown.length;
+ el('AllLabel').textContent=norm(el('SearchPic').value)?'Pilih semua hasil pencarian':'Pilih Semua';
+ el('PicCount').textContent=draftPics.size+' dari '+picNames().length+' CRM dipilih';
+ el('UsePics').disabled=draftPics.size===0;
+}
+function drawChoices(){
+ const choices=el('Choices'), shown=visiblePics();
+ choices.replaceChildren();
+ for(const name of shown){
   const label=document.createElement('label'), box=document.createElement('input');
-  box.type='checkbox';box.value=name;box.checked=selectedPics.has(name);
+  box.type='checkbox';box.value=name;box.checked=draftPics.has(name);
   label.append(box,document.createTextNode(name));choices.append(label);
  }
+ if(!shown.length)choices.append(text('p','Nama CRM tidak ditemukan.'));
+ picState();
 }
+function updateChoices(){
+ for(const name of selectedPics)if(!Object.hasOwn(directory,name))selectedPics.delete(name);
+ if(selectedPics.size===picNames().length)selectedPics.clear();
+ draftPics=new Set(selectedPics.size?selectedPics:picNames());
+ el('SearchPic').value='';
+ drawChoices();
+}
+function closePics(){
+ el('Picker').open=false;
+ el('Selection').focus();
+}
+el('Picker').ontoggle=()=>{
+ if(!el('Picker').open)return;
+ updateChoices();
+ const panel=el('PicPanel');
+ panel.style.left='0px';
+ const rect=panel.getBoundingClientRect();
+ panel.style.left=Math.max(8-rect.left,Math.min(0,window.innerWidth-rect.right-8))+'px';
+};
+el('SearchPic').oninput=drawChoices;
 el('Choices').onchange=e=>{
  const box=e.target;
- if(box.checked)selectedPics.add(box.value);else selectedPics.delete(box.value);
- render();
+ if(box.checked)draftPics.add(box.value);else draftPics.delete(box.value);
+ picState();
 };
-el('Clear').onclick=()=>{selectedPics.clear();updateChoices();render()};
+el('AllPics').onchange=e=>{
+ for(const name of visiblePics()){
+  if(e.target.checked)draftPics.add(name);else draftPics.delete(name);
+ }
+ drawChoices();
+};
+el('UsePics').onclick=()=>{
+ if(!draftPics.size)return;
+ selectedPics.clear();
+ // Set kosong mewakili semua CRM pada filter data dan ekspor lama.
+ if(draftPics.size!==picNames().length)for(const name of draftPics)selectedPics.add(name);
+ closePics();render();
+};
+el('CancelPics').onclick=closePics;
 document.addEventListener('click',e=>{if(!el('Picker').contains(e.target))el('Picker').open=false});
-el('Picker').addEventListener('keydown',e=>{if(e.key==='Escape'){el('Picker').open=false;el('Selection').focus()}});
-
+el('Picker').addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&el('Picker').open){e.preventDefault();closePics()}
+});
 const identity=value=>String(value||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
 function rosterMatcher(real){
  const known=new Map(Object.keys(directory).map(n=>[identity(n),n]));
