@@ -744,7 +744,8 @@ function refreshVisiblePins(){
   if(item.marker)continue;
   const marker=picMapMarker(e,lat,lng,icon);
   item.marker=marker;
-  marker.bindPopup(()=>makePopup(e,lat,lng,marker),{maxHeight:370,maxWidth:300}).addTo(markers);
+  let detail;
+  marker.bindPopup(()=>(detail ||= makePopup(e,lat,lng,marker)),{maxHeight:370,maxWidth:300}).addTo(markers);
  }
 }
 function makePopup(e,lat,lng,marker){
