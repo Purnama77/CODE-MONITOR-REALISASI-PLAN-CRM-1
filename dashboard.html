@@ -270,6 +270,11 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 #overview #ovTerritory tr>:last-child{font-weight:800}
 @media(max-width:1190px){#overview .filters{grid-template-columns:repeat(5,minmax(0,1fr))}#overview .filters .date-box{grid-column:span 2}}
 @media(max-width:710px){#overview .filters{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}#overview .filters .date-box,#overview #ovReload{grid-column:span 1}#overview .filters>label{font-size:10px}#overview .filters .date-box>div{max-width:92vw}#overview #ovPicPanel{left:50%;transform:translateX(-50%)}}
+#overview #ovUnmapped summary{background:#fff6df;color:#874004;border:1px solid #f5dab5;font-weight:650;padding:9px 12px;cursor:pointer}
+#overview #ovTerritory tr.unmapped td{background:#fff4db;color:#804406}
+#overview #ovAs #ovRelease{color:#a12424;border:1px solid #e9aaaa;background:#fff7f5}
+#overview #ovAs #ovRelease[aria-pressed=true]{background:#a12424;color:white}
+#ovAs .asAction{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
 </style></head>
 <body class="dashboard-page"><section id="overview" data-role="crm" data-home="https://script.google.com/macros/s/AKfycbx8RrhRuQdYw6srA_wKyRO0FtRT2hzQ9D8jVHWC-2zW8p2Wo8jyIR9oMg7dJTgKfYyieA/exec"><header class="overview-head"><div><span class="branch">PNM CABANG GARUT</span><h1 id="ovTitle"></h1></div><div class="head-actions"><a id="ovHome" target="_top">Menu utama</a><button id="ovExport">Ekspor Excel</button></div></header>
 <section class="filters" aria-label="Filter dashboard">
@@ -303,6 +308,8 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 </div></section>
  <section class="panel-ov recap" id="ovTerritory" hidden>
 <h2>CAPAIAN AREA &amp; REGION</h2><p id="ovGeoInfo"></p>
+<details id="ovUnmapped" hidden><summary id="ovUnmappedTitle"></summary><p>Nilai masuk ke total cabang tanpa menambah target. Filter wilayah hanya mencakup transaksi yang unitnya diketahui.</p>
+<div class="ov-scroll"><table><thead><tr><th>PIC</th><th>Transaksi</th><th>Nominal</th></tr></thead><tbody id="ovUnmappedRows"></tbody></table></div></details>
 <h3>Capaian per Area</h3><div class="ov-scroll" tabindex="0"><table aria-label="Capaian per Area" id="ovAreaResult"></table></div>
 <h3>Capaian per Region</h3><div class="ov-scroll" tabindex="0"><table aria-label="Capaian per Region" id="ovRegionResult"></table></div>
 </section>
@@ -331,7 +338,7 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 <div class="asBar"><input id="ovFind" placeholder="Cari unit atau PIC" aria-label="Cari unit atau PIC"><select id="ovOrigin" aria-label="Filter PIC asal"></select></div>
 <div class="ov-scroll"><table><thead><tr><th>Unit</th><th>PIC saat ini</th><th>Realisasi filter</th><th>Sejak awal</th></tr></thead><tbody id="ovUnits"></tbody></table></div>
 <p id="ovCount"></p></div>
-<div><h3>Pindahkan unit</h3><label>PIC baru<select id="ovTarget"></select></label>
+<div><h3>Atur kelolaan unit</h3><div class="asAction"><label>PIC baru<select id="ovTarget"></select></label><button id="ovRelease" type="button" aria-pressed="false">Hapus Kelolaan</button></div>
 <p id="ovChanges"></p>
 <h3>Pratinjau capaian</h3>
 <div class="ov-scroll"><table><thead><tr><th>PIC</th><th>Sebelum</th><th>Sesudah</th></tr></thead><tbody id="ovPreview"></tbody></table></div>
@@ -485,6 +492,8 @@ el('Picker').addEventListener('keydown',e=>{
 const identity=value=>String(value||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
 function rosterMatcher(real){
  const known=new Map(Object.keys(directory).map(n=>[identity(n),n]));
+ const aliases={utari:'utaridewi',aprilia:'apriliamaharaniputri',tanti:'tantinurlaili',virliyanasabila:'virliyanasabilaputriiskandar',cindynovika:'cindynovikapratiwi',wiwitwitriami:'wiwitwitriyani'};
+ for(const [k,v] of Object.entries(aliases))if(!known.has(k)&&known.has(v))known.set(k,known.get(v));
  const byCode=new Map();
  for(const r of real){
    const code=String(r['Kode CRM']||'').trim(), name=known.get(identity(r['Nama PIC']));
@@ -501,7 +510,11 @@ function rosterMatcher(real){
 }
 // Target nominal Cash In dihitung untuk satu PIC dan satu tanggal plan.
 const rosterGeo=[["Reg. Garut 1", "Area Garut 1", "M.BLBG- Bungbulang"], ["Reg. Garut 1", "Area Garut 1", "M.CLET- Cikelet"], ["Reg. Garut 1", "Area Garut 1", "M.CRGN- Caringin"], ["Reg. Garut 1", "Area Garut 1", "M.CSWU- Cisewu"], ["Reg. Garut 1", "Area Garut 1", "M.PKJ2- Pakenjeng 2"], ["Reg. Garut 1", "Area Garut 1", "M.PKJG- Pakenjeng"], ["Reg. Garut 1", "Area Garut 1", "M.PMP2- Pameungpeuk 2"], ["Reg. Garut 1", "Area Garut 1", "M.TGOG- Talegong"], ["Reg. Garut 1", "Area Garut 2", "M.BJA2- Banjarwangi 2"], ["Reg. Garut 1", "Area Garut 2", "M.BJWG- Banjarwangi"], ["Reg. Garut 1", "Area Garut 2", "M.CBGR- Cibalong Garut"], ["Reg. Garut 1", "Area Garut 2", "M.CSM2- Cisompet 2"], ["Reg. Garut 1", "Area Garut 2", "M.CSMT- Cisompet"], ["Reg. Garut 1", "Area Garut 2", "M.PMPK- Pameungpeuk"], ["Reg. Garut 1", "Area Garut 2", "M.SGJ2- Singajaya 2"], ["Reg. Garut 1", "Area Garut 2", "M.SGJY- Singajaya"], ["Reg. Garut 1", "Area Garut 3", "M.CDUG- Cigedug"], ["Reg. Garut 1", "Area Garut 3", "M.CKJ2- Cikajang 2"], ["Reg. Garut 1", "Area Garut 3", "M.CKJG- Cikajang"], ["Reg. Garut 1", "Area Garut 3", "M.CSG3- Cisurupan Garut 3"], ["Reg. Garut 1", "Area Garut 3", "M.CSRP- Cisurupan Garut"], ["Reg. Garut 1", "Area Garut 3", "M.PSW2- Pasir Wangi 2"], ["Reg. Garut 1", "Area Garut 3", "M.PSWG- Pasir Wangi"], ["Reg. Garut 1", "Area Garut 3", "M.SKGR- Sukaresmi Garut"], ["Reg. Garut 1", "Area Garut 4", "M.BYB2- Bayongbong 2"], ["Reg. Garut 1", "Area Garut 4", "M.BYBG- Bayongbong"], ["Reg. Garut 1", "Area Garut 4", "M.CLW2- Cilawu 2"], ["Reg. Garut 1", "Area Garut 4", "M.CLW3- Cilawu 3"], ["Reg. Garut 1", "Area Garut 4", "M.CLWU- Cilawu"], ["Reg. Garut 1", "Area Garut 4", "M.GRKT- Garut Kota"], ["Reg. Garut 1", "Area Garut 4", "M.SMRG- Samarang"], ["Reg. Garut 1", "Area Garut 5", "M.GRK2- Garut Kota 2"], ["Reg. Garut 1", "Area Garut 5", "M.GRK3- Garut Kota 3"], ["Reg. Garut 1", "Area Garut 5", "M.GRK4- Garut Kota 4"], ["Reg. Garut 1", "Area Garut 5", "M.TGK2- Tarogong Kaler 2"], ["Reg. Garut 1", "Area Garut 5", "M.TGK3- Tarogong Kaler 3"], ["Reg. Garut 1", "Area Garut 5", "M.TGKD- Tarogong Kidul"], ["Reg. Garut 1", "Area Garut 5", "M.TGKL- Tarogong Kaler"], ["Reg. Garut 2", "Area Garut 6", "M.KRP2- Karangpawitan 2"], ["Reg. Garut 2", "Area Garut 6", "M.KRP3- Karangpawitan 3"], ["Reg. Garut 2", "Area Garut 6", "M.KRPW- Karangpawitan"], ["Reg. Garut 2", "Area Garut 6", "M.PNT2- Pangatikan 2"], ["Reg. Garut 2", "Area Garut 6", "M.PNTN- Pangatikan"], ["Reg. Garut 2", "Area Garut 6", "M.SKWG- Sukawening"], ["Reg. Garut 2", "Area Garut 6", "M.WNRJ- Wanaraja"], ["Reg. Garut 2", "Area Garut 7", "M.BLL2- Blubur Limbangan 2"], ["Reg. Garut 2", "Area Garut 7", "M.BLLN- Blubur Limbangan"], ["Reg. Garut 2", "Area Garut 7", "M.CBT2- Cibatu Garut 2"], ["Reg. Garut 2", "Area Garut 7", "M.CBTU- Cibatu Garut"], ["Reg. Garut 2", "Area Garut 7", "M.MBG2- Malangbong 2"], ["Reg. Garut 2", "Area Garut 7", "M.MLBG- Malangbong"], ["Reg. Garut 2", "Area Garut 7", "M.SLAW- Selaawi"], ["Reg. Garut 2", "Area Garut 8", "M.BYR2- Banyuresmi 2"], ["Reg. Garut 2", "Area Garut 8", "M.BYRM- Banyuresmi"], ["Reg. Garut 2", "Area Garut 8", "M.CBUK- Cibiuk"], ["Reg. Garut 2", "Area Garut 8", "M.KDG2- Kadungora 2"], ["Reg. Garut 2", "Area Garut 8", "M.KDGR- Kadungora"], ["Reg. Garut 2", "Area Garut 8", "M.LGR2- Leles Garut 2"], ["Reg. Garut 2", "Area Garut 8", "M.LLGR- Leles Garut"], ["Reg. Garut 2", "Area Garut 8", "M.LWGN- Lewigoong"], ["Reg. Garut 2", "Area Sumedang 1", "M.COGG- Conggeang"], ["Reg. Garut 2", "Area Sumedang 1", "M.CSTU- Cisitu"], ["Reg. Garut 2", "Area Sumedang 1", "M.DMRJ- Darmaraja"], ["Reg. Garut 2", "Area Sumedang 1", "M.JTGL- Jatinunggal"], ["Reg. Garut 2", "Area Sumedang 1", "M.PSSD- Paseh Sumedang"], ["Reg. Garut 2", "Area Sumedang 1", "M.TOMO- Tomo"], ["Reg. Garut 2", "Area Sumedang 1", "M.UJJY- Ujung Jaya"], ["Reg. Garut 2", "Area Sumedang 1", "M.WADO- Wado"], ["Reg. Garut 2", "Area Sumedang 2", "M.BHD2- Buah Dua 2"], ["Reg. Garut 2", "Area Sumedang 2", "M.BHDA- Buah Dua"], ["Reg. Garut 2", "Area Sumedang 2", "M.CMLK- Cimalaka Sumedang"], ["Reg. Garut 2", "Area Sumedang 2", "M.SMD2- Sumedang Utara 2"], ["Reg. Garut 2", "Area Sumedang 2", "M.SMDR- Sumedang Utara"], ["Reg. Garut 2", "Area Sumedang 2", "M.SMSL- Sumedang Selatan"], ["Reg. Garut 2", "Area Sumedang 2", "M.TJK2- Tanjungkerta 2"], ["Reg. Garut 2", "Area Sumedang 2", "M.TJKR- Tanjungkerta"], ["Reg. Garut 2", "Area Sumedang 3", "M.CGG2- Cimanggung 2"], ["Reg. Garut 2", "Area Sumedang 3", "M.CMGG- Cimanggung"], ["Reg. Garut 2", "Area Sumedang 3", "M.JTNG- Jatinangor"], ["Reg. Garut 2", "Area Sumedang 3", "M.PMLH- Pamulihan"], ["Reg. Garut 2", "Area Sumedang 3", "M.PMN2- Pamulihan 2"], ["Reg. Garut 2", "Area Sumedang 3", "M.SKSR- Sukasari"], ["Reg. Garut 2", "Area Sumedang 3", "M.TJSR- Tanjungsari"]].map(([region,area,unit])=>({region,area,unit}));
-const unitKey=u=>identity(String(u||'').split('-')[0]);
+const unitAliases=new Map(Object.entries({skwng:'mskwg',bll2:'mbll2',pswg2:'mpsw2',ckjg2:'mckj2',cbtu2:'mcbt2',clwu2:'mclw2',bybg2:'mbyb2',paseh:'mpssd',conggeang:'mcogg'}));
+function unitKey(u){
+ const k=identity(String(u||'').split('-')[0]);
+ return unitAliases.get(k)||(k.length===4?'m'+k:k);
+}
 const geoByCode=new Map(rosterGeo.map(g=>[unitKey(g.unit),g]));
 const picChosen=p=>!selectedPics.size||selectedPics.has(p);
 const hasUnits=n=>!!directory[n]?.length;
@@ -533,42 +546,62 @@ function geoRender(){
  const bucket=d=>mode==='day'?d:mode==='month'?d.slice(0,7):isoDay(Date.parse(d)-dow(d)*prodDay);
  for(const d of days){let k=bucket(d);if(!parts.has(k))parts.set(k,[]);parts.get(k).push(d)}
  const keys=[...parts.keys()],labels=[...parts.values()].map(a=>mode==='month'?a[0].slice(0,7):a.length===1?shortDate(a[0]):shortDate(a[0])+' – '+shortDate(a.at(-1)));
+ const missing=keys.map(()=>0),unmapped=new Map(),historic=new Map();
  for(const u of geoSelected)amounts.set(unitKey(u.unit),Array(keys.length).fill(0));
  for(const e of dataScope()){
   if(e.stage!=='r')continue;
   for(const r of e.lines){
    if(!r['Nama Nasabah']||!['phase out','cash in'].includes(norm(r['Jenis RWO'])))continue;
-   const a=amounts.get(unitKey(r.Unit)),i=keys.indexOf(bucket(e.date));
-   if(a&&i>=0)a[i]+=num(r['Nominal RWO']);
+   const k=unitKey(r.Unit),g=geoByCode.get(k),i=keys.indexOf(bucket(e.date)),amount=num(r['Nominal RWO']);
+   if(!g){
+    if(!amount)continue;
+    missing[i]+=amount;
+    const item=unmapped.get(e.name)||{n:0,sum:0};
+    item.n++;item.sum+=amount;unmapped.set(e.name,item);
+   }else{
+    if(!amounts.has(k)){historic.set(k,g);amounts.set(k,keys.map(()=>0))}
+    amounts.get(k)[i]+=amount;
+   }
   }
  }
  const unassigned=geoSelected.filter(g=>!geoOwners.has(unitKey(g.unit))).length;
  el('GeoInfo').textContent=range.join(' – ')+' • '+geoSelected.length+' unit'+(unassigned?' ('+unassigned+' belum ditugaskan)':'')+' × '+count+' hari kerja × Rp 500.000 • Senin–Sabtu di luar hari libur. Pilih nama wilayah untuk memfilter.';
+ el('Unmapped').hidden=!unmapped.size;
+ el('UnmappedTitle').textContent='Belum terpetakan • '+cash(prodSum(missing))+' • Lihat rincian per PIC';
+ const detail=el('UnmappedRows');detail.replaceChildren();
+ for(const [name,v] of [...unmapped].sort((a,b)=>b[1].sum-a[1].sum)){
+  const tr=detail.insertRow();for(const x of [name,v.n,cash(v.sum)])tr.insertCell().textContent=x;
+ }
  for(const [field,id] of [['area','Area'],['region','Region']]){
   const groups=new Map(),make=name=>({name,n:0,values:keys.map(()=>0)}),total=make('Total');
-  for(const g of geoSelected){
+  for(const g of [...geoSelected,...historic.values()]){
    if(!groups.has(g[field]))groups.set(g[field],make(g[field]));
    for(const row of [groups.get(g[field]),total]){
-    row.n++;amounts.get(unitKey(g.unit)).forEach((v,i)=>row.values[i]+=v);
+    if(!historic.has(unitKey(g.unit)))row.n++;amounts.get(unitKey(g.unit)).forEach((v,i)=>row.values[i]+=v);
    }
   }
   const rows=[...groups.values()];
+  if(unmapped.size){
+   missing.forEach((v,i)=>total.values[i]+=v);
+   rows.push({name:'Belum terpetakan',n:0,values:missing,unmapped:true});
+  }
   for(const r of [...rows,total]){r.sum=prodSum(r.values);r.target=r.n*count*500000;r.pct=rate(r.target,r.sum)}
-  rows.sort((a,b)=>(b.pct||0)-(a.pct||0)||b.sum-a.sum||a.name.localeCompare(b.name,'id'));
+  rows.sort((a,b)=>Number(!!a.unmapped)-Number(!!b.unmapped)||(b.pct??-1)-(a.pct??-1)||b.sum-a.sum||a.name.localeCompare(b.name,'id'));
   const t=el(id+'Result');t.replaceChildren();
   const head=t.createTHead().insertRow();
   for(const h of [id,'Unit',...labels,'Total','Rata-rata harian','Target','Capaian ↓'])head.append(text('th',h));
   const body=t.createTBody(),foot=t.createTFoot(),avgs=rows.map(r=>r.sum),lo=Math.min(...avgs),hi=Math.max(...avgs);
   for(const r of [...rows,total]){
    const tr=(r===total?foot:body).insertRow(),first=tr.insertCell();
-   if(r===total)first.textContent=r.name;
+   if(r.unmapped){tr.className='unmapped';first.textContent=r.name}
+   else if(r===total)first.textContent=r.name;
    else{const btn=text('button',r.name);btn.onclick=()=>{el(id).value=r.name;el(id).dispatchEvent(new Event('change'))};first.append(btn)}
-   tr.insertCell().textContent=r.n;
+   tr.insertCell().textContent=r.n||'—';
    for(const v of [...r.values,r.sum])tr.insertCell().textContent=prodMoney(v);
    const avg=tr.insertCell();avg.textContent=prodMoney(count?r.sum/count:null);
-   tr.insertCell().textContent=prodMoney(r.target);
+   tr.insertCell().textContent=r.unmapped?'—':prodMoney(r.target);
    const pct=tr.insertCell();pct.textContent=formatRate(r.pct);
-   if(r!==total&&count){
+   if(r!==total&&count&&r.n){
     const rel=hi===lo?Math.min(1,r.pct/100):(r.sum-lo)/(hi-lo);
     avg.style.background='hsl('+Math.round(146*rel)+' 72% 85%)';
     pct.style.background='hsl('+Math.round(146*Math.max(0,Math.min(1,r.pct/100)))+' 70% 83%)';
@@ -1510,6 +1543,7 @@ async function renderProd(){
 }
 function initAssignments(){
  let state,key,session=0,timer;
+ let releasing=false;
  const chosen=new Set(),msg=t=>el('Msg').textContent=t;
  function lock(){
   session++;clearTimeout(timer);key=state=null;chosen.clear();
@@ -1549,11 +1583,18 @@ function initAssignments(){
  }
  function preview(){
   touch();
-  const to=el('Target').value,items=[...chosen],valid=to&&items.length&&items.every(u=>u.pic!==to);
+  const to=releasing?'Belum ditugaskan':el('Target').value,items=[...chosen],valid=!!to&&items.length&&items.every(u=>u.pic!==to);
+  el('Target').disabled=releasing;
+  el('Release').setAttribute('aria-pressed',String(releasing));
+  el('Save').textContent=releasing?'Konfirmasi hapus kelolaan':'Simpan perubahan';
   el('Save').disabled=!valid;
   el('Count').textContent=items.length+' dari '+state.units.filter(u=>picChosen(u.pic)&&geoOK(u.unit)).length+' unit dipilih • '+cash(items.reduce((n,u)=>n+u.amount,0));
   el('Changes').textContent=!items.length?'Pilih satu atau beberapa unit.':!to?'Pilih PIC penerima.':!valid?'PIC baru sudah mengelola salah satu unit terpilih.':'Perubahan di formulir CRM\n'+items.map(u=>u.unit+' · '+u.pic+' → '+to).join('\n');
   const body=el('Preview');body.replaceChildren();
+  if(releasing){
+   el('Changes').textContent=!items.length?'Pilih unit yang ingin dilepas.':!valid?'Batalkan centang pada unit yang berstatus Belum ditugaskan.':'Unit akan keluar dari formulir PIC tanpa dialihkan. Riwayat realisasi tetap tercatat atas nama petugas asli.\n'+items.map(u=>u.unit+' · '+u.pic+' → Belum ditugaskan').join('\n');
+   return;
+  }
   if(!valid)return;
   const names=new Set([...items.map(u=>u.pic),to]);
   let total=0,after=0;
@@ -1577,7 +1618,7 @@ function initAssignments(){
     key=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
    }else{
     const undo=op==='undo',details=undo?state.log[0].moves.map(m=>m.unit+' · '+m.to+' → '+m.from).join('\n'):el('Changes').textContent;
-    if(!confirm(details+'\n\nTerapkan ke formulir dan seluruh capaian unit sejak awal?'))return;
+    if(!confirm(details+(op==='release'?'\n\nLepaskan kelolaan unit terpilih tanpa menghapus data?':'\n\nTerapkan ke formulir dan seluruh capaian unit sejak awal?')))return;
     msg('Menyimpan…');
     await call({op,version:state.version,units:[...chosen].map(({unit,pic})=>({unit,pic})),to:el('Target').value});
     saved=true;void load();
@@ -1585,28 +1626,30 @@ function initAssignments(){
    if(id!==session)return;
    msg('Membaca kelolaan…');
    const data=await call({op:'read'});if(id!==session)return;
-   state=data;chosen.clear();state.units.sort((a,b)=>a.unit.localeCompare(b.unit,'id'));
+   state=data;releasing=false;chosen.clear();state.units.sort((a,b)=>a.unit.localeCompare(b.unit,'id'));
    el('Key').hidden=el('Open').hidden=true;el('Lock').hidden=el('Work').hidden=false;
    el('Find').value='';
    for(const k of ['Origin','Target'])el(k).replaceChildren(new Option(k==='Origin'?'Semua PIC':'Pilih PIC baru',''),...(k==='Origin'?['Belum ditugaskan',...state.pics.sort()]:state.pics.sort()).map(n=>new Option(n,n)));
-   el('History').replaceChildren(...state.log.map(entry=>text('p',entry.time+' WIB · '+(entry.op==='undo'?'Pemulihan':'Pemindahan')+' · '+entry.moves.map(m=>m.unit+' ('+m.from+' → '+m.to+')').join(', '))));
+   el('History').replaceChildren(...state.log.map(entry=>text('p',entry.time+' WIB · '+(entry.op==='undo'?'Pemulihan':entry.op==='release'?'Hapus kelolaan':'Pemindahan')+' · '+entry.moves.map(m=>m.unit+' ('+m.from+' → '+m.to+')').join(', '))));
    el('Undo').disabled=!state.log.length;
-   el('Notice').textContent=state.missing?'Di luar direktori, tidak masuk pratinjau • '+cash(state.missing):'Seluruh capaian unit terpilih ikut berpindah.';
+   el('Notice').textContent=state.missing?'Di luar direktori, tidak masuk pratinjau • '+cash(state.missing):'Hapus Kelolaan mengembalikan unit ke daftar Belum ditugaskan.';
    list();preview();msg(saved?'Perubahan tersimpan. Formulir terbuka perlu memilih ulang PIC.':'Akses admin aktif • versi '+state.version);
   }catch(e){if(id===session){lock();msg((saved?'Tersimpan. Buka kembali panel. ':op!=='read'?'Periksa riwayat sebelum mencoba kembali. ':'')+e.message)}}
   finally{if(id===session)el('Work').disabled=el('Open').disabled=false}
  }
- refreshAdmin=()=>{if(!state)return;chosen.clear();list();preview()};
+ refreshAdmin=()=>{if(!state)return;releasing=false;chosen.clear();list();preview()};
  el('Open').onclick=()=>update('read');el('Lock').onclick=lock;
- el('Save').onclick=()=>update('save');el('Undo').onclick=()=>update('undo');
+ el('Release').onclick=()=>{releasing=!releasing;el('Target').value='';preview()};
+ el('Save').onclick=()=>update(releasing?'release':'save');el('Undo').onclick=()=>update('undo');
  el('Origin').onchange=el('Find').oninput=list;el('Target').onchange=preview;
- el('Reset').onclick=()=>{chosen.clear();el('Target').value='';list();preview()};
+ el('Reset').onclick=()=>{releasing=false;chosen.clear();el('Target').value='';list();preview()};
  window.addEventListener('pagehide',lock);
 }
 initAssignments();
 
 function byAssignment(r){
- const n=assigned.get(identity(r.Unit));
+ const canonical=geoByCode.get(unitKey(r.Unit));
+ const n=assigned.get(identity(r.Unit))||assigned.get(identity(canonical?.unit));
  return n?{...r,'PIC Check In':r['Nama PIC'],'Nama PIC':n}:r;
 }
 function render(){
