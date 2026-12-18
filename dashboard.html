@@ -277,9 +277,29 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 #ovAs .asAction{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
 #overview #ovProd .pt label:has(#ovWeekPick){flex-basis:225px}
 #overview #ovWeekPick{background:#fff5e6;color:#803706;border-color:#b95a17;min-height:36px;font-weight:700}
-#overview #ovTerritory[hidden]{display:none}
+#overview #ovTerritory[hidden],#overview .overview-grid[hidden],#ovGeoState:empty{display:none!important}
+#overview :is(.line-panel,.ov-ranks,#ovGeoState){grid-column:1/-1}
+#ovNav{display:grid;grid-template-columns:1fr 1.12fr 1.6fr 1fr 1.1fr .95fr;gap:5px;background:#fff;padding:5px;border-radius:15px;margin-top:14px;border:1px solid var(--line)}
+#overview #ovNav button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;font-size:13px;line-height:1.25;padding:8px 5px;color:var(--navy);border:0}
+#ovNav svg{flex:none}
+#overview #ovNav button:hover{background:#fff2e2}
+#overview #ovNav button[aria-pressed=true],#overview #ovOffApply{background:var(--navy);color:white}
+#overview #ovNav button[aria-pressed=true] svg{color:#ffcd87}
+#overview #ovTerritory .units-month{max-height:465px;overflow:auto;isolation:isolate}
+#overview #ovUnitResult th{position:sticky;top:0;z-index:2}
+#overview #ovUnitResult th:first-child{z-index:3}
+#overview #ovTerritory #ovUnitResult :is(th,tfoot td){background:#35497a}
+#overview #ovUnitResult tr>:nth-child(2){text-align:left}
+#ovCalendar{background:#f5f9fc;border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0 24px}
+#ovHolidays{display:flex;flex-wrap:wrap;gap:6px;max-height:180px;overflow:auto}
+#overview #ovHolidays button{font-size:12px;min-height:32px;padding:5px 10px}
+#overview #ovHolidays button:hover{color:#a12c17;background:#ffede7}
+@media(max-width:1040px){#ovNav{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){#overview #ovNav button{font-size:11px;flex-direction:column;gap:4px;padding:6px 2px}#ovNav{gap:2px}}
+
 </style></head>
 <body class="dashboard-page"><section id="overview" data-role="crm" data-home="https://script.google.com/macros/s/AKfycbx8RrhRuQdYw6srA_wKyRO0FtRT2hzQ9D8jVHWC-2zW8p2Wo8jyIR9oMg7dJTgKfYyieA/exec"><header class="overview-head"><div><span class="branch">PNM CABANG GARUT</span><h1 id="ovTitle"></h1></div><div class="head-actions"><a id="ovHome" target="_top">Menu utama</a><button id="ovExport">Ekspor Excel</button></div></header>
+<nav id="ovNav" aria-label="Menu CRM"><button type="button" aria-controls="ovPage0" aria-pressed="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 19V10H8V19ZM10 19V4H14V19ZM16 19V7H20V19Z"/></svg>Realisasi CRM</button><button type="button" aria-controls="ovPage1" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6H21V21H3ZM3 10H21M8 3V8M16 3V8M8 15L11 18L16 13"/></svg>Produktifitas CRM</button><button type="button" aria-controls="ovPage2" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21ZM9 3V18M15 6V21"/></svg>Capaian per Area dan Region</button><button type="button" aria-controls="ovPage3" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 5H4V21H20V5H16M8 3H16V7H8ZM8 14L11 17L16 11"/></svg>Realisasi Plan</button><button type="button" aria-controls="ovPage4" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 22C10 19 4 13 4 9A8 8 0 1 1 20 9C20 13 14 19 12 22ZM15 9A3 3 0 1 1 9 9A3 3 0 1 1 15 9"/></svg>Kegiatan Harian</button><button type="button" aria-controls="ovPage5" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17"/></svg>Menu Admin</button></nav>
 <section class="filters" aria-label="Filter dashboard">
  <details class="date-box"><summary id="ovDates">Tanggal</summary><div><label>Dari<input type="date" id="ovFrom"></label><label>Sampai<input type="date" id="ovTo"></label><button id="ovApply">Terapkan</button></div></details>
  <div class="pic-filter"><span id="ovRole">CRM</span><details id="ovPicker"><summary id="ovSelection" aria-label="Pilih nama CRM">Semua CRM</summary><div class="pic-panel" id="ovPicPanel">
@@ -295,47 +315,48 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
  <button id="ovReload">Muat ulang</button>
 </section>
 <p id="ovStatus" role="status"></p>
-<div class="overview-grid">
- <section class="panel-ov recap"><div class="recap-head"><h2 id="ovRecapTitle">Klasemen Realisasi Kegiatan Harian</h2><span id="ovTableHint" aria-live="polite"></span></div><div class="ov-scroll" id="ovTableWrap" data-mode="all" tabindex="0" aria-label="Tabel rekap per petugas"><table id="ovTable" aria-labelledby="ovRecapTitle"></table></div></section>
-<section class="panel-ov recap" id="ovProd" hidden>
+<div id="ovPage0" class="overview-grid" role="region" aria-label="Realisasi CRM"> <section class="panel-ov recap"><div class="recap-head"><h2 id="ovRecapTitle">Klasemen Realisasi Kegiatan Harian</h2><span id="ovTableHint" aria-live="polite"></span></div><div class="ov-scroll" id="ovTableWrap" data-mode="all" tabindex="0" aria-label="Tabel rekap per petugas"><table id="ovTable" aria-labelledby="ovRecapTitle"></table></div></section>
+ <div class="ov-ranks">
+  <section class="panel-ov"><h2>Pencapaian tertinggi</h2><dl id="ovBest"></dl></section>
+  <section class="panel-ov"><h2>Pencapaian terendah</h2><dl id="ovLow"></dl></section>
+ </div>
+</div>
+<div id="ovPage1" class="overview-grid" role="region" aria-label="Produktifitas CRM" hidden><section class="panel-ov recap" id="ovProd" hidden>
 <div class="recap-head"><h2>PRODUKTIFITAS CRM</h2><span>Rata-rata rendah <i></i> tinggi</span></div>
 <p id="ovProdInfo" role="status"></p>
-<details><summary>Atur hari libur</summary>
-<label>Hari libur dan cuti bersama • sesuaikan dengan kalender cabang (YYYY-MM-DD)
-<textarea id="ovOff" rows="3"></textarea></label>
-<button id="ovOffApply">Terapkan hari libur</button>
-</details>
 <div id="ovProdTables">
 <div class="pt"><div><h3 id="ovWeekName"></h3><label>Pilih minggu<select id="ovWeekPick"></select></label></div><p id="ovWeekInfo"></p><div class="ov-scroll" tabindex="0"><table id="ovWeek" aria-labelledby="ovWeekName"></table></div></div>
 <div class="pt"><div><h3 id="ovMonthName"></h3></div><p id="ovMonthInfo"></p><div class="ov-scroll" tabindex="0"><table id="ovMonth" aria-labelledby="ovMonthName"></table></div></div>
 </div></section>
- <section class="panel-ov recap" id="ovTerritory" hidden>
-<h2>CAPAIAN AREA &amp; REGION</h2><p id="ovGeoInfo"></p>
+</div>
+<div id="ovPage2" class="overview-grid" role="region" aria-label="Capaian per Area dan Region" hidden><p id="ovGeoState" role="status">Memuat capaian bulan berjalan…</p> <section class="panel-ov recap" id="ovTerritory" hidden>
+<h2>CAPAIAN AREA, REGION &amp; UNIT</h2><p id="ovGeoInfo"></p>
 <details id="ovUnmapped" hidden><summary id="ovUnmappedTitle"></summary><p>Nilai masuk ke total cabang tanpa menambah target. Rincian ini selalu mencakup satu bulan penuh untuk seluruh cabang.</p>
 <div class="ov-scroll"><table><thead><tr><th>PIC</th><th>Transaksi</th><th>Nominal</th></tr></thead><tbody id="ovUnmappedRows"></tbody></table></div></details>
 <h3>Capaian per Area</h3><div class="ov-scroll" tabindex="0"><table aria-label="Capaian per Area" id="ovAreaResult"></table></div>
 <h3>Capaian per Region</h3><div class="ov-scroll" tabindex="0"><table aria-label="Capaian per Region" id="ovRegionResult"></table></div>
-</section>
-<section class="panel-ov recap"><h2>Plan Phase Out murni</h2><p id="ovOriginalInfo" aria-live="polite"></p><div style="overflow-x:auto"><table><thead><tr><th>Tanggal plan</th><th>PIC</th><th>Nasabah</th><th>Unit</th><th>OS Total</th><th>Status</th></tr></thead><tbody id="ovOriginalRows"></tbody></table></div></section>
+<h3>Capaian per Unit</h3><div class="ov-scroll units-month" tabindex="0"><table aria-label="Capaian per Unit" id="ovUnitResult"></table></div></section></div>
+<div id="ovPage3" class="overview-grid" role="region" aria-label="Realisasi Plan" hidden><section class="panel-ov recap"><h2>Plan Phase Out murni</h2><p id="ovOriginalInfo" aria-live="polite"></p><div style="overflow-x:auto"><table><thead><tr><th>Tanggal plan</th><th>PIC</th><th>Nasabah</th><th>Unit</th><th>OS Total</th><th>Status</th></tr></thead><tbody id="ovOriginalRows"></tbody></table></div></section>
  <section class="panel-ov recap"><h2>Plan Hasil Reschedule dari Plan Sebelumnya</h2><p id="ovMovedInfo" aria-live="polite"></p><div style="overflow-x:auto"><table><thead><tr><th>Jadwal sebelumnya</th><th>Jadwal baru</th><th>PIC</th><th>Nasabah</th><th>Unit</th><th>OS Total</th><th>Keterangan</th><th>Status</th></tr></thead><tbody id="ovMovedRows"></tbody></table></div></section>
  <section class="panel-ov recap"><h2>Analisis Plan Phase Out</h2>
  <div id="ovPOChart"></div>
  <h3>Rasio PIC pada periode terpilih</h3><div id="ovPOMonth"></div></section>
- <section class="panel-ov map-panel" id="ovMapPanel"><div class="panel-bar"><h2>Peta check-in</h2><button id="ovFull" aria-pressed="false">Layar penuh</button></div><div id="ovMap" aria-label="Peta lokasi check-in"></div><div class="legend"><strong>Check-in Realisasi per PIC</strong><span><i class="tip" style="--tone:#d66d70"></i> &lt;5</span><span><i class="tip" style="--tone:#e3bc50"></i> 5–15</span><span><i class="tip" style="--tone:#50a184"></i> &gt;15</span><span><i></i>Plan</span><span id="ovMapStatus"></span></div><div id="ovRouteBox" hidden>
+</div>
+<div id="ovPage4" class="overview-grid" role="region" aria-label="Kegiatan Harian" hidden> <section class="panel-ov map-panel" id="ovMapPanel"><div class="panel-bar"><h2>Peta check-in</h2><button id="ovFull" aria-pressed="false">Layar penuh</button></div><div id="ovMap" aria-label="Peta lokasi check-in"></div><div class="legend"><strong>Check-in Realisasi per PIC</strong><span><i class="tip" style="--tone:#d66d70"></i> &lt;5</span><span><i class="tip" style="--tone:#e3bc50"></i> 5–15</span><span><i class="tip" style="--tone:#50a184"></i> &gt;15</span><span><i></i>Plan</span><span id="ovMapStatus"></span></div><div id="ovRouteBox" hidden>
  
  <button type="button" id="ovFollow" hidden style="margin:6px 0">Ikuti panah</button><div id="ovRouteList" aria-live="polite"></div>
  <small>Estimasi jalan antarlokasi, bukan rekaman GPS. Koordinat dibulatkan dan dikirim ke <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">OSRM · FOSSGIS</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Koreksi peta</a></small>
 </div></section>
  <section class="panel-ov line-panel"><h2>Tren check-in realisasi</h2><div class="chart-scroll" id="ovChart"></div><div id="ovTrendPics" aria-label="CRM terpilih"></div></section>
- <div class="ov-ranks">
-  <section class="panel-ov"><h2>Pencapaian tertinggi</h2><dl id="ovBest"></dl></section>
-  <section class="panel-ov"><h2>Pencapaian terendah</h2><dl id="ovLow"></dl></section>
- </div>
-<section class="panel-ov recap" id="ovAs">
-<div class="recap-head"><h2>AKUN ASIGMEN</h2><strong>Admin / MCR</strong></div>
-<p>Atur unit dan capaian sejak awal data Realisasi. Daftar unit mengikuti PIC dan wilayah. Pratinjau pemindahan tetap mencakup seluruh riwayat.</p>
-<div class="asBar"><input id="ovKey" aria-label="Kunci admin" type="password" autocomplete="off" placeholder="Kunci admin"><button id="ovOpen">Buka panel</button><button id="ovLock" hidden>Kunci</button><span id="ovMsg" role="status"></span></div>
+</div>
+<div id="ovPage5" class="overview-grid" role="region" aria-label="Menu Admin" hidden><section class="panel-ov recap" id="ovAs">
+<div class="recap-head"><h2>Menu Admin</h2><strong>Admin / MCR</strong></div><div class="asBar"><input id="ovKey" aria-label="Kunci admin" type="password" autocomplete="off" placeholder="Kunci admin"><button id="ovOpen">Buka Menu Admin</button><button id="ovLock" hidden>Kunci</button><span id="ovMsg" role="status"></span></div>
 <fieldset id="ovWork" hidden>
+
+<section id="ovCalendar"><h3>Atur Hari Libur</h3>
+<p>Hari libur dan cuti bersama mengurangi jumlah hari kerja. Pengaturan tersimpan di browser ini.</p>
+<div class="asBar"><label>Pilih tanggal <input type="date" id="ovOff"></label><button id="ovOffAdd" type="button">Tambah tanggal</button><button id="ovOffApply" type="button" disabled>Simpan hari libur</button><span role="status" id="ovOffMsg"></span></div>
+<div id="ovHolidays"></div></section><h2>AKUN ASIGMEN</h2><p>Atur unit dan capaian sejak awal data Realisasi. Daftar unit mengikuti PIC dan wilayah. Pratinjau pemindahan tetap mencakup seluruh riwayat.</p>
 <div class="asGrid"><div>
 <h3>Unit kelolaan</h3>
 <div class="asBar"><input id="ovFind" placeholder="Cari unit atau PIC" aria-label="Cari unit atau PIC"><select id="ovOrigin" aria-label="Filter PIC asal"></select></div>
@@ -541,7 +562,7 @@ const workday=d=>dow(d)<6&&!offDays.has(d);
 function geoRender(){
  if(!monthlyView)return;
  const {period:{month:days},scope}=monthlyView;
- el('Territory').hidden=false;
+ el('GeoState').textContent='';el('Territory').hidden=false;
  const count=days.filter(workday).length,amounts=new Map(),parts=new Map();
  const mode=days.length<=7?'day':days.length<=42?'week':'month';
  const bucket=d=>mode==='day'?d:mode==='month'?d.slice(0,7):isoDay(Date.parse(d)-dow(d)*prodDay);
@@ -573,7 +594,7 @@ function geoRender(){
  for(const [name,v] of [...unmapped].sort((a,b)=>b[1].sum-a[1].sum)){
   const tr=detail.insertRow();for(const x of [name,v.n,cash(v.sum)])tr.insertCell().textContent=x;
  }
- for(const [field,id] of [['area','Area'],['region','Region']]){
+ for(const [field,id] of [['area','Area'],['region','Region'],['unit','Unit']]){
   const groups=new Map(),make=name=>({name,n:0,values:keys.map(()=>0)}),total=make('Total');
   for(const g of [...rosterGeo,...historic.values()]){
    if(!groups.has(g[field]))groups.set(g[field],make(g[field]));
@@ -590,13 +611,13 @@ function geoRender(){
   rows.sort((a,b)=>Number(!!a.unmapped)-Number(!!b.unmapped)||(b.pct??-1)-(a.pct??-1)||b.sum-a.sum||a.name.localeCompare(b.name,'id'));
   const t=el(id+'Result');t.replaceChildren();
   const head=t.createTHead().insertRow();
-  for(const h of [id,'Unit',...labels,'Total','Rata-rata harian','Target','Capaian ↓'])head.append(text('th',h));
+  for(const h of [id,field==='unit'?'PIC':'Unit',...labels,'Total','Rata-rata harian','Target','Capaian ↓'])head.append(text('th',h));
   const body=t.createTBody(),foot=t.createTFoot(),avgs=rows.map(r=>r.sum),lo=Math.min(...avgs),hi=Math.max(...avgs);
   for(const r of [...rows,total]){
    const tr=(r===total?foot:body).insertRow(),first=tr.insertCell();
    if(r.unmapped){tr.className='unmapped';first.textContent=r.name}
    else first.textContent=r.name;
-   tr.insertCell().textContent=r.n||'—';
+   tr.insertCell().textContent=field==='unit'?(r===total?r.n+' unit':r.unmapped?'—':geoOwners.get(unitKey(r.name))||'Belum ditugaskan'):(r.n||'—');
    for(const v of [...r.values,r.sum])tr.insertCell().textContent=prodMoney(v);
    const avg=tr.insertCell();avg.textContent=prodMoney(count?r.sum/count:null);
    tr.insertCell().textContent=r.unmapped?'—':prodMoney(r.target);
@@ -1454,14 +1475,8 @@ function prodPeriod(anchor){
 const prodDefaults='01-01 01-16 02-16 02-17 03-18 03-19 03-20 03-21 03-22 03-23 03-24 04-03 04-05 05-01 05-14 05-15 05-27 05-28 05-31 06-01 06-16 08-17 08-25 12-24 12-25'.split(' ').map(x=>'2026-'+x).join(', ');
 function prodRead(key){try{return localStorage.getItem('garut.prod.'+key)}catch{return null}}
 function prodSave(key,value){try{localStorage.setItem('garut.prod.'+key,value);return true}catch{return false}}
-el('Off').value=prodRead('off')??prodDefaults;
-let offDays=new Set(el('Off').value.split(/[\s,;]+/)),prodSeq=0;
+let offDays=new Set((prodRead('off')??prodDefaults).split(/[\s,;]+/).filter(Boolean)),prodSeq=0;
 let monthlyView=null,pendingMonth='';
-el('OffApply').onclick=()=>{
- const dates=el('Off').value.split(/[\s,;]+/).filter(Boolean);
- if(dates.some(d=>!/^\d{4}-\d\d-\d\d$/.test(d)||!Number.isFinite(Date.parse(d))||isoDay(d)!==d))return alert('Periksa tanggal. Gunakan format YYYY-MM-DD.');
- offDays=new Set(dates);prodSave('off',dates.join(', '));drawWeekly();drawMonthly();geoRender();
-};
 const prodSort={Week:['avg',-1],Month:['avg',-1]};
 const prodMoney=n=>n==null?'—':cash(Math.round(n));
 const prodSum=a=>a.reduce((s,v)=>s+v,0);
@@ -1566,7 +1581,7 @@ async function renderProd(){
  monthlyView=null;
  const period=prodPeriod(anchor),days=period.month,from=days[0],to=days.at(-1);
  el('Prod').hidden=false;el('ProdTables').hidden=true;el('Territory').hidden=true;
- el('ProdInfo').textContent='Memuat data seluruh cabang untuk '+period.title+'…';
+ el('GeoState').textContent=el('ProdInfo').textContent='Memuat data seluruh cabang untuk '+period.title+'…';
  try{
   const query=new URLSearchParams({action:'progressCRM',month:m,from,to});
   const progress=fetch(API+'?'+query).then(r=>r.json()).then(d=>d.ok&&d.asVersion===version?d.comparison:null).catch(()=>null);
@@ -1577,7 +1592,7 @@ async function renderProd(){
   const real=included?result.real:result.real.map(byAssignment);
   const scope=fromCrm({plan:[],real}).filter(e=>e.date>=from&&e.date<=to);
   monthlyView={version,anchor,period,scope};
-  el('ProdInfo').textContent='Bulanan, Area dan Region selalu menampilkan seluruh cabang selama bulan berjalan (WIB).';
+  el('ProdInfo').textContent='Bulanan, Area, Region dan Unit selalu menampilkan seluruh cabang selama bulan berjalan (WIB).';
   el('ProdTables').hidden=false;
   drawWeekly();drawMonthly();geoRender();
   const comparison=await progress;
@@ -1586,7 +1601,7 @@ async function renderProd(){
  }catch(err){
   if(seq!==prodSeq)return;
   monthlyView=null;el('ProdTables').hidden=true;el('Territory').hidden=true;
-  el('ProdInfo').textContent='Data bulanan belum tersedia. Klik Muat ulang untuk mencoba lagi.';
+  el('GeoState').textContent=el('ProdInfo').textContent='Data bulanan belum tersedia. Klik Muat ulang untuk mencoba lagi.';
   console.error(err);
  }finally{if(seq===prodSeq)pendingMonth=''}
 }
@@ -1594,7 +1609,34 @@ function initAssignments(){
  let state,key,session=0,timer;
  let releasing=false;
  const chosen=new Set(),msg=t=>el('Msg').textContent=t;
+ let draftDays=new Set();
+ function calendar(message=''){
+  el('OffMsg').textContent=message;
+  el('OffApply').disabled=draftDays.size===offDays.size&&[...draftDays].every(d=>offDays.has(d));
+  el('Holidays').replaceChildren(...[...draftDays].sort().map(d=>{
+   const label=shortDate(d)+' '+d.slice(0,4),b=text('button',label+' ×');
+   b.type='button';b.setAttribute('aria-label','Hapus '+label);
+   b.onclick=()=>{if(!state)return;draftDays.delete(d);calendar('Tanggal dihapus dari pilihan. Simpan untuk menerapkan.')};
+   return b;
+  }));
+ }
+ el('OffAdd').onclick=()=>{
+  if(!state)return;
+  const d=el('Off').value;
+  if(!d||!el('Off').checkValidity())return calendar('Pilih tanggal terlebih dahulu.');
+  if(draftDays.has(d))return calendar('Tanggal sudah terdaftar.');
+  draftDays.add(d);el('Off').value='';calendar('Simpan untuk menerapkan perubahan.');
+ };
+ el('OffApply').onclick=()=>{
+  if(!state)return;
+  if(!prodSave('off',[...draftDays].sort().join(', ')))return calendar('Browser tidak dapat menyimpan perubahan.');
+  offDays=new Set(draftDays);calendar('Hari libur tersimpan di browser ini.');
+  drawWeekly();drawMonthly();geoRender();
+ };
+ el('Key').onkeydown=e=>{if(e.key==='Enter'&&!el('Open').disabled)el('Open').click()};
+ el('Work').addEventListener('click',()=>{if(state)touch()});
  function lock(){
+  draftDays.clear();el('Holidays').replaceChildren();el('Off').value=el('OffMsg').textContent='';
   session++;clearTimeout(timer);key=state=null;chosen.clear();
   for(const id of ['Units','History','Preview','Changes','Notice','Count','Origin','Target'])el(id).replaceChildren();
   el('Find').value=el('Key').value='';
@@ -1675,6 +1717,7 @@ function initAssignments(){
    if(id!==session)return;
    msg('Membaca kelolaan…');
    const data=await call({op:'read'});if(id!==session)return;
+   if(op==='read'){draftDays=new Set(offDays);calendar()}
    state=data;releasing=false;chosen.clear();state.units.sort((a,b)=>a.unit.localeCompare(b.unit,'id'));
    el('Key').hidden=el('Open').hidden=true;el('Lock').hidden=el('Work').hidden=false;
    el('Find').value='';
@@ -1695,6 +1738,22 @@ function initAssignments(){
  window.addEventListener('pagehide',lock);
 }
 initAssignments();
+let page=0;
+function showVisits(){
+ if(!raw||page!==4)return;
+ const shown=dataScope(visitEvents);
+ chart(shown);map?.invalidateSize();void drawMap(shown);
+}
+const menuButtons=[...el('Nav').querySelectorAll('button')];
+menuButtons.forEach((button,i)=>button.onclick=()=>{
+ if(i===page)return;
+ if(page===5)el('Lock').click();
+ if(page===4&&map){mapRevision++;previousRows=[];updateRoutes([]);map.stop()}
+ el('Page'+page).hidden=true;menuButtons[page].setAttribute('aria-pressed','false');
+ page=i;el('Page'+i).hidden=false;button.setAttribute('aria-pressed','true');
+ if(i===4)requestAnimationFrame(showVisits);
+ if(i===5)el('Key').focus({preventScroll:true});
+});
 
 function byAssignment(r){
  const canonical=geoByCode.get(unitKey(r.Unit));
@@ -1706,8 +1765,7 @@ function render(){
  const picks=[...selectedPics];
  el('Selection').textContent=picks.length===0?'Semua CRM':picks.length===1?picks[0]:picks.length+' CRM dipilih';
  syncGeo();refreshAdmin();
- const shown=dataScope(visitEvents);
- renderRecap();void renderProd();chart(shown);drawMap(shown);renderPhaseOut();
+ renderRecap();void renderProd();showVisits();renderPhaseOut();
 }
 async function load(refreshMonth=false){
  const id=++serial;
