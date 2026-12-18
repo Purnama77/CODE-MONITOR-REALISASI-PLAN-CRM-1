@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#105297">
 <title>Form PIC</title>
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#F3F6F4;color:#17211C;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
@@ -342,11 +344,19 @@ $$('[data-crm]').forEach(i => i.addEventListener('input', () => {
 $('#ttl').textContent=document.title='Form Realisasi CRM';
 
 /* foto -> JPEG terkompres */
+// Start preparing the accepted camera frame before the user taps Check In.
+const prepared=new WeakMap();
+function photoData(f){
+ if(!f)return Promise.resolve(null);
+ if(!prepared.has(f))prepared.set(f,img(f).catch(e=>{prepared.delete(f);throw e}));
+ return prepared.get(f);
+}
 async function img(f) {
   if (!f || !f.size) return null;
   const b = await createImageBitmap(f), k = Math.min(1, 1280 / Math.max(b.width, b.height));
   const c = document.createElement('canvas'); c.width = b.width * k; c.height = b.height * k;
   c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
+  b.close?.();
   return { data: c.toDataURL('image/jpeg', .7) };
 }
 
@@ -368,29 +378,35 @@ async function checkIn(btn, form, denyMsg, build, done) {
   if(loaded && planDate!==new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(new Date())){await selectPIC();return dlg('Tanggal sudah berganti. Periksa kembali jadwal dan unit.','warn')}
   if(!$('#kr').value||!buyer.value.trim())return dlg('Pilih unit dan nama nasabah terlebih dahulu.','err');
   if(!loaded)return dlg('Pilih ulang PIC untuk memuat jadwal hari ini.','err');
-  if(asVersion!=null){
-    try{
-      const j=await (await fetch(API+'?action=directory',{cache:'no-store'})).json();
-      if(!j.ok)throw Error();
+  form.inert=true;
+  btn.textContent='Memeriksa unit dan GPS…';
+  try {
+    const check=asVersion==null?Promise.resolve(null):
+      fetch(API+'?action=directory',{cache:'no-store'}).then(r=>r.json());
+    const gps=getLoc().then(loc=>({loc}),error=>({error}));
+    const j=await check.catch(()=>null);
+    if(asVersion!=null){
+      if(!j?.ok)return dlg('Tidak dapat memeriksa unit. Silakan coba lagi.','err');
       if(j.asVersion!==asVersion||j.planVersion!==planVersion){
-        units=j.units;await selectPIC();
+        units=j.units;invalidate();await selectPIC();
         return dlg('Plan atau kelolaan unit diperbarui. Periksa ulang unit dan nasabah.','warn');
       }
-    }catch{return dlg('Tidak dapat memeriksa unit. Silakan coba lagi.','err')}
-  }
-  const clickTime=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date());
-  const outstanding=cardsPO.filter(c=>!c.box.hidden && c.yes.value==='ya' && c.status.value==='belum');
-  const reminder=clickTime>'18:00:00' && outstanding.length ? 'Gimana Ibu '+outstanding.map(c=>c.plan.nama).join(', Ibu ')+' Sudah Done Belum?, Coba Follow Up Lagi Yuk' : '';
-  form.inert=true;
-  btn.disabled = true; btn.textContent = 'Memproses...';
-  try {
-    let loc;
-    try { loc = await getLoc(); }
-    catch (e) { return dlg(e.code === 1 ? denyMsg : 'Lokasi tidak terbaca. Aktifkan GPS lalu coba lagi.', 'err'); }
-    const p = await build(loc);
+    }
+    btn.textContent='Menunggu GPS…';
+    const {loc,error}=await gps;
+    if(!loc)return dlg(error?.code===1?denyMsg:'Lokasi tidak terbaca. Aktifkan GPS lalu coba lagi.','err');
+    if(planDate!==todayStr()){await selectPIC();return dlg('Tanggal sudah berganti. Periksa kembali jadwal dan unit.','warn')}
+    const clickTime=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date());
+    const outstanding=cardsPO.filter(c=>!c.box.hidden && c.yes.value==='ya' && c.status.value==='belum');
+    const reminder=clickTime>'18:00:00' && outstanding.length ? 'Gimana Ibu '+outstanding.map(c=>c.plan.nama).join(', Ibu ')+' Sudah Done Belum?, Coba Follow Up Lagi Yuk' : '';
+    btn.textContent='Mengirim check-in…';
+    const p=await build(loc);
+    // Freeze the pre-POST snapshot. A later fetch could already include this payment.
+    const baseline=cache?.anchor===p.planDate&&cache.asVersion===p.asVersion&&Date.now()-cache.time<300000?cache:null;
     const response=await post(p);
     btn.textContent='Check-in berhasil';
-    await done(reminder,p,response);
+    try{done(reminder,p,response,baseline)}
+    catch{dlg('Check-in berhasil disimpan. Periksa proyeksi di halaman Data PIC.','warn')}
   } catch (e) { dlg('Gagal mengirim: ' + e.message, 'err'); }
   finally { form.inert=false;btn.disabled = false; btn.textContent = 'Check In'; }
 }
@@ -493,11 +509,11 @@ async function selectPIC(){
   }catch(e){if(seq===ticket){loaded=false;list.textContent='Gagal memuat plan. '+e.message;$('#retryPlan').hidden=false}}
 }
 $('#pic').onchange=selectPIC;$('#unit').onchange=()=>{fillNames();$('#info').hidden=true};
-let directoryVersion;
+let directoryVersion,directoryReady;
 async function initCRM(){
  try{const j=await(await fetch(API+'?action=directory')).json();if(!j.units)throw Error('Perbarui deployment CRM.');
  directoryVersion=j.asVersion;query.disabled=false;query.placeholder="Ketik nama kamu";$("#drop").disabled=false;units=j.units;for(const n of Object.keys(units).sort())$('#pic').append(new Option(n,n));}
- catch(e){query.placeholder='Nama PIC belum tersedia';$('#out').innerHTML='<button type="button" id="again" class="link">Muat ulang nama PIC</button>';$('#again').onclick=()=>{$('#out').replaceChildren();initCRM()};dlg('Gagal memuat PIC. '+e.message,'err')}
+ catch(e){query.placeholder='Nama PIC belum tersedia';$('#out').innerHTML='<button type="button" id="again" class="link">Muat ulang nama PIC</button>';$('#again').onclick=()=>{$('#out').replaceChildren();directoryReady=initCRM();summary().catch(()=>{})};dlg('Gagal memuat PIC. '+e.message,'err')}
 }
 $('#kv').onchange = () => sec($('#ktW'), $('#kv').value === 'Tidak dikunjungi');
 $('#pn').onchange = () => {
@@ -559,23 +575,20 @@ $('#ci2').onclick = async e => {
       nasabah: sesuai ? pl.nama : v.nama.trim(), unit: v.unit, planId: pl.id || '', kelompok: sesuai ? pl.kelompok : v.kel.trim(),
       os: pl.os ?? '', rencana: sesuai ? 'Phase Out' : '', ketKunjungan: v.kv || '', ketTidak: v.kt || '',
       nominal: v.nominal, jenis: v.jenis, tl: (v.tl || '').trim(),
-      foto: await img(v.foto), waktu: jam() < 18 ? 'Sebelum 18:00' : 'Setelah 18:00', loc
+      foto: await photoData(v.foto), waktu: jam() < 18 ? 'Sebelum 18:00' : 'Setelah 18:00', loc
     };
   },
-  async (reminder,p,response) => {
-    const previous=cache?.anchor===p.planDate?cache.rank.find(r=>r.name===p.pic):null;
+  (reminder,p,response,baseline) => {
     const late = jam() >= 18, pic = $('#fr [name=pic]').value, crm = $('#fr [name=crm]').value;
     $('#fr').reset(); $('#fr [name=pic]').value = pic; $('#fr [name=crm]').value = crm;
     submitToken=crypto.randomUUID();realSections();selectPIC();invalidate();
-    try{
-      if(!response.duplicate&&!response.duplicated&&num(p.nominal)>0&&['cash in','phase out'].includes(norm(p.jenis))){
-        const warning=reminder||(late?'Periksa kembali seluruh input hari ini. Hati-hati jurnal gantung.':'');
-        if(await celebrateCheckIn(p,previous,warning))return;
-      }
-    }catch{ /* Check-in sudah tersimpan. Lanjutkan dengan pemberitahuan biasa. */ }
+    const warning=reminder||(late?'Periksa kembali seluruh input hari ini. Hati-hati jurnal gantung.':'');
+    if(!response.duplicate&&!response.duplicated&&num(p.nominal)>0&&['cash in','phase out'].includes(norm(p.jenis))){
+      if(celebrateCheckIn(p,baseline,warning))return;
+    }
     if(reminder)return dlg('Check In berhasil. '+reminder,'warn');
     late ? dlg('Form Berhasil di Submit, jangan lupa memeriksa kembali seluruh Inputan hari ini ya, HATI - HATI JURNAL GANTUNG', 'warn')
-         : dlg('Form Berhasil di Submit, Silahkan Lanjutkan Aktivitas Berikut nya, SEMOGA CEPAT PECAH TELOR 💪');
+         : dlg('Check-in berhasil disimpan. Terima kasih, lanjutkan kunjungan berikutnya!');
   });}finally{btn.disabled=$('#back').disabled=false}
 };
 
@@ -616,6 +629,8 @@ $('#cu').onclick = () => { const w = camW; cc.toBlob(b => {
   if (!b) return dlg('Foto gagal diambil. Coba lagi.', 'err');
   const dt = new DataTransfer(); dt.items.add(new File([b], 'kunjungan.jpg', { type: 'image/jpeg' }));
   $('.cam-in', w).files = dt.files; syncCam(w); closeCam();
+  photoData($('.cam-in',w).files[0]).catch(()=>{});
+  if(!cache||Date.now()-cache.time>60000)summary().catch(()=>{});
 }, 'image/jpeg', .92); };
 $('#fr').addEventListener('reset', () => setTimeout(() => $$('#fr [data-cam]').forEach(syncCam), 0));
 $$('#fr [data-cam]').forEach(syncCam);
@@ -720,21 +735,48 @@ function bonusRows(scope,names){
  return [...rows.values()].map(r=>({...r,...incentive(r.paid)}));
 }
 
-// Read the credited monthly total after POST. Never submit again on a display failure.
-async function celebrateCheckIn(p,previous,warning){
- const receipt={pic:p.pic,planDate:p.planDate,unit:p.unit,nasabah:p.nasabah,jenis:p.jenis,nominal:p.nominal};
- let timer;
- const fresh=await Promise.race([summary(receipt),new Promise(resolve=>{
-   timer=setTimeout(()=>resolve(null),6500);
- })]).finally(()=>clearTimeout(timer));
- if(!fresh||fresh.anchor!==p.planDate||!receipt.matched)return false;
- const current=fresh.rank.find(r=>r.name===p.pic);
- if(!current||!current.tier)return false;
- const paidBefore=current.paid-num(p.nominal);
- if(paidBefore<0||previous&&previous.paid>paidBefore)return false;
- const prior=incentive(paidBefore);
- if(current.tier<=prior.tier)return false;
- showAward(current,prior,warning);
+// The successful POST confirms the payment. Use the same incentive() as the profile.
+function celebrateCheckIn(p,baseline,warning){
+ const amount=num(p.nominal);
+ const before=baseline?.rank.find(r=>r.name===p.pic);
+ if(before&&p.planDate===todayStr()){
+   const canonical=geoByCode.get(unitKey(p.unit));
+   const owner=baseline.assigned.get(identity(p.unit))||baseline.assigned.get(identity(canonical?.unit));
+   if(owner&&identity(owner)!==identity(p.pic))return false;
+   const paid=before.paid+amount;
+   const current={...before,paid,...incentive(paid)};
+   // Preserve consecutive payments in this page, even when Sheets reads lag behind.
+   const rank=baseline.rank.map(r=>r===before?current:r).sort(rankOrder);
+   const weekly=new Map(baseline.weekly);
+   if(baseline.w.includes(p.planDate)){
+     const days=new Map(weekly.get(p.pic));
+     days.set(p.planDate,(days.get(p.planDate)||0)+amount);
+     weekly.set(p.pic,days);
+   }
+   cache={...baseline,rank,weekly,time:Date.now()};
+   if(current.tier<=before.tier)return false;
+   showAward(current,before,warning);
+   return true;
+ }
+ // If the first profile was still loading, acknowledge immediately and verify asynchronously.
+ const receipt={pic:p.pic,planDate:p.planDate,unit:p.unit,nasabah:p.nasabah,jenis:p.jenis,nominal:amount};
+ const version=epoch;
+ const note='Check-in berhasil disimpan. Proyeksi insentif sedang diperiksa.';
+ dlg(note+(warning?' '+warning:''),warning?'warn':'ok');
+ const active=()=>epoch===version&&pic.value===receipt.pic&&query.value===receipt.pic&&todayStr()===receipt.planDate;
+ const pending=()=>!$('#md').hidden&&$('#mt').textContent.startsWith(note);
+ summary(receipt).then(fresh=>{
+   if(!active())return;
+   const current=fresh.rank.find(r=>r.name===receipt.pic);
+   if(!receipt.matched||!current||current.paid<amount)throw Error();
+   const prior=incentive(current.paid-amount);
+   if(current.tier>prior.tier&&$('#cm').hidden&&!$('#fr').inert&&($('#md').hidden||pending())){
+     if(pending())$('#md').hidden=true;
+     showAward(current,prior,warning);
+   }else if(pending())$('#mt').textContent='Check-in berhasil disimpan. '+(warning||'Terima kasih, lanjutkan kunjungan berikutnya!');
+ }).catch(()=>{
+   if(active()&&pending())$('#mt').textContent='Check-in berhasil disimpan. Proyeksi belum tersedia. Cek kembali di Data PIC. '+warning;
+ });
  return true;
 }
 
@@ -780,6 +822,7 @@ function party(t){
  }}
 }
 // Data profil dibaca terpisah. Hanya agregat yang disimpan selama sesi formulir.
+const rankOrder=(a,b)=>b.bonus-a.bonus||b.paid-a.paid||a.name.localeCompare(b.name,'id');
 let cache,flight,epoch=0;
 function invalidate(){cache=flight=null;epoch++}
 async function summary(receipt){
@@ -790,6 +833,8 @@ async function summary(receipt){
  const promise=(async()=>{
   const payload=await fetchOverview(days.length,days[0],days.at(-1));
   if(!Array.isArray(payload.real))throw Error();
+  if(query.disabled)await directoryReady;
+  if(query.disabled)throw Error('Direktori belum siap');
   let directory=units;
   if(payload.asVersion!==directoryVersion){
     const j=await (await fetch(API+'?action=directory',{cache:'no-store'})).json();
@@ -835,16 +880,16 @@ function fromCrm(d){
 }
   const scope=fromCrm({plan:[],real:payload.real.map(byAssignment)}).filter(e=>e.date>=days[0]&&e.date<=days.at(-1));
   const names=Object.keys(directory).sort((a,b)=>a.localeCompare(b,'id'));
-  const rank=bonusRows(scope,names.filter(n=>directory[n]?.length)).sort((a,b)=>b.bonus-a.bonus||b.paid-a.paid||a.name.localeCompare(b.name,'id'));
+  const rank=bonusRows(scope,names.filter(n=>directory[n]?.length)).sort(rankOrder);
   const w=period.workWeeks[period.currentWeek],wd=w.filter(workday).length;
   const weekly=collectedByDate(scope.filter(e=>w.includes(e.date)),names);
   if(receipt){
    const p=receipt;
    receipt.matched=scope.some(e=>e.name===p.pic&&e.date===p.planDate&&e.lines.some(r=>
-     norm(r.Unit)===norm(p.unit)&&norm(r['Nama Nasabah'])===norm(p.nasabah)&&
+     unitKey(r.Unit)===unitKey(p.unit)&&norm(r['Nama Nasabah'])===norm(p.nasabah)&&
      norm(r['Jenis RWO'])===norm(p.jenis)&&num(r['Nominal RWO'])===num(p.nominal)));
   }
-  const result={anchor,period,rank,w,wd,weekly,time:Date.now()};
+  const result={anchor,period,rank,w,wd,weekly,assigned,asVersion:payload.asVersion,time:Date.now()};
   if(version===epoch)cache=result;
   return result;
  })();
@@ -942,7 +987,9 @@ document.addEventListener('visibilitychange',()=>{
 $('#month').textContent=prodPeriod(todayStr()).title;
 
 /* mulai */
-realSections(); initCRM();
+realSections();
+directoryReady=initCRM();
+summary().catch(()=>{});
 </script>
 </body>
 </html>
