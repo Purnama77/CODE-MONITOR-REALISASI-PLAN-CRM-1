@@ -350,9 +350,35 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 #overview .filters .filterSlot:has(.date-box[open]){z-index:6}
 #overview .filters .filterSlot:has(#ovPicker[open]){z-index:7}
 #overview #ovDetail .leaflet-control a{color:#132d46}
+#ovBonus p{color:#455c76;font-size:12px;line-height:1.6}
+#ovBonusMonth{color:#0b5973}
+#ovBonusSummary,#ovTiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+#ovBonusSummary div,#ovTiers div{background:#edf5fb;padding:14px;border-radius:12px;font-size:12px;color:#164368}
+#ovBonusSummary div:first-child{background:linear-gradient(120deg,#0c325d,#075d71);color:white}
+#ovBonusSummary strong{display:block;font-size:clamp(17px,1.6vw,25px);margin-top:6px;overflow-wrap:anywhere}
+#ovTiers{grid-template-columns:repeat(4,minmax(0,1fr))}
+#ovTiers strong{display:block;font-size:15px;margin-bottom:4px}
+#overview #ovIncentives{table-layout:auto;font-size:12px;white-space:nowrap}
+#overview #ovIncentives :is(td,th){padding:10px 8px;white-space:nowrap;overflow-wrap:normal}
+#overview #ovIncentives :is(th,tfoot td){background:#0c466e;color:white;font-weight:700}
+#overview #ovIncentives th button{background:none;border:none;font:inherit;min-height:24px;padding:0;color:white}
+#overview #ovIncentives tr>:first-child{position:sticky;left:0;text-align:left;z-index:1;box-shadow:2px 0 4px #18335722;white-space:normal;min-width:125px;max-width:170px}
+#overview #ovIncentives tbody tr>:first-child{background:white;font-weight:650}
+#overview #ovIncentives tbody tr:nth-child(even)>td:first-child{background:#f3f7fb}
+#overview #ovIncentives tbody td:nth-child(9){text-align:left}
+#overview #ovIncentives tbody td:last-child{font-weight:750;color:#056658}
+#overview #ovIncentives tbody td:nth-child(7),#overview #ovIncentives tbody td:nth-child(8){font-weight:700}
+#overview #ovIncentives details{max-width:185px;white-space:normal;font-size:11px}
+#overview #ovIncentives summary{padding:5px 7px;border:none;min-height:0;font-size:11px;white-space:nowrap}
+#overview #ovBonus .t0{background:#ffe2df;color:#90291e}
+#overview #ovBonus .t1{background:#ffebc6;color:#814300}
+#overview #ovBonus .t2{background:#fff6ad;color:#695000}
+#overview #ovBonus .t3{background:#cef1e6;color:#105c52}
+#overview #ovBonus .t4{background:#a6edb7;color:#08492a}
+@media(max-width:900px){#ovTiers,#ovBonusSummary{grid-template-columns:repeat(2,minmax(0,1fr))}#ovBonusSummary div:first-child{grid-column:1/-1}#ovTiers div{padding:8px}}
 </style>
 </head>
-<body class="dashboard-page"><section id="overview" data-role="crm" data-home="https://script.google.com/macros/s/AKfycbx8RrhRuQdYw6srA_wKyRO0FtRT2hzQ9D8jVHWC-2zW8p2Wo8jyIR9oMg7dJTgKfYyieA/exec"><nav id="ovNav" aria-label="Menu CRM"><button type="button" aria-controls="ovPage0" aria-pressed="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 19V10H8V19ZM10 19V4H14V19ZM16 19V7H20V19Z"/></svg>Realisasi CRM</button><button type="button" aria-controls="ovPage1" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6H21V21H3ZM3 10H21M8 3V8M16 3V8M8 15L11 18L16 13"/></svg>Produktifitas CRM</button><button type="button" aria-controls="ovPage2" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21ZM9 3V18M15 6V21"/></svg>Capaian per Area dan Region</button><button type="button" aria-controls="ovPage3" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 5H4V21H20V5H16M8 3H16V7H8ZM8 14L11 17L16 11"/></svg>Realisasi Plan</button><button type="button" aria-controls="ovPage4" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 22C10 19 4 13 4 9A8 8 0 1 1 20 9C20 13 14 19 12 22ZM15 9A3 3 0 1 1 9 9A3 3 0 1 1 15 9"/></svg>Kegiatan Harian</button><button type="button" aria-controls="ovPage5" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17"/></svg>Menu Admin</button></nav><div id="ovBody"><header class="overview-head"><div><span class="branch">PNM CABANG GARUT</span><h1 id="ovTitle"></h1></div><div class="head-actions"><a id="ovHome" target="_top">Menu utama</a><a id="ovExport" title="Unduh seluruh tab Monitor Aktivitas CRM tanpa filter" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/1dofUvsoRGKw_bJ97G0wCiadEQ_JbQZHtJDHryuGdabs/export?format=xlsx">Ekspor Excel ↓</a></div></header>
+<body class="dashboard-page"><section id="overview" data-role="crm" data-home="https://script.google.com/macros/s/AKfycbx8RrhRuQdYw6srA_wKyRO0FtRT2hzQ9D8jVHWC-2zW8p2Wo8jyIR9oMg7dJTgKfYyieA/exec"><nav id="ovNav" aria-label="Menu CRM"><button type="button" aria-controls="ovPage0" aria-pressed="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 19V10H8V19ZM10 19V4H14V19ZM16 19V7H20V19Z"/></svg>Realisasi CRM</button><button type="button" aria-controls="ovPage1" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6H21V21H3ZM3 10H21M8 3V8M16 3V8M8 15L11 18L16 13"/></svg>Produktifitas CRM</button><button type="button" aria-controls="ovPage2" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21ZM9 3V18M15 6V21"/></svg>Capaian per Area dan Region</button><button type="button" aria-controls="ovPage3" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 5H4V21H20V5H16M8 3H16V7H8ZM8 14L11 17L16 11"/></svg>Realisasi Plan</button><button type="button" aria-controls="ovPage4" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 22C10 19 4 13 4 9A8 8 0 1 1 20 9C20 13 14 19 12 22ZM15 9A3 3 0 1 1 9 9A3 3 0 1 1 15 9"/></svg>Kegiatan Harian</button><button type="button" aria-controls="ovPage6" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0ZM7 5H3v2q0 4 5 4M17 5h4v2q0 4-5 4M12 13v5M7 21h10l-2-3H9Z"/></svg>Proyeksi Insentif per PIC</button><button type="button" aria-controls="ovPage5" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17"/></svg>Menu Admin</button></nav><div id="ovBody"><header class="overview-head"><div><span class="branch">PNM CABANG GARUT</span><h1 id="ovTitle"></h1></div><div class="head-actions"><a id="ovHome" target="_top">Menu utama</a><a id="ovExport" title="Unduh seluruh tab Monitor Aktivitas CRM tanpa filter" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/1dofUvsoRGKw_bJ97G0wCiadEQ_JbQZHtJDHryuGdabs/export?format=xlsx">Ekspor Excel ↓</a></div></header>
 
 <section class="filters" aria-label="Filter dashboard">
  <details class="date-box"><summary id="ovDates">Tanggal</summary><div><label>Dari<input type="date" id="ovFrom"></label><label>Sampai<input type="date" id="ovTo"></label><button id="ovApply">Terapkan</button></div></details>
@@ -403,6 +429,17 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 </div></section>
  <section class="panel-ov line-panel"><h2>Tren check-in realisasi</h2><div class="chart-scroll" id="ovChart"></div><div id="ovTrendPics" aria-label="CRM terpilih"></div></section>
 </div>
+<div id="ovPage6" class="overview-grid" role="region" aria-label="Proyeksi Insentif per PIC" hidden>
+<section class="panel-ov recap" id="ovBonus">
+<div class="recap-head"><h2>Proyeksi Insentif per PIC</h2><strong id="ovBonusMonth"></strong></div>
+<p id="ovBonusInfo" role="status">Memuat realisasi bulan berjalan…</p>
+<div id="ovBonusContent" hidden>
+<div id="ovBonusSummary"></div>
+<div class="ov-scroll" tabindex="0"><table id="ovIncentives" aria-label="Perhitungan insentif CRM per PIC"></table></div>
+<p>Minimal 330 NOA dan penagihan di atas 120% dari Rp16.500.000 per PIC. Persentase tier dihitung dari seluruh penagihan Cash In dan Phase Out. Nilai dibulatkan ke rupiah terdekat per PIC.</p>
+<div id="ovTiers"></div>
+<p>Proyeksi berdasarkan realisasi yang tercatat. Arahkan kursor atau ketuk status untuk melihat kekurangan menuju tier berikutnya.</p>
+</div></section></div>
 <div id="ovPage5" class="overview-grid" role="region" aria-label="Menu Admin" hidden><section class="panel-ov recap" id="ovAs">
 <div class="recap-head"><h2>Menu Admin</h2><strong>Admin / MCR</strong></div><div class="asBar"><input id="ovKey" aria-label="Kunci admin" type="password" autocomplete="off" placeholder="Kunci admin"><button id="ovOpen">Buka Menu Admin</button><button id="ovLock" hidden>Kunci</button><span id="ovMsg" role="status"></span></div>
 <fieldset id="ovWork" hidden>
@@ -1662,17 +1699,113 @@ function drawMonthly(){
  drawProd('Month',weeks.map((a,i)=>'Mgg '+(i+1)+' ('+Number(a[0].slice(-2))+'–'+Number(a.at(-1).slice(-2))+')'),prodRows(data,weeks,md,true),md);
 }
 el('WeekPick').onchange=drawWeekly;
+const targetVisits=330,targetCollection=16500000;
+const tierRules=[
+ {threshold:120,bps:150,band:'>120% – 150%'},
+ {threshold:150,bps:200,band:'>150% – 175%'},
+ {threshold:175,bps:300,band:'>175% – 200%'},
+ {threshold:200,bps:350,band:'>200%'}
+];
+function incentive(noa,paid){
+ const tier=noa>=targetVisits?tierRules.filter(t=>paid*100>targetCollection*t.threshold).length:0;
+ const bps=tier?tierRules[tier-1].bps:0;
+ return {tier,bonus:Math.round(paid*bps/10000)};
+}
+function bonusRows(scope,names){
+ const rows=new Map();
+ function entry(name){
+  if(!rows.has(name))rows.set(name,{name,count:1,noa:0,paid:0});
+  return rows.get(name);
+ }
+ names.forEach(entry);
+ for(const e of scope){
+  if(e.stage!=='r')continue;
+  for(const line of e.lines){
+   if(!line['Nama Nasabah']||line.Status==='Dihapus')continue;
+   const kind=norm(line['Jenis RWO']),visit=norm(line['Keterangan Kunjungan']);
+   const paid=['cash in','phase out'].includes(kind);
+   const visited=visit!=='tidak dikunjungi'&&kind!=='tidak dikunjungi'&&(paid||kind==='tidak bayar'||visit==='dikunjungi');
+   if(!paid&&!visited)continue;
+   const row=entry(e.name||'Tanpa PIC');
+   if(visited)row.noa++;
+   if(paid)row.paid+=num(line['Nominal RWO']);
+  }
+ }
+ return [...rows.values()].map(r=>({...r,...incentive(r.noa,r.paid)}));
+}
+const bonusPct=new Intl.NumberFormat('id-ID',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2});
+let bonusSort=['paid',-1];
+function drawBonus(){
+ if(!monthlyView)return;
+ const {scope,period}=monthlyView;
+ const rows=bonusRows(scope,picNames().filter(hasUnits)).filter(r=>picChosen(r.name));
+ const total={name:'Total',count:rows.length,noa:0,paid:0,bonus:0};
+ for(const r of rows)for(const k of ['noa','paid','bonus'])total[k]+=r[k];
+ for(const r of [...rows,total]){
+  r.target=r.count*targetCollection;r.quota=r.count*targetVisits;
+  r.pNoa=r.noa/(r.quota||1);r.pPaid=r.paid/(r.target||1);
+ }
+ const eligible=rows.filter(r=>r.tier).length;
+ el('BonusMonth').textContent=period.title+' · WIB';
+ el('BonusInfo').textContent='Realisasi bulan berjalan mengikuti kelolaan seperti klasemen. Hanya filter CRM yang berlaku. PIC tanpa unit dan tanpa realisasi tidak ditampilkan.';
+ el('BonusContent').hidden=false;
+ const summary=el('BonusSummary');summary.replaceChildren();
+ for(const [title,value] of [['Total proyeksi insentif',cash(total.bonus)],['Memenuhi syarat',eligible+' dari '+total.count+' PIC'],['Total penagihan',cash(total.paid)]]){
+  const card=text('div',title);card.append(text('strong',value));summary.append(card);
+ }
+ const legend=el('Tiers');legend.replaceChildren();
+ tierRules.forEach((rule,i)=>{
+  const card=text('div','');card.className='t'+(i+1);
+  card.append(text('strong','Tier '+(i+1)+' · '+(rule.bps/100).toFixed(1).replace('.',',')+'%'),text('span',rule.band+' • '+rows.filter(r=>r.tier===i+1).length+' PIC'));
+  legend.append(card);
+ });
+ const table=el('Incentives');table.replaceChildren();
+ const head=table.createTHead().insertRow(),[key,dir]=bonusSort;
+ for(const [k,label] of [['name','Nama CRM'],['count','Jml CRM'],['quota','Target NOA'],['target','Target Penagihan'],['noa','NOA'],['paid','Penagihan'],['pNoa','% NOA'],['pPaid','% Penagihan'],['tier','Ket. Insentif'],['bonus','Proyeksi Insentif']]){
+  const th=text('th','');
+  if(['count','quota','target'].includes(k))th.textContent=label;
+  else{
+   const b=text('button',label+(k===key?dir===1?' ↑':' ↓':' ↕'));
+   if(k===key)th.setAttribute('aria-sort',dir===1?'ascending':'descending');
+   b.onclick=()=>{bonusSort=[k,k===key?-dir:k==='name'?1:-1];drawBonus()};
+   th.append(b);
+  }
+  head.append(th);
+ }
+ rows.sort((a,b)=>dir*(key==='name'?a.name.localeCompare(b.name,'id'):a[key]-b[key])||b.paid-a.paid||a.name.localeCompare(b.name,'id'));
+ const body=table.createTBody(),foot=table.createTFoot();
+ for(const r of [...rows,total]){
+  const tr=(r===total?foot:body).insertRow();
+  for(const v of [r.name,r.count,nf.format(r.quota),cash(r.target),nf.format(r.noa),cash(r.paid)])tr.insertCell().textContent=v;
+  const n=tr.insertCell(),p=tr.insertCell(),status=tr.insertCell();
+  n.textContent=r.count?bonusPct.format(r.pNoa):'—';p.textContent=r.count?bonusPct.format(r.pPaid):'—';
+  tr.insertCell().textContent=cash(r.bonus);
+  if(r===total){status.textContent=eligible+' PIC lolos';continue}
+  n.className=r.noa>=targetVisits?'t4':'t0';
+  p.className='t'+tierRules.filter(t=>r.paid*100>targetCollection*t.threshold).length;
+  const info=text('details',''),badge=text('summary',r.tier?'Insentif Tier '+r.tier:'Belum memenuhi');
+  badge.className='t'+r.tier;
+  const need=[];
+  if(r.noa<targetVisits)need.push(nf.format(targetVisits-r.noa)+' NOA');
+  if(r.tier<4){
+   const gap=Math.floor(targetCollection*tierRules[r.tier].threshold/100)+1-r.paid;
+   if(gap>0)need.push(cash(gap));
+  }
+  const note=r.tier===4?'Tier tertinggi':('Menuju Tier '+(r.tier+1)+' • kurang '+need.join(' dan '));
+  badge.title=note;info.append(badge,text('div',note));status.append(info);
+ }
+}
 async function renderProd(){
  if(!crm||!raw)return;
  const anchor=todayStr(),m=anchor.slice(0,7);
- if(monthlyView?.anchor===anchor&&monthlyView.version===raw.asVersion){drawWeekly();return}
+ if(monthlyView?.anchor===anchor&&monthlyView.version===raw.asVersion){drawWeekly();drawBonus();return}
  if(pendingMonth===anchor+'|'+raw.asVersion)return;
  const version=raw.asVersion,seq=++prodSeq;
  pendingMonth=anchor+'|'+version;
  monthlyView=null;
  const period=prodPeriod(anchor),days=period.month,from=days[0],to=days.at(-1);
  el('Prod').hidden=false;el('ProdTables').hidden=true;el('Territory').hidden=true;
- el('GeoState').textContent=el('ProdInfo').textContent='Memuat data seluruh cabang untuk '+period.title+'…';
+ el('BonusContent').hidden=true;el('BonusMonth').textContent='';el('BonusInfo').textContent=el('GeoState').textContent=el('ProdInfo').textContent='Memuat data seluruh cabang untuk '+period.title+'…';
  try{
   const query=new URLSearchParams({action:'progressCRM',month:m,from,to});
   const progress=fetch(API+'?'+query).then(r=>r.json()).then(d=>d.ok&&d.asVersion===version?d.comparison:null).catch(()=>null);
@@ -1686,13 +1819,14 @@ async function renderProd(){
   el('ProdInfo').textContent='Bulanan, Area, Region dan Unit selalu menampilkan seluruh cabang selama bulan berjalan (WIB).';
   el('ProdTables').hidden=false;
   drawWeekly();drawMonthly();geoRender();
+  drawBonus();
   const comparison=await progress;
   if(seq!==prodSeq)return;
   monthlyView.progress=comparison;drawMonthly();
  }catch(err){
   if(seq!==prodSeq)return;
   monthlyView=null;el('ProdTables').hidden=true;el('Territory').hidden=true;
-  el('GeoState').textContent=el('ProdInfo').textContent='Data bulanan belum tersedia. Klik Muat ulang untuk mencoba lagi.';
+  el('BonusContent').hidden=true;el('BonusMonth').textContent='';el('BonusInfo').textContent=el('GeoState').textContent=el('ProdInfo').textContent='Data bulanan belum tersedia. Klik Muat ulang untuk mencoba lagi.';
   console.error(err);
  }finally{if(seq===prodSeq)pendingMonth=''}
 }
@@ -1835,7 +1969,7 @@ function showVisits(){
  const shown=dataScope(visitEvents);
  chart(shown);map?.invalidateSize();void drawMap(shown);
 }
-const menuButtons=[...el('Nav').querySelectorAll('button')];
+const menuButtons=[...el('Nav').querySelectorAll('button')].sort((a,b)=>Number(a.getAttribute('aria-controls').slice(6))-Number(b.getAttribute('aria-controls').slice(6)));
 menuButtons.forEach((button,i)=>button.onclick=()=>{
  if(i===page)return;
  if(page===5)el('Lock').click();
