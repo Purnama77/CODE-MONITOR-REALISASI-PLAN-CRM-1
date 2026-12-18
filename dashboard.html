@@ -737,6 +737,14 @@ function buildTable(scope){
    for(const target of [group.cats[i],group.total]){target[s]+=s==='p'?num(r['Plan NOA']):1;target[s+'n']+=amount}
   }
  }
+ if(crm&&!geoActive()){
+  const originalVisits=new Set(dataScope(visitEvents).filter(e=>e.stage==='r').map(e=>e.name));
+  for(const name of picNames()){
+   const key=JSON.stringify([norm(name),'']);
+   if(!picChosen(name)||grouped.has(key)||(!originalVisits.has(name)&&!selectedPics.has(name)))continue;
+   grouped.set(key,{name,unit:'',cats:categories.map(empty),total:empty(),emptyAssignment:true});
+  }
+ }
  const nominal=el('Metric').value==='nominal', stage=['p','r'].includes(el('Stage').value)?el('Stage').value:'';
  const field=key=>key+(nominal?'n':'');
  const stat=x=>rate(x[field('p')],x[field('r')]);
@@ -799,7 +807,7 @@ function buildTable(scope){
  };
  for(const record of records){
   const tr=document.createElement('tr');
-  tr.append(Object.assign(text('td',record.name),{className:'person'}));
+  tr.append(Object.assign(text('td',record.name),{className:'person',title:record.emptyAssignment?'Tidak ada capaian untuk kelolaan saat ini. Riwayat check-in asli tetap tercatat.':record.name}));
   if(role==='AOM')tr.append(text('td',record.unit));
   for(const i of visible){
    const entry=entryFor(record,i),isTotal=i===categories.length;
@@ -840,6 +848,7 @@ function buildTable(scope){
  return records;
 }
 function ranks(records){
+ records=records.filter(r=>!r.emptyAssignment);
  const nominal=el('Metric').value==='nominal', entry=x=>activity>=0?x.cats[activity]:x.total;
  const p=x=>entry(x)[nominal?'pn':'p'], r=x=>entry(x)[nominal?'rn':'r'], gap=x=>r(x)-p(x);
  const fmt=nominal?cash:n=>nf.format(n)+' NOA';
