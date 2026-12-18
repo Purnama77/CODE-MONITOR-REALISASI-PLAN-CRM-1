@@ -365,9 +365,9 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 #overview #ovIncentives tr>:first-child{position:sticky;left:0;text-align:left;z-index:1;box-shadow:2px 0 4px #18335722;white-space:normal;min-width:125px;max-width:170px}
 #overview #ovIncentives tbody tr>:first-child{background:white;font-weight:650}
 #overview #ovIncentives tbody tr:nth-child(even)>td:first-child{background:#f3f7fb}
-#overview #ovIncentives tbody td:nth-child(9){text-align:left}
+#overview #ovIncentives tbody td:nth-child(7){text-align:left}
 #overview #ovIncentives tbody td:last-child{font-weight:750;color:#056658}
-#overview #ovIncentives tbody td:nth-child(7),#overview #ovIncentives tbody td:nth-child(8){font-weight:700}
+#overview #ovIncentives tbody td:nth-child(6){font-weight:700}
 #overview #ovIncentives details{max-width:185px;white-space:normal;font-size:11px}
 #overview #ovIncentives summary{padding:5px 7px;border:none;min-height:0;font-size:11px;white-space:nowrap}
 #overview #ovBonus .t0{background:#ffe2df;color:#90291e}
@@ -390,6 +390,8 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 #overview #ovBI td:is(:first-child,:nth-child(9)){text-align:left}
 #overview #ovBI td:first-child,#overview #ovBI th:first-child{position:sticky;left:0;z-index:1}
 #overview #ovBI td:nth-child(7){text-align:center}
+/* Pertahankan sepuluh kolom asli untuk koreksi OCR. */
+#overview #ovBITable tr>:is(:nth-child(3),:nth-child(7)){display:none}
 #overview #ovBIReview{margin-top:20px;border-top:2px solid #bdd5e6;padding-top:15px}
 #ovBISource{display:block;width:100%;max-width:1200px;margin:12px auto}
 #overview #ovBIReview label,.biActions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -460,7 +462,7 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 <div id="ovBonusContent" hidden>
 <div id="ovBonusSummary"></div>
 <div class="ov-scroll" tabindex="0"><table id="ovIncentives" aria-label="Perhitungan insentif CRM per PIC"></table></div>
-<p>Minimal 330 NOA dan penagihan di atas 120% dari Rp16.500.000 per PIC. Persentase tier dihitung dari seluruh penagihan Cash In dan Phase Out. Nilai dibulatkan ke rupiah terdekat per PIC.</p>
+<p>Insentif berlaku jika penagihan per PIC melebihi 120% dari target Rp16.500.000. NOA hanya menunjukkan jumlah kunjungan. Persentase tier dihitung dari seluruh penagihan Cash In dan Phase Out. Nilai dibulatkan ke rupiah terdekat per PIC.</p>
 <div id="ovTiers"></div>
 <p>Proyeksi berdasarkan realisasi yang tercatat. Arahkan kursor atau ketuk status untuk melihat kekurangan menuju tier berikutnya.</p>
 </div></section><section id="ovBI" class="panel-ov recap">
@@ -1740,15 +1742,15 @@ function drawMonthly(){
  drawProd('Month',weeks.map((a,i)=>'Mgg '+(i+1)+' ('+Number(a[0].slice(-2))+'–'+Number(a.at(-1).slice(-2))+')'),prodRows(data,weeks,md,true),md);
 }
 el('WeekPick').onchange=drawWeekly;
-const targetVisits=330,targetCollection=16500000;
+const targetCollection=16500000;
 const tierRules=[
  {threshold:120,bps:150,band:'>120% – 150%'},
  {threshold:150,bps:200,band:'>150% – 175%'},
  {threshold:175,bps:300,band:'>175% – 200%'},
  {threshold:200,bps:350,band:'>200%'}
 ];
-function incentive(noa,paid){
- const tier=noa>=targetVisits?tierRules.filter(t=>paid*100>targetCollection*t.threshold).length:0;
+function incentive(paid){
+ const tier=tierRules.filter(t=>paid*100>targetCollection*t.threshold).length;
  const bps=tier?tierRules[tier-1].bps:0;
  return {tier,bonus:Math.round(paid*bps/10000)};
 }
@@ -1772,7 +1774,7 @@ function bonusRows(scope,names){
    if(paid)row.paid+=num(line['Nominal RWO']);
   }
  }
- return [...rows.values()].map(r=>({...r,...incentive(r.noa,r.paid)}));
+ return [...rows.values()].map(r=>({...r,...incentive(r.paid)}));
 }
 const bonusPct=new Intl.NumberFormat('id-ID',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2});
 let bonusSort=['paid',-1];
@@ -1783,8 +1785,8 @@ function drawBonus(){
  const total={name:'Total',count:rows.length,noa:0,paid:0,bonus:0};
  for(const r of rows)for(const k of ['noa','paid','bonus'])total[k]+=r[k];
  for(const r of [...rows,total]){
-  r.target=r.count*targetCollection;r.quota=r.count*targetVisits;
-  r.pNoa=r.noa/(r.quota||1);r.pPaid=r.paid/(r.target||1);
+  r.target=r.count*targetCollection;
+  r.pPaid=r.paid/(r.target||1);
  }
  const eligible=rows.filter(r=>r.tier).length;
  el('BonusMonth').textContent=period.title+' · WIB';
@@ -1802,9 +1804,9 @@ function drawBonus(){
  });
  const table=el('Incentives');table.replaceChildren();
  const head=table.createTHead().insertRow(),[key,dir]=bonusSort;
- for(const [k,label] of [['name','Nama CRM'],['count','Jml CRM'],['quota','Target NOA'],['target','Target Penagihan'],['noa','NOA'],['paid','Penagihan'],['pNoa','% NOA'],['pPaid','% Penagihan'],['tier','Ket. Insentif'],['bonus','Proyeksi Insentif']]){
+ for(const [k,label] of [['name','Nama CRM'],['count','Jml CRM'],['target','Target Penagihan'],['noa','NOA'],['paid','Penagihan'],['pPaid','% Penagihan'],['tier','Ket. Insentif'],['bonus','Proyeksi Insentif']]){
   const th=text('th','');
-  if(['count','quota','target'].includes(k))th.textContent=label;
+  if(['count','target'].includes(k))th.textContent=label;
   else{
    const b=text('button',label+(k===key?dir===1?' ↑':' ↓':' ↕'));
    if(k===key)th.setAttribute('aria-sort',dir===1?'ascending':'descending');
@@ -1817,22 +1819,19 @@ function drawBonus(){
  const body=table.createTBody(),foot=table.createTFoot();
  for(const r of [...rows,total]){
   const tr=(r===total?foot:body).insertRow();
-  for(const v of [r.name,r.count,nf.format(r.quota),cash(r.target),nf.format(r.noa),cash(r.paid)])tr.insertCell().textContent=v;
-  const n=tr.insertCell(),p=tr.insertCell(),status=tr.insertCell();
-  n.textContent=r.count?bonusPct.format(r.pNoa):'—';p.textContent=r.count?bonusPct.format(r.pPaid):'—';
+  for(const v of [r.name,r.count,cash(r.target),nf.format(r.noa),cash(r.paid)])tr.insertCell().textContent=v;
+  const p=tr.insertCell(),status=tr.insertCell();
+  p.textContent=r.count?bonusPct.format(r.pPaid):'—';
   tr.insertCell().textContent=cash(r.bonus);
   if(r===total){status.textContent=eligible+' PIC lolos';continue}
-  n.className=r.noa>=targetVisits?'t4':'t0';
   p.className='t'+tierRules.filter(t=>r.paid*100>targetCollection*t.threshold).length;
   const info=text('details',''),badge=text('summary',r.tier?'Insentif Tier '+r.tier:'Belum memenuhi');
   badge.className='t'+r.tier;
-  const need=[];
-  if(r.noa<targetVisits)need.push(nf.format(targetVisits-r.noa)+' NOA');
-  if(r.tier<4){
+  let note='Tier tertinggi';
+  if(r.tier<tierRules.length){
    const gap=Math.floor(targetCollection*tierRules[r.tier].threshold/100)+1-r.paid;
-   if(gap>0)need.push(cash(gap));
+   note='Menuju Tier '+(r.tier+1)+' • kurang '+cash(gap);
   }
-  const note=r.tier===4?'Tier tertinggi':('Menuju Tier '+(r.tier+1)+' • kurang '+need.join(' dan '));
   badge.title=note;info.append(badge,text('div',note));status.append(info);
  }
 }
