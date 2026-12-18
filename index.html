@@ -95,6 +95,17 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  #first p{margin-top:2px}
  #next{margin-top:6px}
 }
+#award{--color:#07539d;--dark:#102e56;width:min(90vw,370px);padding:0;border:0;border-radius:26px;text-align:center;color:inherit;box-shadow:0 24px 90px #02183470;max-height:94dvh}#award::backdrop{background:#041c39be;backdrop-filter:blur(3px)}#award.first{--color:#007d77;--dark:#06435b}#award .top{background:radial-gradient(ellipse at 50% 90%,#ffffff29,transparent 60%),linear-gradient(140deg,var(--dark),var(--color));color:white;position:relative;isolation:isolate;overflow:hidden;padding:16px 0 20px}#award .top:before{content:'';position:absolute;inset:-100%;background:repeating-conic-gradient(from 8deg,#ffffff0d 0deg 9deg,transparent 9deg 21deg);z-index:-1;mask-image:radial-gradient(circle,black,transparent 45%)}#award .saved{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:700}#award .saved i{background:#7df1cc;color:#054358;border-radius:50%;width:17px;height:17px;font-style:normal}#award .cup{display:block;margin:5px auto;width:198px;height:115px;filter:drop-shadow(0 6px 6px #041d4844)}#award .tag{display:inline-block;padding:5px 15px;background:#ffe29a;color:#653700;font-size:11px;font-weight:800;border-radius:25px;letter-spacing:1.2px}#award .inner{padding:20px 21px 18px}#award h1{font-size:clamp(21px,6vw,25px);margin:0;letter-spacing:-.9px;line-height:1.24}#award p{color:#49627c;font-size:13px;line-height:1.55;margin:9px 0 15px}#award .amt{background:#f0f6ff;border-radius:16px;padding:13px 5px;font-size:12px;font-weight:700;color:#47627b}#award.first .amt{background:#eaf9f5}#award strong{display:block;color:var(--color);font-weight:800;letter-spacing:-1.5px;font-size:34px;line-height:1.4}#award .amt b{color:#007466;font-size:12px}#award .inner button{background:var(--color);font-size:15px}#award .inner .amt+p{margin:15px 0 17px}#award .inner p b{color:#173956}#award canvas{position:fixed;inset:0;pointer-events:none;z-index:2}#award[open] .cup{animation:awardRise .64s cubic-bezier(.24,1.6,.38,1)}@keyframes awardRise{from{transform:scale(.3) rotate(-16deg)}to{transform:scale(1)}}@media(max-height:675px){#award .cup{height:85px}#award .inner,#award .top{padding:12px 15px}#award .inner p{margin:8px 0}#award .amt{padding:7px}}@media(prefers-reduced-motion:reduce){#award[open] .cup{animation:none}}
+
+#award{margin:auto;font:500 14px/1.5 Jak,sans-serif;overflow:auto;background:white}
+#award .tag{margin:0}
+#award .inner button{font-family:inherit;font-weight:700;width:100%;padding:14px;border:none;border-radius:14px;color:white;cursor:pointer}
+#award #awardWarning{padding:10px;color:#803600;background:#fff4db;border-radius:10px;font-weight:700}
+#award .inner #delta{display:block}
+#award canvas{max-width:none;max-height:none}
+@media(max-width:1024px),(pointer:coarse),(orientation:portrait){
+ #award{zoom:var(--form-scale,1);max-height:calc(94dvh / var(--form-scale,1));width:min(calc(90vw / var(--form-scale,1)),370px)}
+}
 </style>
 <script>
 // Fit phones that report a desktop layout width. Ignore pinch zoom and keyboard height changes.
@@ -287,6 +298,17 @@ SOFTWARE.
 </form></section>
 </main>
 
+<dialog id="award" aria-labelledby="awardTitle"><div class="top"><div class="saved"><i>✓</i> Check-in berhasil</div>
+<svg class="cup" viewBox="0 0 220 132" aria-hidden="true"><defs>
+<linearGradient id="g"><stop stop-color="#f28d16"/><stop offset=".22" stop-color="#ffce41"/><stop offset=".44" stop-color="#fff3a4"/><stop offset=".7" stop-color="#ffc036"/><stop offset="1" stop-color="#ee7c08"/></linearGradient>
+<linearGradient id="p" x2="0" y2="1"><stop stop-color="#4580b6"/><stop offset="1" stop-color="#071e40"/></linearGradient>
+<path id="s" d="M0 -10 Q1 -1 8 0 Q1 1 0 10 Q-1 1 -8 0 Q-1 -1 0 -10" fill="#fff2a6"/>
+</defs><g fill="none" stroke="url(#g)" stroke-width="7"><path d="M78 24H53Q53 61 91 65M142 24H167Q167 61 129 65"/></g>
+<path fill="url(#g)" d="M103 72H117Q114 99 132 101V108H88V101Q106 99 103 72"/><path fill="url(#g)" d="M70 15H150Q148 84 110 84Q72 84 70 15"/><rect x="66" y="10" width="88" height="10" rx="5" fill="url(#g)" stroke="#fff0a2"/><path d="M80 25Q81 46 89 57" stroke="#fff8c6" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M110 27L116 39L130 41L120 51L122 65L110 58L97 65L100 51L90 41L104 39Z" fill="#da760d" stroke="#fff8bf" stroke-width="2"/>
+<rect x="78" y="104" width="64" height="21" rx="5" fill="url(#p)" stroke="#f3b634" stroke-width="2"/><rect x="94" y="110" width="32" height="8" rx="2" fill="url(#g)"/>
+<use href="#s" x="32" y="49"/><use href="#s" x="184" y="17"/><use href="#s" x="161" y="86"/><use href="#s" x="64" y="96"/><circle cx="42" cy="17" r="3" fill="#7cffe0"/><circle cx="194" cy="63" r="3" fill="#ffda68"/></svg>
+<span class="tag" id="tag"></span></div><div class="inner"><h1 id="awardTitle">Selamat!</h1><p id="praise"></p><div class="amt">Proyeksi insentif bulan ini<strong id="money"></strong><b id="delta"></b></div><p>Mulai sekarang, sekecil apa pun tambahan realisasimu ikut menambah cuan. <b>Yuk, terus tingkatkan realisasimu!</b></p><p id="awardWarning" hidden></p><button type="button" id="done">Siap, lanjut lagi!　→</button></div><canvas></canvas></dialog>
 <div class="md" id="md" hidden role="dialog" aria-modal="true" aria-labelledby="mt">
   <div class="box" id="bx"><p id="mt"></p><button type="button" class="b" id="mo">OK</button></div>
 </div>
@@ -366,8 +388,9 @@ async function checkIn(btn, form, denyMsg, build, done) {
     try { loc = await getLoc(); }
     catch (e) { return dlg(e.code === 1 ? denyMsg : 'Lokasi tidak terbaca. Aktifkan GPS lalu coba lagi.', 'err'); }
     const p = await build(loc);
-    await post(p);
-    done(reminder);
+    const response=await post(p);
+    btn.textContent='Check-in berhasil';
+    await done(reminder,p,response);
   } catch (e) { dlg('Gagal mengirim: ' + e.message, 'err'); }
   finally { form.inert=false;btn.disabled = false; btn.textContent = 'Check In'; }
 }
@@ -539,10 +562,17 @@ $('#ci2').onclick = async e => {
       foto: await img(v.foto), waktu: jam() < 18 ? 'Sebelum 18:00' : 'Setelah 18:00', loc
     };
   },
-  reminder => {
+  async (reminder,p,response) => {
+    const previous=cache?.anchor===p.planDate?cache.rank.find(r=>r.name===p.pic):null;
     const late = jam() >= 18, pic = $('#fr [name=pic]').value, crm = $('#fr [name=crm]').value;
     $('#fr').reset(); $('#fr [name=pic]').value = pic; $('#fr [name=crm]').value = crm;
     submitToken=crypto.randomUUID();realSections();selectPIC();invalidate();
+    try{
+      if(!response.duplicate&&!response.duplicated&&num(p.nominal)>0&&['cash in','phase out'].includes(norm(p.jenis))){
+        const warning=reminder||(late?'Periksa kembali seluruh input hari ini. Hati-hati jurnal gantung.':'');
+        if(await celebrateCheckIn(p,previous,warning))return;
+      }
+    }catch{ /* Check-in sudah tersimpan. Lanjutkan dengan pemberitahuan biasa. */ }
     if(reminder)return dlg('Check In berhasil. '+reminder,'warn');
     late ? dlg('Form Berhasil di Submit, jangan lupa memeriksa kembali seluruh Inputan hari ini ya, HATI - HATI JURNAL GANTUNG', 'warn')
          : dlg('Form Berhasil di Submit, Silahkan Lanjutkan Aktivitas Berikut nya, SEMOGA CEPAT PECAH TELOR 💪');
@@ -593,7 +623,7 @@ $$('#fr [data-cam]').forEach(syncCam);
 // Profil CRM — rumus dashboard.html 19b7714
 const todayStr = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(new Date());
 async function fetchOverview(days,from,to){
- const response=await fetch(API+'?action=dash&days='+days+'&deleted=0&from='+from+'&to='+to);
+ const response=await fetch(API+'?action=dash&days='+days+'&deleted=0&from='+from+'&to='+to,{cache:'no-store'});
  if(!response.ok)throw Error('Server CRM merespons '+response.status);
  const data=await response.json();
  if(!data.ok)throw Error(data.error||'Data CRM tidak tersedia');
@@ -689,10 +719,70 @@ function bonusRows(scope,names){
  }
  return [...rows.values()].map(r=>({...r,...incentive(r.paid)}));
 }
+
+// Read the credited monthly total after POST. Never submit again on a display failure.
+async function celebrateCheckIn(p,previous,warning){
+ const receipt={pic:p.pic,planDate:p.planDate,unit:p.unit,nasabah:p.nasabah,jenis:p.jenis,nominal:p.nominal};
+ let timer;
+ const fresh=await Promise.race([summary(receipt),new Promise(resolve=>{
+   timer=setTimeout(()=>resolve(null),6500);
+ })]).finally(()=>clearTimeout(timer));
+ if(!fresh||fresh.anchor!==p.planDate||!receipt.matched)return false;
+ const current=fresh.rank.find(r=>r.name===p.pic);
+ if(!current||!current.tier)return false;
+ const paidBefore=current.paid-num(p.nominal);
+ if(paidBefore<0||previous&&previous.paid>paidBefore)return false;
+ const prior=incentive(paidBefore);
+ if(current.tier<=prior.tier)return false;
+ showAward(current,prior,warning);
+ return true;
+}
+
+function showAward(current,prior,warning){
+ const d=$('#award'),c=$('canvas',d),ctx=c.getContext('2d');
+ const tier=current.tier,first=prior.tier===0;
+ d.classList.toggle('first',first);
+ $('#awardTitle').textContent='Selamat, '+current.name.trim().split(/\s+/)[0]+'!';
+ $('#tag',d).textContent=tier===tierRules.length?'TIER '+tier+'  ·  TERTINGGI':
+   first?'TIER '+tier+' TERCAPAI':'TIER '+prior.tier+'  →  TIER '+tier;
+ $('#praise',d).textContent=[
+   'Kerja kerasmu membuahkan hasil! Kamu berhasil meraih insentif pertama bulan ini.',
+   'Kamu naik ke Tier 2! Konsistensimu bikin proyeksi insentifmu makin besar.',
+   'Hebat, kamu naik ke Tier 3! Tinggal satu tier lagi menuju puncak.',
+   'Luar biasa! Kamu sudah sampai di tier tertinggi. Pertahankan ritmemu, ya!'
+ ][tier-1];
+ $('#money',d).textContent=rp(current.bonus);
+ $('#delta',d).textContent=first?nf.format(tierRules[tier-1].bps/100)+'% dari realisasi '+rp(current.paid):
+    '↑ Naik '+rp(current.bonus-prior.bonus)+' dari sebelum check-in';
+ $('#awardWarning').textContent=warning;
+ $('#awardWarning').hidden=!warning;
+ let frame;
+ d.onclose=()=>{cancelAnimationFrame(frame);c.width=0;d.scrollTop=0};
+ $('#done',d).onclick=()=>d.close();
+ d.showModal();
+ if(!ctx||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const start=performance.now();
+ function tick(now){
+   if(!d.open)return;
+   const elapsed=(now-start)/1000;
+   if(elapsed>=5.3){c.width=0;return}
+   party(elapsed);
+   frame=requestAnimationFrame(tick);
+ }
+ frame=requestAnimationFrame(tick);
+function party(t){
+ const z=d.getBoundingClientRect().width/d.offsetWidth||1,w=Math.round(innerWidth/z),h=Math.round(innerHeight/z),seed=tier*307;if(c.width!==w||c.height!==h){c.width=w;c.height=h}ctx.clearRect(0,0,w,h);c.style.width=w+'px';c.style.height=h+'px';;
+ for(let i=1;i<=290;i++){
+ const r=k=>(Math.sin((i+seed)*k)*43758.5453%1+1)%1,age=t-r(9)*1.9;if(age<0)continue;
+ let x=w*r(20)+Math.sin(age*4+i)*24,y=-20+h*age*(.34+r(5)*.32);
+ if(i<110){x=(i%2?w:0)+(i%2?-1:1)*w*age*(.2+r(12)*.89);y=h*(.8-age*(1.1+r(6))+.82*age*age)}
+ ctx.save();ctx.translate(x,y);ctx.rotate(age*6+i);ctx.globalAlpha=(x>w*.12&&x<w*.88&&y>h*.1&&y<h*.91&&(y<h*.18||y>h*.315))?.055:1;ctx.fillStyle=['#ffc431','#ffe881','#51e3c0','#5daeff','#ff7394','#b08aff','#fff'][i%7];ctx.fillRect(-2,-4,2+4*Math.abs(Math.sin(age*6+i)),5+r(8)*8);ctx.restore()
+ }}
+}
 // Data profil dibaca terpisah. Hanya agregat yang disimpan selama sesi formulir.
 let cache,flight,epoch=0;
 function invalidate(){cache=flight=null;epoch++}
-async function summary(){
+async function summary(receipt){
  const anchor=todayStr(),version=epoch;
  if(cache?.anchor===anchor&&Date.now()-cache.time<60000)return cache;
  if(flight?.anchor===anchor)return flight.promise;
@@ -748,6 +838,12 @@ function fromCrm(d){
   const rank=bonusRows(scope,names.filter(n=>directory[n]?.length)).sort((a,b)=>b.bonus-a.bonus||b.paid-a.paid||a.name.localeCompare(b.name,'id'));
   const w=period.workWeeks[period.currentWeek],wd=w.filter(workday).length;
   const weekly=collectedByDate(scope.filter(e=>w.includes(e.date)),names);
+  if(receipt){
+   const p=receipt;
+   receipt.matched=scope.some(e=>e.name===p.pic&&e.date===p.planDate&&e.lines.some(r=>
+     norm(r.Unit)===norm(p.unit)&&norm(r['Nama Nasabah'])===norm(p.nasabah)&&
+     norm(r['Jenis RWO'])===norm(p.jenis)&&num(r['Nominal RWO'])===num(p.nominal)));
+  }
   const result={anchor,period,rank,w,wd,weekly,time:Date.now()};
   if(version===epoch)cache=result;
   return result;
