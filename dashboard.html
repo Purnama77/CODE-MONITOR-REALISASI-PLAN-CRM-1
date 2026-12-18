@@ -231,6 +231,27 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 #overview #ovProd table th button{color:white;background:transparent;min-height:28px}
 #overview #ovProd .flag{display:inline-block}
 #overview #ovProd .ov-scroll{overflow:auto;isolation:isolate}
+#overview #ovAs{border-top:4px solid var(--accent);font-size:13px}
+#ovAs [hidden]{display:none!important}
+#ovAs fieldset{border:none;min-width:0;padding:0;margin:0}
+#ovAs .asGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:15px 0}
+#ovAs .asGrid>div{border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+#ovAs h3{color:var(--navy);margin:4px 0 12px}
+#ovAs .asBar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#overview #ovAs .asBar :is(select,input){width:auto;min-width:0;max-width:100%}
+#overview #ovAs :is(#ovOpen,#ovSave){background:var(--accent);color:white}
+#ovAs button:disabled{opacity:.48;cursor:default}
+#ovAs .ov-scroll{overflow:auto;max-height:370px}
+#overview #ovAs table{table-layout:auto;min-width:420px;font-size:13px}
+#overview #ovAs th{position:sticky;top:0;z-index:1}
+#overview #ovAs :is(th,td){padding:10px;text-align:left}
+#overview #ovAs :is(th,td):last-child{text-align:right;white-space:nowrap}
+#overview #ovAs tr:has(:checked) td,#overview #ovPreview tr:last-child td{background:#fff0d9;font-weight:bold}
+#overview #ovAs td label{display:flex;align-items:center;cursor:pointer}
+#overview #ovAs input[type=checkbox]{min-height:0;width:16px;height:16px;accent-color:var(--accent)}
+#ovAs p{line-height:1.55}#ovChanges{white-space:pre-line;color:#0b5466;font-weight:600}
+#ovAs summary{font-weight:bold;color:var(--accent)}
+@media(max-width:1000px){#ovAs .asGrid{grid-template-columns:1fr}}
 </style></head>
 <body class="dashboard-page"><section id="overview" data-role="crm" data-home="https://script.google.com/macros/s/AKfycbx8RrhRuQdYw6srA_wKyRO0FtRT2hzQ9D8jVHWC-2zW8p2Wo8jyIR9oMg7dJTgKfYyieA/exec"><header class="overview-head"><div><span class="branch">PNM CABANG GARUT</span><h1 id="ovTitle"></h1></div><div class="head-actions"><a id="ovHome" target="_top">Menu utama</a><button id="ovExport">Ekspor Excel</button></div></header>
 <section class="filters" aria-label="Filter dashboard">
@@ -279,6 +300,25 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
   <section class="panel-ov"><h2>Pencapaian tertinggi</h2><dl id="ovBest"></dl></section>
   <section class="panel-ov"><h2>Pencapaian terendah</h2><dl id="ovLow"></dl></section>
  </div>
+<section class="panel-ov recap" id="ovAs">
+<div class="recap-head"><h2>AKUN ASIGMEN</h2><strong>Admin / MCR</strong></div>
+<p>Atur unit dan capaian sejak awal data Realisasi. Filter laporan di atas tidak membatasi daftar unit.</p>
+<div class="asBar"><input id="ovKey" aria-label="Kunci admin" type="password" autocomplete="off" placeholder="Kunci admin"><button id="ovOpen">Buka panel</button><button id="ovLock" hidden>Kunci</button><span id="ovMsg" role="status"></span></div>
+<fieldset id="ovWork" hidden>
+<div class="asGrid"><div>
+<h3>Unit kelolaan</h3>
+<div class="asBar"><input id="ovFind" placeholder="Cari unit atau PIC" aria-label="Cari unit atau PIC"><select id="ovOrigin" aria-label="Filter PIC asal"></select></div>
+<div class="ov-scroll"><table><thead><tr><th>Unit</th><th>PIC saat ini</th><th>Capaian sejak awal</th></tr></thead><tbody id="ovUnits"></tbody></table></div>
+<p id="ovCount"></p></div>
+<div><h3>Pindahkan unit</h3><label>PIC baru<select id="ovTarget"></select></label>
+<p id="ovChanges"></p>
+<h3>Pratinjau capaian</h3>
+<div class="ov-scroll"><table><thead><tr><th>PIC</th><th>Sebelum</th><th>Sesudah</th></tr></thead><tbody id="ovPreview"></tbody></table></div>
+<p id="ovNotice"></p><p>Plan dan nasabah mengikuti unit. Check-in, GPS dan foto tetap atas nama petugas asli.</p>
+<div class="asBar"><button id="ovReset">Batal</button><button id="ovSave" disabled>Simpan perubahan</button></div>
+</div></div>
+<details><summary>Riwayat perubahan • 50 terakhir</summary><div id="ovHistory"></div><button id="ovUndo">Kembalikan perubahan terakhir</button></details>
+</fieldset></section>
 </div>
 </section><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -349,7 +389,7 @@ function options(id,values,placeholder){
 function event(src,stage,name,unit,code,lines,coordinates){
  return {src,stage,name,unit,code,lines,lat:coordinates[0],lng:coordinates[1],date:String(src.Tanggal||src.Timestamp||'').slice(0,10),ts:src.Timestamp};
 }
-let directory={};
+let directory={},assigned=new Map(),visitEvents=[];
 const selectedPics=new Set();
 let draftPics=new Set();
 const picNames=()=>Object.keys(directory).sort((a,b)=>a.localeCompare(b,'id'));
@@ -1164,7 +1204,7 @@ async function loadPlanDays(id,payload){
     if(pic){
      const response=await fetch(API+'?action=plan&pic='+encodeURIComponent(pic));
      const d=await response.json();
-     if(!response.ok||!d.ok||d.date!==today||!Array.isArray(d.plan)||!Array.isArray(d.daily))throw Error();
+     if(d.asVersion!==payload.asVersion||!response.ok||!d.ok||d.date!==today||!Array.isArray(d.plan)||!Array.isArray(d.daily))throw Error();
      if(id!==serial)return;
      const items=new Map();
      for(const r of [...d.plan,...d.daily]){
@@ -1176,8 +1216,8 @@ async function loadPlanDays(id,payload){
     }
     const d=date===range[1]?payload:await fetchOverview(1,date,date);
     if(id!==serial)return;
-    if(!Array.isArray(d.analysis?.pending))throw Error();
-    planDays.push({date,pending:d.analysis.pending,real:d.real||[]});
+    if(d.asVersion!==payload.asVersion||!Array.isArray(d.analysis?.pending))throw Error();
+    planDays.push({date,pending:d.analysis.pending,real:d===payload?d.real:(d.real||[]).map(byAssignment)});
    }catch{if(id===serial)failedDays++}
   }
  }
@@ -1350,7 +1390,7 @@ function prodRows(data,groups,days,monthly){
 function paintProd(period,real,previous){
  const {week,month,weeks,prev}=period;
  const unit=identity(el('Unit').value),kind=norm(categories[activity]);
- const imported=prev[0]==='2026-11-01'&&novData.size>0&&!unit&&!kind;
+ const imported=!assigned.size&&prev[0]==='2026-11-01'&&novData.size>0&&!unit&&!kind;
  const names=selectedPics.size?[...selectedPics]:picNames();
  const data=new Map(names.map(n=>[n,new Map()]));
  const match=rosterMatcher(real),oldMatch=rosterMatcher(previous);
@@ -1374,7 +1414,7 @@ function paintProd(period,real,previous){
  el('WeekName').textContent='Mingguan · '+shortDate(week[0])+' – '+shortDate(week[4]);
  el('WeekInfo').textContent='Total Senin–Jumat ÷ '+wd+' hari kerja Senin–Jumat • Evaluasi jika rata-rata di bawah Rp 1.000.000.';
  el('MonthName').textContent='Bulanan · '+new Date(month[0]).toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'});
- el('MonthInfo').textContent='Total ÷ '+md+' hari kerja Senin–Sabtu • Minggu kalender Senin–Minggu. Total minggu 1–'+weeks.length+' dibandingkan dengan penagihan penuh '+prev[0].slice(0,7)+(imported?' dari lampiran.':previous.length?' dari CRM.':' belum tersedia.')+(prev[0]==='2026-11-01'&&!imported&&!unit&&!kind?' Impor CSV untuk memakai angka lampiran.':'')+(month[0].startsWith('2026')?'':' Periksa daftar hari libur tahun ini.');
+ el('MonthInfo').textContent='Total ÷ '+md+' hari kerja Senin–Sabtu • Minggu kalender Senin–Minggu. Total minggu 1–'+weeks.length+' dibandingkan dengan penagihan penuh '+prev[0].slice(0,7)+(imported?' dari lampiran.':previous.length?' dari CRM.':' belum tersedia.')+(prev[0]==='2026-11-01'&&!imported&&!unit&&!kind?(assigned.size?' Pembanding mengikuti unit dari Realisasi CRM.':' Impor CSV untuk memakai angka lampiran.'):'')+(month[0].startsWith('2026')?'':' Periksa daftar hari libur tahun ini.');
  drawProd('Week',week.map((d,i)=>['Sen','Sel','Rab','Kam','Jum'][i]+' '+shortDate(d)+(offDays.has(d)?' · libur':'')),prodRows(data,week.map(d=>[d]),wd,false),wd);
  drawProd('Month',weeks.map((a,i)=>'Mgg '+(i+1)+' ('+Number(a[0].slice(-2))+'–'+Number(a.at(-1).slice(-2))+')'),prodRows(data,weeks,md,true),md);
  el('ProdTables').hidden=false;
@@ -1387,7 +1427,7 @@ async function renderProd(){
   el('ProdTables').hidden=true;el('ProdInfo').textContent='Pilih Realisasi dan aktivitas penagihan untuk melihat produktifitas.';return;
  }
  const period=prodPeriod(range[1]),{month,week,weeks,prev}=period;
- const fetchDates=(a,b)=>a>=range[0]&&b<=range[1]?Promise.resolve(raw.real):fetchOverview(1+(Date.parse(b)-Date.parse(a))/prodDay,a,b).then(d=>d.real);
+ const fetchDates=(a,b)=>a>=range[0]&&b<=range[1]?Promise.resolve(raw.real):fetchOverview(1+(Date.parse(b)-Date.parse(a))/prodDay,a,b).then(d=>{if(d.asVersion!==raw.asVersion)throw Error('Perubahan kelolaan');return d.real.map(byAssignment)});
  const source=raw;
  if(prodCache?.source!==source){
   el('ProdTables').hidden=true;el('ProdInfo').textContent='Memuat realisasi mingguan dan bulanan…';
@@ -1397,18 +1437,111 @@ async function renderProd(){
  try{
   const real=await prodCache.current;
   if(seq!==prodSeq||raw!==source)return;
-  const local=prev[0]==='2026-11-01'&&novData.size&&!el('Unit').value&&activity<0;
+  const local=!assigned.size&&prev[0]==='2026-11-01'&&novData.size&&!el('Unit').value&&activity<0;
   if(!local)prodCache.old??=fetchDates(prev[0],prev.at(-1)).catch(()=>[]);
   const previous=local?[]:await prodCache.old;
   if(seq===prodSeq&&raw===source)paintProd(period,real,previous);
  }catch(err){if(seq===prodSeq){el('ProdTables').hidden=true;el('ProdInfo').textContent='Realisasi belum bisa dimuat. Klik Muat ulang.';console.error(err)}}
 }
+function initAssignments(){
+ let state,key,session=0,timer;
+ const chosen=new Set(),msg=t=>el('Msg').textContent=t;
+ function lock(){
+  session++;clearTimeout(timer);key=state=null;chosen.clear();
+  for(const id of ['Units','History','Preview','Changes','Notice','Count','Origin','Target'])el(id).replaceChildren();
+  el('Find').value=el('Key').value='';
+  el('Work').hidden=el('Lock').hidden=true;el('Open').hidden=el('Key').hidden=false;
+  el('Open').disabled=false;msg('Panel terkunci.');
+ }
+ const touch=()=>{clearTimeout(timer);timer=setTimeout(lock,600000)};
+ async function call(q){
+  const body=JSON.stringify({...q,time:Date.now()}),bytes=new TextEncoder().encode(body);
+  const signature=await crypto.subtle.sign('HMAC',key,bytes);
+  const sig=btoa(String.fromCharCode(...new Uint8Array(signature)));
+  const r=await fetch(API,{method:'POST',body:JSON.stringify({type:'asigmen',body,sig})});
+  const d=await r.json();if(!d.ok||!Number.isInteger(d.version))throw Error(d.error||'Perbarui deployment CRM.');
+  return d;
+ }
+ function list(){
+  const body=el('Units'),query=norm(el('Find').value),pic=el('Origin').value;
+  body.replaceChildren();
+  for(const u of state.units){
+   if(pic&&pic!==u.pic||!norm(u.unit+' '+u.pic).includes(query))continue;
+   const row=body.insertRow(),box=document.createElement('input'),label=text('label','');
+   box.type='checkbox';box.checked=chosen.has(u);
+   box.onchange=()=>{if(box.checked)chosen.add(u);else chosen.delete(u);preview()};
+   label.append(box,document.createTextNode(u.unit));row.insertCell().append(label);
+   row.insertCell().textContent=u.pic;row.insertCell().textContent=cash(u.amount);
+  }
+  if(!body.rows.length){const c=body.insertRow().insertCell();c.colSpan=3;c.textContent='Tidak ada unit yang cocok.'}
+ }
+ function preview(){
+  touch();
+  const to=el('Target').value,items=[...chosen],valid=to&&items.length&&items.every(u=>u.pic!==to);
+  el('Save').disabled=!valid;
+  el('Count').textContent=items.length+' dari '+state.units.length+' unit dipilih • '+cash(items.reduce((n,u)=>n+u.amount,0));
+  el('Changes').textContent=!items.length?'Pilih satu atau beberapa unit.':!to?'Pilih PIC penerima.':!valid?'PIC baru sudah mengelola salah satu unit terpilih.':'Perubahan di formulir CRM\n'+items.map(u=>u.unit+' · '+u.pic+' → '+to).join('\n');
+  const body=el('Preview');body.replaceChildren();
+  if(!valid)return;
+  const names=new Set([...items.map(u=>u.pic),to]);
+  let total=0,after=0;
+  for(const n of names){
+   const sum=arr=>arr.reduce((v,u)=>v+u.amount,0);
+   const a=sum(state.units.filter(u=>u.pic===n)),b=sum(state.units.filter(u=>(chosen.has(u)?to:u.pic)===n));
+   total+=a;after+=b;
+   const tr=body.insertRow();tr.insertCell().textContent=n;tr.insertCell().textContent=cash(a);
+   const cell=tr.insertCell();cell.textContent=cash(b)+(b===a?'':b>a?' ↑':' ↓');cell.style.color=b===a?'inherit':b>a?'#057048':'#b32121';
+  }
+  const tr=body.insertRow();for(const s of ['Total PIC terkait',cash(total),cash(after)])tr.insertCell().textContent=s;
+ }
+ async function update(op){
+  const id=session;
+  let saved=false;
+  el('Work').disabled=el('Open').disabled=true;
+  try{
+   if(op==='read'){
+    const secret=el('Key').value;el('Key').value='';
+    if(!secret)throw Error('Masukkan kunci admin.');
+    key=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+   }else{
+    const undo=op==='undo',details=undo?state.log[0].moves.map(m=>m.unit+' · '+m.to+' → '+m.from).join('\n'):el('Changes').textContent;
+    if(!confirm(details+'\n\nTerapkan ke formulir dan seluruh capaian unit sejak awal?'))return;
+    msg('Menyimpan…');
+    await call({op,version:state.version,units:[...chosen].map(({unit,pic})=>({unit,pic})),to:el('Target').value});
+    saved=true;void load();
+   }
+   if(id!==session)return;
+   msg('Membaca kelolaan…');
+   const data=await call({op:'read'});if(id!==session)return;
+   state=data;chosen.clear();state.units.sort((a,b)=>a.unit.localeCompare(b.unit,'id'));
+   el('Key').hidden=el('Open').hidden=true;el('Lock').hidden=el('Work').hidden=false;
+   el('Find').value='';
+   for(const k of ['Origin','Target'])el(k).replaceChildren(new Option(k==='Origin'?'Semua PIC':'Pilih PIC baru',''),...state.pics.sort().map(n=>new Option(n,n)));
+   el('History').replaceChildren(...state.log.map(entry=>text('p',entry.time+' WIB · '+(entry.op==='undo'?'Pemulihan':'Pemindahan')+' · '+entry.moves.map(m=>m.unit+' ('+m.from+' → '+m.to+')').join(', '))));
+   el('Undo').disabled=!state.log.length;
+   el('Notice').textContent=state.missing?'Di luar direktori, tidak masuk pratinjau • '+cash(state.missing):'Seluruh capaian unit terpilih ikut berpindah.';
+   list();preview();msg(saved?'Perubahan tersimpan. Formulir terbuka perlu memilih ulang PIC.':'Akses admin aktif • versi '+state.version);
+  }catch(e){if(id===session){lock();msg((saved?'Tersimpan. Buka kembali panel. ':op!=='read'?'Periksa riwayat sebelum mencoba kembali. ':'')+e.message)}}
+  finally{if(id===session)el('Work').disabled=el('Open').disabled=false}
+ }
+ el('Open').onclick=()=>update('read');el('Lock').onclick=lock;
+ el('Save').onclick=()=>update('save');el('Undo').onclick=()=>update('undo');
+ el('Origin').onchange=el('Find').oninput=list;el('Target').onchange=preview;
+ el('Reset').onclick=()=>{chosen.clear();el('Target').value='';list();preview()};
+ window.addEventListener('pagehide',lock);
+}
+initAssignments();
+
+function byAssignment(r){
+ const n=assigned.get(identity(r.Unit));
+ return n?{...r,'PIC Check In':r['Nama PIC'],'Nama PIC':n}:r;
+}
 function render(){
  if(!raw)return;
  const picks=[...selectedPics];
  el('Selection').textContent=picks.length===0?'Semua CRM':picks.length===1?picks[0]:picks.length+' CRM dipilih';
- options('Unit',(picks.length?picks:Object.keys(directory)).flatMap(n=>directory[n]||[]),'Semua unit');
- const shown=dataScope();
+ options('Unit',[...(picks.length?picks:Object.keys(directory)).flatMap(n=>directory[n]||[]),...visitEvents.filter(e=>e.stage==='r'&&(!picks.length||selectedPics.has(e.name))).map(e=>e.unit)],'Semua unit');
+ const shown=dataScope(visitEvents);
  renderRecap();void renderProd();chart(shown);drawMap(shown);renderPhaseOut();
 }
 async function load(){
@@ -1423,7 +1556,11 @@ async function load(){
   const [payload,roster]=await Promise.all([fetchOverview(days,from,to),fetch(API+'?action=directory').then(r=>r.json())]);
   if(!roster.ok||!roster.units)throw Error('Direktori unit belum tersedia.');
   if(id!==serial)return;
+  if(payload.asVersion!==roster.asVersion)throw Error('Kelolaan berubah. Klik Muat ulang.');
+  assigned=new Map(payload.owners||[]);
   directory=roster.units;updateChoices();
+  visitEvents=fromCrm(payload);
+  payload.real=payload.real.map(byAssignment);
   range=[from,to]; raw=payload; events=crm?fromCrm(raw):fromApps(raw);
   if(crm){
    recapPlan=cashPlanRows(raw.plan,Object.keys(directory),rosterMatcher(raw.real),from,to);
