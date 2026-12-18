@@ -68,7 +68,7 @@ tr.dl td{color:#8A968F;text-decoration:line-through}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap">
 
-<script async src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><style>#overview{--navy:#0a2f7a;--accent:#0b52c4;--wash:#e8f2fd;--line:#d5e1ed;--ink:#162b46;max-width:1600px;margin:auto;padding:20px clamp(12px,3vw,38px) 32px;color:var(--ink);font:14px/1.45 Figtree,system-ui,sans-serif;box-sizing:border-box}
+<style>#overview{--navy:#0a2f7a;--accent:#0b52c4;--wash:#e8f2fd;--line:#d5e1ed;--ink:#162b46;max-width:1600px;margin:auto;padding:20px clamp(12px,3vw,38px) 32px;color:var(--ink);font:14px/1.45 Figtree,system-ui,sans-serif;box-sizing:border-box}
 #overview *{box-sizing:border-box}
 body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 55%);min-height:100vh}
 #overview[data-role=cro]{--accent:#23783a;--wash:#e8f4e8}
@@ -297,9 +297,63 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 @media(max-width:1040px){#ovNav{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:600px){#overview #ovNav button{font-size:11px;flex-direction:column;gap:4px;padding:6px 2px}#ovNav{gap:2px}}
 
-</style></head>
-<body class="dashboard-page"><section id="overview" data-role="crm" data-home="https://script.google.com/macros/s/AKfycbx8RrhRuQdYw6srA_wKyRO0FtRT2hzQ9D8jVHWC-2zW8p2Wo8jyIR9oMg7dJTgKfYyieA/exec"><header class="overview-head"><div><span class="branch">PNM CABANG GARUT</span><h1 id="ovTitle"></h1></div><div class="head-actions"><a id="ovHome" target="_top">Menu utama</a><button id="ovExport">Ekspor Excel</button></div></header>
-<nav id="ovNav" aria-label="Menu CRM"><button type="button" aria-controls="ovPage0" aria-pressed="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 19V10H8V19ZM10 19V4H14V19ZM16 19V7H20V19Z"/></svg>Realisasi CRM</button><button type="button" aria-controls="ovPage1" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6H21V21H3ZM3 10H21M8 3V8M16 3V8M8 15L11 18L16 13"/></svg>Produktifitas CRM</button><button type="button" aria-controls="ovPage2" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21ZM9 3V18M15 6V21"/></svg>Capaian per Area dan Region</button><button type="button" aria-controls="ovPage3" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 5H4V21H20V5H16M8 3H16V7H8ZM8 14L11 17L16 11"/></svg>Realisasi Plan</button><button type="button" aria-controls="ovPage4" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 22C10 19 4 13 4 9A8 8 0 1 1 20 9C20 13 14 19 12 22ZM15 9A3 3 0 1 1 9 9A3 3 0 1 1 15 9"/></svg>Kegiatan Harian</button><button type="button" aria-controls="ovPage5" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17"/></svg>Menu Admin</button></nav>
+#overview{max-width:1900px;padding:14px;display:grid;grid-template-columns:204px minmax(0,1fr);gap:16px;align-items:start}
+#ovBody{min-width:0}
+#overview #ovNav{position:sticky;top:14px;display:flex;flex-direction:column;margin:0;padding:12px 9px;background:linear-gradient(170deg,#102e5b,#091e3d);border:0;min-height:calc(100dvh - 28px);max-height:calc(100dvh - 28px);overflow:auto;gap:6px}
+#ovNav:before{content:"PNM  /  GARUT";font-size:13px;font-weight:850;letter-spacing:2px;color:#fff;padding:18px 12px 24px}
+#overview #ovNav button{display:flex;flex-direction:row;justify-content:start;text-align:left;background:transparent;color:#dbeafe;padding:12px;gap:10px;font-size:13px}
+#overview #ovNav button:hover{background:#204579}
+#overview #ovNav button[aria-pressed=true]{background:#24559b;color:white;box-shadow:inset 3px 0 #ffb45c}
+#overview #ovNav button:last-child{margin-top:auto}
+#overview .overview-head{padding:16px 20px;border-radius:16px}
+#overview .overview-head h1{font-size:28px}
+#overview .filters{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#overview .filters>.dateSlot{grid-column:span 2}
+#overview .filters>.filterSlot{position:relative;min-width:0}
+#overview .filters .filterSlot>label{min-width:0;font-size:11px}
+#overview .filters .filterSlot :is(summary,select){padding-right:28px}
+#overview .filters .filterSlot select{padding-right:39px}
+#overview .filters button.clearMain{position:absolute;right:2px;bottom:5px;width:22px;height:22px;min-height:0;padding:0;border:none;border-radius:50%;color:#586980;background:#edf2f8;line-height:20px;font:700 16px/20px system-ui;z-index:1}
+#overview .filters .filterSlot:has(select) button.clearMain{right:17px}
+#overview .filters button.clearMain:hover{background:#b82239;color:#fff}
+#overview #ovDates{display:list-item}
+#overview #ovTrendPics figure{cursor:pointer}
+#overview #ovTrendPics figure:hover img{transform:scale(1.06)}
+#overview #ovDetail{width:min(790px,96vw);max-width:96vw;max-height:94dvh;overflow:auto;padding:18px;background:#091b30;color:#edf6ff;border:1px solid #315477;border-radius:20px;box-shadow:0 30px 100px #00132b66;color-scheme:dark;overflow-wrap:anywhere}
+#ovDetail::backdrop{background:#04142bb0}
+#overview #ovDetail :is(h2,h3){color:white;margin:0;font-size:15px}
+#overview #ovDetail h2{font-size:21px}
+#ovDetail .vdTop,#ovDetail .vdPerson,#ovDetail .vdSwitch{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#ovDetail .vdPerson{margin:12px 0;background:linear-gradient(115deg,#163e62,#102a44);padding:12px;border-radius:14px;flex-wrap:wrap}
+#ovDetail .vdPerson>div:nth-child(2){flex:1;min-width:130px}
+#ovCustomer{font-size:17px}#ovFace img{width:58px;height:58px;object-fit:contain}
+#ovKind{background:#104b48;color:#90ffdd;padding:5px 10px;border-radius:9px;font-weight:bold}
+#overview #ovDetail :is(button,select){color:white;background:#173551;border:1px solid #365472;min-width:0}
+#overview #ovDetail button{font-size:21px;padding:1px 13px}
+#ovDetail button:disabled{opacity:.4}
+#ovDetail .vdGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+#ovDetail .vdSide{display:grid;gap:10px;min-width:0}
+#ovDetail .vdBox{background:#0f253d;border:1px solid #29445f;border-radius:12px;padding:12px;min-width:0}
+#ovMiniMap{margin:10px 0;height:248px;border-radius:10px;background:#1a354c}
+#ovMaps{color:#7ae3ff}#ovAmounts{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px}
+#ovAmounts dd{font-weight:700;text-align:right;margin:0;color:#ffe29f}
+#ovAmounts dt,#ovPlace,#ovAgent,#ovVisitNote{color:#c0d4e8}
+#ovVisitNote{white-space:pre-wrap;margin-top:6px}
+#ovPhotos{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#ovPhotos img{max-width:100%;height:112px;border-radius:8px;cursor:zoom-in}
+#ovPhotos img.zoomed{width:100%;height:auto;cursor:zoom-out}
+@media(min-width:1580px){#overview .filters{grid-template-columns:1.25fr repeat(7,minmax(0,1fr)) auto}#overview .filters>.dateSlot{grid-column:span 1}}
+@media(max-width:1100px){#overview{grid-template-columns:145px minmax(0,1fr);gap:8px;padding:8px}#overview #ovNav button{font-size:12px;padding:10px 6px;gap:6px}#ovNav:before{font-size:10px;padding:12px 4px}}
+@media(max-width:840px){#overview{grid-template-columns:74px minmax(0,1fr);padding:4px;gap:4px}#overview #ovNav{padding:5px 2px;top:4px;min-height:0;max-height:98dvh}#overview #ovNav button{flex-direction:column;text-align:center;font-size:10px;padding:9px 2px;gap:4px}#ovNav:before{content:"CRM";text-align:center}#overview .filters{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#overview .filters>.dateSlot{grid-column:span 1}#overview #ovPicPanel{position:fixed;top:22vh;left:50%!important;transform:translateX(-50%)}#overview .date-box>div{max-width:calc(100vw - 110px)}#overview .overview-head{padding:10px}#overview .overview-head h1{font-size:21px}#overview .head-actions>*{font-size:11px;padding:7px}#ovDetail .vdGrid{grid-template-columns:1fr}#ovMiniMap{height:170px}}
+@media(max-width:575px){#overview .filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:6px}#overview .filters>.dateSlot{grid-column:span 2}#overview .filters .filterSlot select{font-size:11px}#overview .panel-ov{padding:8px}#overview .filters #ovReload{grid-column:span 2}#overview .filters #ovPicPanel{max-width:92vw}}
+#overview .filters .filterSlot>.date-box>div{max-width:min(300px,calc(100vw - 112px))}
+#overview .filters .filterSlot:has(.date-box[open]){z-index:6}
+#overview .filters .filterSlot:has(#ovPicker[open]){z-index:7}
+#overview #ovDetail .leaflet-control a{color:#132d46}
+</style>
+</head>
+<body class="dashboard-page"><section id="overview" data-role="crm" data-home="https://script.google.com/macros/s/AKfycbx8RrhRuQdYw6srA_wKyRO0FtRT2hzQ9D8jVHWC-2zW8p2Wo8jyIR9oMg7dJTgKfYyieA/exec"><nav id="ovNav" aria-label="Menu CRM"><button type="button" aria-controls="ovPage0" aria-pressed="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 19V10H8V19ZM10 19V4H14V19ZM16 19V7H20V19Z"/></svg>Realisasi CRM</button><button type="button" aria-controls="ovPage1" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6H21V21H3ZM3 10H21M8 3V8M16 3V8M8 15L11 18L16 13"/></svg>Produktifitas CRM</button><button type="button" aria-controls="ovPage2" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21ZM9 3V18M15 6V21"/></svg>Capaian per Area dan Region</button><button type="button" aria-controls="ovPage3" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 5H4V21H20V5H16M8 3H16V7H8ZM8 14L11 17L16 11"/></svg>Realisasi Plan</button><button type="button" aria-controls="ovPage4" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 22C10 19 4 13 4 9A8 8 0 1 1 20 9C20 13 14 19 12 22ZM15 9A3 3 0 1 1 9 9A3 3 0 1 1 15 9"/></svg>Kegiatan Harian</button><button type="button" aria-controls="ovPage5" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17"/></svg>Menu Admin</button></nav><div id="ovBody"><header class="overview-head"><div><span class="branch">PNM CABANG GARUT</span><h1 id="ovTitle"></h1></div><div class="head-actions"><a id="ovHome" target="_top">Menu utama</a><a id="ovExport" title="Unduh seluruh tab Monitor Aktivitas CRM tanpa filter" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/1dofUvsoRGKw_bJ97G0wCiadEQ_JbQZHtJDHryuGdabs/export?format=xlsx">Ekspor Excel ↓</a></div></header>
+
 <section class="filters" aria-label="Filter dashboard">
  <details class="date-box"><summary id="ovDates">Tanggal</summary><div><label>Dari<input type="date" id="ovFrom"></label><label>Sampai<input type="date" id="ovTo"></label><button id="ovApply">Terapkan</button></div></details>
  <div class="pic-filter"><span id="ovRole">CRM</span><details id="ovPicker"><summary id="ovSelection" aria-label="Pilih nama CRM">Semua CRM</summary><div class="pic-panel" id="ovPicPanel">
@@ -372,6 +426,16 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 <details><summary>Riwayat perubahan • 50 terakhir</summary><div id="ovHistory"></div><button id="ovUndo">Kembalikan perubahan terakhir</button></details>
 </fieldset></section>
 </div>
+</div><dialog id="ovDetail" aria-labelledby="ovDetailTitle">
+<div class="vdTop"><h2 id="ovDetailTitle">Detail Check-in</h2><button id="ovCloseVisit" aria-label="Tutup detail">×</button></div>
+<div class="vdPerson"><div id="ovFace"></div><div><strong id="ovCustomer"></strong><div id="ovPlace"></div><div id="ovAgent"></div></div><span id="ovKind"></span></div>
+<div class="vdSwitch"><button id="ovOlder" aria-label="Kunjungan lebih lama">‹</button><select id="ovVisits" aria-label="Waktu check-in"></select><button id="ovNewer" aria-label="Kunjungan lebih baru">›</button></div>
+<div class="vdGrid">
+<div class="vdBox"><h3>Lokasi Check-in</h3><div id="ovMiniMap"></div><a id="ovMaps" target="_blank" rel="noopener noreferrer">Buka di Google Maps ↗</a></div>
+<div class="vdSide"><div class="vdBox"><h3>Detail Transaksi</h3><dl id="ovAmounts"></dl></div>
+<div class="vdBox"><h3>Foto Check-in</h3><div id="ovPhotos"></div></div></div>
+</div><div class="vdBox"><h3>Keterangan</h3><div id="ovVisitNote"></div></div>
+</dialog>
 </section><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbz3jgrMEIazgH998ecNhrimsC9GLMSC4VCVC5jUy69Ji0T7cTA90lWyaOKviTsbdHadKA/exec';   // URL Web App yang sama dengan index.html
@@ -966,7 +1030,9 @@ function trendPics(){
  for(const name of selectedPics){
   if(geoActive()&&!visitEvents.some(e=>e.name===name&&geoOK(e.unit)))continue;
   const fig=document.createElement('figure'),src=photoFor(name);
-  fig.title=name;
+  fig.title='Detail Check-in · '+name;fig.tabIndex=0;fig.setAttribute('role','button');fig.setAttribute('aria-label',fig.title);
+  fig.onclick=()=>openVisit(name);
+  fig.onkeydown=ev=>{if(['Enter',' '].includes(ev.key)){ev.preventDefault();fig.click()}};
   if(typeof src==='string'){
    const img=new Image();img.alt=name;img.src=src;fig.append(img);
   }else fig.append(text('b',initialsFor(name)));
@@ -1022,47 +1088,72 @@ function refreshVisiblePins(){
   if(item.marker)continue;
   const marker=picMapMarker(e,lat,lng,icon);
   item.marker=marker;
-  let detail;
-  marker.bindPopup(()=>(detail ||= makePopup(e,lat,lng,marker)),{maxHeight:370,maxWidth:300}).addTo(markers);
+  marker.on('click',()=>openVisit(e.name,e)).addTo(markers);
  }
 }
-function makePopup(e,lat,lng,marker){
-  const popup=document.createElement('div');
-  popup.append(text('strong',e.name||role),text('div',[e.stage==='p'?'Plan':'Realisasi',e.unit,e.ts].filter(Boolean).join(' · ')));
-  const row=e.src;
-  popup.append(text('div','Jenis kegiatan: '+(row['Jenis RWO']||row['Rencana Tindakan']||'—')),
-   text('div','Nama nasabah: '+(row['Nama Nasabah']||'—')),
-   text('div','Jumlah bayar: '+(row['Nominal RWO']==null||row['Nominal RWO']===''?'—':cash(Number(row['Nominal RWO'])))));
-  if(row.planPO){
-   popup.append(text('div','Plan Phase Out · '+row.planPO.date));
-   if(!row.planPO.moves.length)popup.append(text('div','Belum ada reschedule'));
-   for(const move of row.planPO.moves){
-    const note=text('div','Reschedule '+move.from+' → '+move.to+' · '+move.reason);
-    note.className='po-reschedule';popup.append(note);
-   }
-  }
-  const url=e.src['Foto Kegiatan']||e.src['Link Foto']||e.src['Link Bukti'];
-  const previews=[];
-  String(url||'').split(/\s+/).filter(v=>/^https:\/\//i.test(v)).forEach(v=>{
-   const preview=text('div','');
-   popup.append(preview);
-   previews.push({url:v,preview});
-  });
-  popup.append(Object.assign(text('a','Buka lokasi di Google Maps'),{href:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(lat+','+lng),target:'_blank',rel:'noopener'}));
-  queueMicrotask(async()=>{
-   for(const item of previews){
-    if(!marker.isPopupOpen())return;
-    await loadFoto({file:item.url,nasabah:e.src['Nama Nasabah']||e.name},item.preview);
-    const img=item.preview.querySelector('img');
-    if(img){
-     img.style.cssText='display:block;width:200px;height:145px;object-fit:contain';
-     img.onload=()=>{if(marker.isPopupOpen())marker.getPopup().update()};
-    }
-    if(marker.isPopupOpen())marker.getPopup().update();
-   }
-  });
- return popup;
+const detail=el('Detail');
+let miniMap,visits=[],visitIndex=0;
+function openVisit(name,point){
+ const filtered=dataScope(visitEvents).filter(e=>e.name===name);
+ if(document.fullscreenElement===panel)panel.append(detail);else el('Page4').append(detail);
+ visits=filtered.filter(e=>e.stage==='r'||point?.stage==='p').sort((a,b)=>String(b.ts).localeCompare(String(a.ts)));
+ if(!visits.length)visits=filtered;
+ stopFollowing();
+ if(!detail.open)detail.showModal();
+ el('Visits').replaceChildren(...visits.map((e,i)=>new Option((e.ts||e.date)+' WIB · '+(e.src['Nama Nasabah']||e.unit||name),String(i))));
+ if(!visits.length)el('Visits').add(new Option('Tidak ada check-in sesuai filter','0'));
+ displayVisit(Math.max(0,visits.findIndex(e=>e.src===point?.src)),name);
 }
+function displayVisit(i,name){
+ visitIndex=i;
+ const e=visits[i],r=e?.src||{},pic=e?.name||name||'—',plan=e?.stage==='p';
+ el('Visits').value=String(i);el('Older').disabled=i>=visits.length-1;el('Newer').disabled=!i;
+ el('Face').replaceChildren();
+ const portrait=photoFor(pic);
+ if(portrait)el('Face').append(h('img',null,{src:portrait,alt:pic}));
+ el('Customer').textContent=r['Nama Nasabah']||pic;
+ el('Place').textContent=[r.Unit||'Unit belum tercatat',r['Kelompok Nasabah']||r.Kelompok].filter(Boolean).join(' · ');
+ el('Agent').textContent='PIC · '+pic;
+ el('Kind').textContent=!e?'Tanpa data':plan?'Plan':r['Jenis RWO']||'Realisasi';
+ const amounts=el('Amounts');amounts.replaceChildren();
+ for(const [k,v] of [['Sisa OS',r['Sisa OS']],[plan?'Rencana':'Pembayaran',r[plan?'Rencana Nominal':'Nominal RWO']],['Aktivitas',plan?r['Rencana Tindakan']:r['Jenis RWO']]]){
+  const value=v==null||String(v).trim()===''?'—':k==='Aktivitas'||!Number.isFinite(Number(v))?String(v):cash(Number(v));
+  amounts.append(text('dt',k),text('dd',value));
+ }
+ const notes=['Keterangan Realisasi','Keterangan Kunjungan','Ket. Tidak Dikunjungi','Tindak Lanjut'].map(k=>r[k]).filter(Boolean);
+ if(r.planPO){notes.push('Plan Phase Out · '+r.planPO.date);for(const m of r.planPO.moves||[])notes.push('Reschedule '+m.from+' → '+m.to+' · '+(m.reason||'—'))}
+ el('VisitNote').textContent=notes.join('\n')||'Tidak ada keterangan.';
+ const mapHost=el('MiniMap'),link=el('Maps');
+ miniMap?.remove();miniMap=null;mapHost.replaceChildren();link.hidden=true;link.removeAttribute('href');
+ const coords=[e?.lat,e?.lng].map(v=>String(v??'').trim()?Number(String(v).replace(',','.')):NaN);
+ if(Math.abs(coords[0])<=90&&Math.abs(coords[1])<=180&&coords.some(Boolean)){
+  link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(coords.join(','));link.hidden=false;
+  if(window.L){
+   miniMap=L.map(mapHost,{scrollWheelZoom:false}).setView(coords,16);
+   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(miniMap);
+   L.circleMarker(coords,{radius:9,color:'#fff',weight:3,fillColor:'#0278dc',fillOpacity:1}).addTo(miniMap);
+   requestAnimationFrame(()=>miniMap?.invalidateSize());
+  }else mapHost.textContent='Peta tidak tersedia.';
+ }else mapHost.textContent='Koordinat tidak tercatat.';
+ const photos=el('Photos');photos.replaceChildren();
+ const links=String(r['Foto Kegiatan']||r['Link Foto']||r['Link Bukti']||'').split(/\s+/).filter(s=>/^https:\/\//i.test(s));
+ if(!links.length)photos.textContent='Foto tidak tersedia.';
+ for(const url of links){
+  const ph=text('div','');photos.append(ph);
+  loadFoto({file:url,nasabah:r['Nama Nasabah']||pic},ph).then(()=>{
+   const img=ph.querySelector('img');if(!img)return;
+   img.tabIndex=0;img.setAttribute('role','button');img.title='Perbesar atau perkecil foto';
+   img.onclick=()=>img.classList.toggle('zoomed');
+   img.onkeydown=ev=>{if(['Enter',' '].includes(ev.key)){ev.preventDefault();img.click()}};
+  });
+ }
+ detail.scrollTop=0;
+}
+el('CloseVisit').onclick=()=>detail.close();
+el('Visits').onchange=()=>displayVisit(+el('Visits').value);
+el('Older').onclick=()=>displayVisit(visitIndex+1);
+el('Newer').onclick=()=>displayVisit(visitIndex-1);
+detail.onclose=()=>{miniMap?.remove();miniMap=null;visits=[];el('Photos').replaceChildren()};
 const routeColor=n=>n<5?'#d66d70':n<=15?'#e3bc50':'#50a184';
 let routeSession=null;
 function focusVisits(session,points){
@@ -1748,6 +1839,7 @@ const menuButtons=[...el('Nav').querySelectorAll('button')];
 menuButtons.forEach((button,i)=>button.onclick=()=>{
  if(i===page)return;
  if(page===5)el('Lock').click();
+ if(page===4&&detail.open)detail.close();
  if(page===4&&map){mapRevision++;previousRows=[];updateRoutes([]);map.stop()}
  el('Page'+page).hidden=true;menuButtons[page].setAttribute('aria-pressed','false');
  page=i;el('Page'+i).hidden=false;button.setAttribute('aria-pressed','true');
@@ -1774,7 +1866,7 @@ async function load(refreshMonth=false){
  const days=Math.max(1,Math.floor((Date.parse(to)-Date.parse(from))/86400000)+1);
  if((Date.parse(to)-Date.parse(from))/86400000>=limit){el('Status').textContent='Pilih maksimal '+limit+' hari.';return}
  el('Dates').title=from+' – '+to;el('Dates').textContent=from===to?shortDate(from)+' '+from.slice(0,4):shortDate(from)+' – '+shortDate(to);
- el('Status').textContent='Memuat data…';el('Export').disabled=true;
+ el('Status').textContent='Memuat data…';
  try{
   const [payload,roster]=await Promise.all([fetchOverview(days,from,to),fetch(API+'?action=directory').then(r=>r.json())]);
   if(!roster.ok||!roster.units)throw Error('Direktori unit belum tersedia.');
@@ -1790,21 +1882,29 @@ async function load(refreshMonth=false){
    recapPlan=cashPlanRows(raw.plan,Object.keys(directory),rosterMatcher(raw.real),from,to);
    recapEvents=fromCrm({...raw,plan:recapPlan});
   }
-  void loadPlanDays(id,payload);render();el('Export').disabled=false;
+  void loadPlanDays(id,payload);render();
   el('Status').textContent='Diperbarui '+new Date().toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB';
  }catch(error){if(id===serial)el('Status').textContent='Gagal memuat data. '+(error.message||error)}
 }
-el('Export').onclick=()=>{
- if(!raw||!window.XLSX){el('Status').textContent='Ekspor Excel gagal dimuat. Coba lagi setelah memuat ulang.';return}
- const book=XLSX.utils.book_new();
- const scope=dataScope(el('Metric').value==='nominal'?recapEvents:events);
- for(const [title,stage] of [['Plan CRM','p'],['Realisasi CRM','r']]){
-  if(['p','r'].includes(el('Stage').value)&&el('Stage').value!==stage)continue;
-  const rows=scope.filter(e=>e.stage===stage).flatMap(e=>e.lines);
-  XLSX.utils.book_append_sheet(book,rows.length?XLSX.utils.json_to_sheet(rows):XLSX.utils.aoa_to_sheet([['Tidak ada data sesuai filter']]),title);
- }
- XLSX.writeFile(book,role+'_'+range.join('_')+'.xlsx');
-};
+function resetMain(){
+ el('Picker').open=el('Dates').closest('details').open=false;
+ selectedPics.clear();updateChoices();
+ for(const k of ['Region','Area','Unit','Stage'])el(k).value='';
+ el('Metric').value='nominal';activity=-1;sortColumn=null;updateActivityOptions();
+ const d=todayStr();el('From').value=el('To').value=d;
+ el('Selection').textContent='Semua CRM';
+ load();
+}
+const filters=root.querySelector('.filters');
+for(const field of [...filters.children]){
+ if(field===el('Reload'))continue;
+ const slot=text('div','');slot.className='filterSlot'+(field.matches('.date-box')?' dateSlot':'');
+ const name=field.querySelector('summary,select').id;
+ const clear=text('button','×');clear.type='button';clear.className='clearMain';
+ clear.title='Hapus semua filter · kembali ke hari ini';
+ clear.setAttribute('aria-label','Hapus semua filter dari '+({ovDates:'Tanggal',ovSelection:'CRM',ovRegion:'Region',ovArea:'Area',ovUnit:'Unit',ovActivities:'Aktivitas',ovStage:'Report',ovMetric:'Klasemen'}[name]));
+ clear.onclick=resetMain;field.before(slot);slot.append(field,clear);
+}
 let displayedDay=todayStr();
 function refreshNewDay(){
  const day=todayStr();
@@ -1823,7 +1923,7 @@ el('Area').onchange=()=>{el('Unit').value='';render()};
 for(const id of ['Unit','Stage'])el(id).onchange=render;
 el('Metric').onchange=()=>{sortColumn=null;updateActivityOptions();render()};
 const panel=el('MapPanel'),full=el('Full');
-function fullState(){const on=document.fullscreenElement===panel||panel.classList.contains('expanded');full.textContent=on?'Keluar layar penuh':'Layar penuh';full.setAttribute('aria-pressed',on);setTimeout(()=>map?.invalidateSize(),80)}
+function fullState(){if(detail.open)detail.close();const on=document.fullscreenElement===panel||panel.classList.contains('expanded');full.textContent=on?'Keluar layar penuh':'Layar penuh';full.setAttribute('aria-pressed',on);setTimeout(()=>map?.invalidateSize(),80)}
 full.onclick=async()=>{if(document.fullscreenElement===panel){await document.exitFullscreen();return}if(panel.classList.contains('expanded'))panel.classList.remove('expanded');else try{await panel.requestFullscreen()}catch{panel.classList.add('expanded')}fullState()};
 document.addEventListener('fullscreenchange',fullState);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('expanded')){panel.classList.remove('expanded');fullState()}});
