@@ -53,6 +53,7 @@ input:disabled,select:disabled{background:#EEF1EF}
 #fr h2{font-size:14px;padding-top:10px}#fr h2 svg{color:#175fa4}#fr label :is(select,input,textarea){display:block;margin-top:6px}#fr label{font-weight:700}#fr label:last-child{margin-bottom:0}#fr fieldset{min-width:0;border:0;border-top:1px solid #dce5f1;padding:0 0 4px;margin:12px 0 0}#fr textarea{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid #cfdbea}#fr .rednote{font-size:11px;color:#a52130;margin-top:10px;font-weight:700}#fr .cols{align-items:end}#fr .cols label{margin-bottom:0}#fr .cols select{font-size:14px}#fr input,#fr select{font-size:14px}#fr #identity{margin-top:12px}.plan .split{flex-wrap:wrap;gap:4px}#second .profile{margin:12px 0}#second .portrait{width:44px;height:44px}
 
 main{padding:0;gap:0;display:block}#fr{display:block}#fr .card{padding:14px}#fr h2{padding:0;margin-bottom:12px}#fr #identity{margin-top:0}#identity label{margin:0}#fr .sec{gap:0}#fr .sec label{margin-bottom:0}#fr label :is(input,select),#fr textarea,#query{font-size:16px}#fr input.cam-in{padding:0;min-height:0;height:1px}#fr .cw{margin-top:12px}.a{color:#125293;border-color:#91b0ce;background:#f1f7ff}.b,.cbt.p{background:#105297}.s{background:#e9f3ff;color:#18416a}#todayList{overflow-wrap:anywhere;padding:12px 14px}#todayList .plan{margin:0 -14px}#todayList .plan:last-child{margin-bottom:-12px}#todayList .plan:first-child{margin-top:-12px}#qty:empty{display:none}#retryPlan{margin:0 14px 14px}#fr fieldset{padding:0;border:none;margin:12px 0 0;border-top:1px solid #dbe5ef;min-width:0}.po-reschedule{border-radius:8px;padding:7px;font-size:11px;margin-top:5px}#query{margin:0}.initials{display:grid;place-items:center;font-weight:800}.item .portrait{width:32px;height:32px}.profile>div{min-width:0;overflow-wrap:anywhere}#second{padding-bottom:32px}.search button{min-width:24px}#first .picker{z-index:3}footer{margin-bottom:8px}#options{max-height:235px}.md,.cm{z-index:20}#fr textarea{max-width:100%}.cols{align-items:start}#ci2{margin-top:10px}#sA,#sB{margin-top:8px}#fr .plan small{display:block}#fr .plan b{overflow-wrap:anywhere}
+#buyerList{max-height:245px;overflow:auto;background:white;border:1px solid #cbd9e9;border-radius:12px;margin:4px 0}#buyerList button{display:block;width:100%;text-align:left;font-size:13px;padding:12px;color:#144a83;border-bottom:1px solid #e3eaf1;overflow-wrap:anywhere}#buyerList button:hover,#buyerList button:focus{background:#eef6ff}#buyerHint{margin-top:6px}
 </style>
 <!-- Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans) PlusJakartaSans-Italic[wght].ttf: Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans)
 
@@ -208,17 +209,19 @@ SOFTWARE.
   <div class="planbox">
 <div class="split"><b class="row"><svg   class="lucide lucide-calendar-days"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M8 2v3" />   <path d="M16 2v3" />   <rect x="3" y="3" width="18" height="18" rx="2" />   <path d="M3 9h18" />   <path d="M8 13h.01" />   <path d="M12 13h.01" />   <path d="M16 13h.01" />   <path d="M8 17h.01" />   <path d="M12 17h.01" />   <path d="M16 17h.01" /> </svg> Plan Phase Out hari ini</b><span id="qty"></span></div>
 <div id="todayList" aria-live="polite"></div><button type="button" class="link" id="retryPlan" hidden>Muat ulang plan</button></div><div class="card"><div class="cols" id="identity"><label>Unit<select id="unit" name="unit" required><option value="">Pilih PIC dahulu</option></select></label><label>Kode CRM (angka saja)<input name="crm" inputmode="numeric" required data-crm><div class="e" hidden>Format penulisan Salah</div></label>
-  </div></div><div class="card"><h2 class="row"><svg   class="lucide lucide-clipboard-list"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />   <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />   <path d="M12 11h4" />   <path d="M12 16h4" />   <path d="M8 11h.01" />   <path d="M8 16h.01" /> </svg> Realisasi kunjungan</h2><label>Keterangan Realisasi<select name="ketReal" id="kr" required><option value="">Pilih</option><option>Sesuai Plan Pagi</option><option>Diluar Plan Pagi</option></select></label>
+  </div></div><div class="card"><h2 class="row"><svg   class="lucide lucide-clipboard-list"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />   <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />   <path d="M12 11h4" />   <path d="M12 16h4" />   <path d="M8 11h.01" />   <path d="M8 16h.01" /> </svg> Realisasi kunjungan</h2><input type="hidden" name="ketReal" id="kr">
+  <label for="buyer">Nama nasabah</label>
+  <input id="buyer" placeholder="Pilih unit dahulu" autocomplete="off" disabled required aria-controls="buyerList">
+  <div id="buyerList" hidden></div><div id="buyerHint" class="muted" role="status"></div>
+  <input id="pn" type="hidden" name="pn">
   <div class="sec" id="sA" hidden>
-    <label>Pilih Nama Nasabah<select name="pn" id="pn" required></select></label>
-    <div class="e" id="pm" hidden></div>
     <div class="s" id="info" hidden></div>
     <label>Keterangan Kunjungan<select name="kv" id="kv" required><option value="">Pilih</option><option>Dikunjungi</option><option>Tidak dikunjungi</option></select></label>
     <label id="ktW" hidden>Keterangan tidak dikunjungi<input name="kt" required></label>
     <div class="sec" data-tail></div>
   </div>
   <div class="sec" id="sB" hidden>
-    <label>Nama Nasabah<input name="nama" required></label>
+    <input name="nama" type="hidden">
     <label>Kelompok<input name="kel" required></label>
     <div class="sec" data-tail></div>
   </div>
@@ -283,14 +286,15 @@ async function checkIn(btn, form, denyMsg, build, done) {
   syncFollow();
   if (!form.reportValidity()) return;
   if(loaded && planDate!==new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(new Date())){await selectPIC();return dlg('Tanggal sudah berganti. Periksa kembali jadwal dan unit.','warn')}
+  if(!$('#kr').value||!buyer.value.trim())return dlg('Pilih unit dan nama nasabah terlebih dahulu.','err');
   if(!loaded)return dlg('Pilih ulang PIC untuk memuat jadwal hari ini.','err');
   if(asVersion!=null){
     try{
       const j=await (await fetch(API+'?action=directory',{cache:'no-store'})).json();
       if(!j.ok)throw Error();
-      if(j.asVersion!==asVersion){
+      if(j.asVersion!==asVersion||j.planVersion!==planVersion){
         units=j.units;await selectPIC();
-        return dlg('Kelolaan unit diperbarui. Periksa ulang unit dan nasabah.','warn');
+        return dlg('Plan atau kelolaan unit diperbarui. Periksa ulang unit dan nasabah.','warn');
       }
     }catch{return dlg('Tidak dapat memeriksa unit. Silakan coba lagi.','err')}
   }
@@ -319,14 +323,51 @@ $$('[data-tail]').forEach(t => {
   t.innerHTML = TAIL;
 });
 var PLAN = [];
-function realSections() {
-  const v = $('#kr').value;
-  sec($('#sA'), v === 'Sesuai Plan Pagi'); sec($('#sB'), v === 'Diluar Plan Pagi');
-  sec($('#ktW'), v === 'Sesuai Plan Pagi' && $('#kv').value === 'Tidak dikunjungi');
-  $('#pm').hidden = true; $('#info').hidden = true;
-  fillNames();
+const buyer=$('#buyer'),buyerList=$('#buyerList');
+const cleanBuyer=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
+function realSections(){
+ const planned=$('#kr').value==='Sesuai Plan Pagi';
+ sec($('#sA'),planned);sec($('#sB'),$('#kr').value==='Diluar Plan Pagi');
+ sec($('#ktW'),planned&&$('#kv').value==='Tidak dikunjungi');
+ $('#info').hidden=true;
 }
-let asVersion, units={}, scheduled=[], ticket=0, loaded=false,planDate='';
+function chooseBuyer(i){
+ const pl=PLAN[i],name=pl?pl.nama:buyer.value.trim();
+ if(!name)return;
+ $('#kr').value=pl?'Sesuai Plan Pagi':'Diluar Plan Pagi';
+ $('#pn').value=pl?String(i):'';
+ $('#sB [name=nama]').value=pl?'':name;
+ buyer.value=name;buyer.setCustomValidity('');buyerList.hidden=true;realSections();
+ $('#buyerHint').textContent=pl?'Terhubung ke Plan Phase Out':'Nasabah di luar daftar plan';
+ if(pl)$('#pn').onchange();
+}
+function listBuyers(all=false){
+ const q=cleanBuyer(buyer.value);buyerList.replaceChildren();
+ const item=(title,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=title;b.onclick=fn;buyerList.append(b)};
+ PLAN.forEach((pl,i)=>{
+   if(all||cleanBuyer(pl.nama).includes(q))item(pl.nama+' · '+pl.kelompok+' · Rp'+Number(pl.os).toLocaleString('id-ID')+(pl.moves?.length?' · Reschedule':''),()=>chooseBuyer(i));
+ });
+ if(q)item('Gunakan “'+buyer.value.trim()+'” sebagai nasabah lain',()=>chooseBuyer(-1));
+ buyerList.hidden=!buyerList.childElementCount;
+}
+function clearBuyerFields(){
+ for(const c of $$('#sA input,#sA select,#sB input,#sB select'))c.value='';
+ $$('#fr [data-cam]').forEach(syncCam);$('#kr').value=$('#pn').value='';
+ $('#buyerHint').textContent='';realSections();
+}
+buyer.oninput=()=>{
+ if($('#kr').value)clearBuyerFields();
+ const q=cleanBuyer(buyer.value),matched=PLAN.filter(p=>cleanBuyer(p.nama)===q);
+ buyer.setCustomValidity('Pilih nasabah dari daftar atau gunakan nama yang diketik.');
+ listBuyers();
+ if(q&&!PLAN.length){chooseBuyer(-1);buyerList.hidden=true}
+ else if(matched.length===1&&q){chooseBuyer(PLAN.indexOf(matched[0]));listBuyers()}
+};
+buyer.onfocus=()=>{buyer.select();listBuyers(true)};
+buyer.onclick=()=>listBuyers(true);
+buyer.onkeydown=e=>{if(e.key==='Escape')buyerList.hidden=true;if(e.key==='ArrowDown'){e.preventDefault();buyerList.firstElementChild?.focus()}if(e.key==='Enter'){e.preventDefault();if(!buyerList.hidden)buyerList.firstElementChild?.click()}};
+document.addEventListener('click',e=>{if(e.target!==buyer&&!buyerList.contains(e.target))buyerList.hidden=true});
+let planVersion,asVersion, units={}, scheduled=[], ticket=0, loaded=false,planDate='';
 function markSchedule(parent,plan){
  const move=plan.moves?.[plan.moves.length-1];
  if(!move)return;
@@ -335,10 +376,11 @@ function markSchedule(parent,plan){
  parent.append(note);
 }
 function fillNames(){
-  PLAN=scheduled.filter(r=>r.selectable&&r.unit===$('#unit').value);
-  $('#pn').replaceChildren(new Option('Pilih nasabah',''),...PLAN.map((r,i)=>new Option(r.nama+(r.moves?.length?' · Reschedule':''),String(i))));
-  $('#pm').hidden=!!PLAN.length || !$('#unit').value;
-  $('#pm').textContent='Tidak ada nasabah terjadwal untuk unit ini.';
+ PLAN=scheduled.filter(r=>r.selectable&&r.unit===$('#unit').value);
+ clearBuyerFields();buyer.value='';buyerList.hidden=true;
+ buyer.disabled=!loaded||!$('#unit').value;buyer.setCustomValidity('');
+ buyer.placeholder=!loaded?'Menunggu jadwal PIC…':!$('#unit').value?'Pilih unit dahulu':PLAN.length?'Cari atau ketik nama nasabah':'Ketik nama nasabah';
+ $('#buyerHint').textContent=buyer.disabled?'':PLAN.length?PLAN.length+' nasabah terjadwal di unit ini.':'Tidak ada jadwal di unit ini. Isi nama langsung.';
 }
 async function selectPIC(){
   $('#qty').textContent='';$('#retryPlan').hidden=true;$('#info').hidden=true;
@@ -354,7 +396,7 @@ async function selectPIC(){
       units[pic]=data.units;
       $('#unit').replaceChildren(new Option('Pilih unit',''),...data.units.map(u=>new Option(u,u)));
     }
-    asVersion=data.asVersion;
+    planVersion=data.planVersion;asVersion=data.asVersion;
     scheduled=data.plan;planDate=data.date;loaded=true;fillNames();makeFollow();
     $('#qty').textContent=data.daily.length+' nasabah';
     list.textContent=data.daily.length?'':'Belum ada jadwal Phase Out hari ini.';
@@ -369,7 +411,7 @@ async function selectPIC(){
     }
   }catch(e){if(seq===ticket){loaded=false;list.textContent='Gagal memuat plan. '+e.message;$('#retryPlan').hidden=false}}
 }
-$('#pic').onchange=selectPIC;$('#unit').onchange=()=>{fillNames();$('#info').hidden=true};$('#kr').onchange=realSections;
+$('#pic').onchange=selectPIC;$('#unit').onchange=()=>{fillNames();$('#info').hidden=true};
 let directoryVersion;
 async function initCRM(){
  try{const j=await(await fetch(API+'?action=directory')).json();if(!j.units)throw Error('Perbarui deployment CRM.');
@@ -432,7 +474,7 @@ $('#ci2').onclick = async e => {
     const v = Object.fromEntries(new FormData($('#fr')));
     const sesuai = v.ketReal === 'Sesuai Plan Pagi', pl = sesuai ? PLAN[v.pn] : {};
     return {
-      type: 'realisasi', asVersion, token:submitToken, planDate,planKey:pl.key||'',followup:readFollow(),pic: v.pic.trim(), crm: v.crm, ketReal: v.ketReal,
+      type: 'realisasi', asVersion,planVersion, token:submitToken, planDate,planKey:pl.key||'',followup:readFollow(),pic: v.pic.trim(), crm: v.crm, ketReal: v.ketReal,
       nasabah: sesuai ? pl.nama : v.nama.trim(), unit: v.unit, planId: pl.id || '', kelompok: sesuai ? pl.kelompok : v.kel.trim(),
       os: pl.os ?? '', rencana: sesuai ? 'Phase Out' : '', ketKunjungan: v.kv || '', ketTidak: v.kt || '',
       nominal: v.nominal, jenis: v.jenis, tl: (v.tl || '').trim(),
