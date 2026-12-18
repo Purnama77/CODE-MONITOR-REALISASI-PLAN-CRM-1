@@ -275,6 +275,9 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 #overview #ovAs #ovRelease{color:#a12424;border:1px solid #e9aaaa;background:#fff7f5}
 #overview #ovAs #ovRelease[aria-pressed=true]{background:#a12424;color:white}
 #ovAs .asAction{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+#overview #ovProd .pt label:has(#ovWeekPick){flex-basis:225px}
+#overview #ovWeekPick{background:#fff5e6;color:#803706;border-color:#b95a17;min-height:36px;font-weight:700}
+#overview #ovTerritory[hidden]{display:none}
 </style></head>
 <body class="dashboard-page"><section id="overview" data-role="crm" data-home="https://script.google.com/macros/s/AKfycbx8RrhRuQdYw6srA_wKyRO0FtRT2hzQ9D8jVHWC-2zW8p2Wo8jyIR9oMg7dJTgKfYyieA/exec"><header class="overview-head"><div><span class="branch">PNM CABANG GARUT</span><h1 id="ovTitle"></h1></div><div class="head-actions"><a id="ovHome" target="_top">Menu utama</a><button id="ovExport">Ekspor Excel</button></div></header>
 <section class="filters" aria-label="Filter dashboard">
@@ -303,12 +306,12 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 <button id="ovOffApply">Terapkan hari libur</button>
 </details>
 <div id="ovProdTables">
-<div class="pt"><div><h3 id="ovWeekName"></h3></div><p id="ovWeekInfo"></p><div class="ov-scroll" tabindex="0"><table id="ovWeek" aria-labelledby="ovWeekName"></table></div></div>
+<div class="pt"><div><h3 id="ovWeekName"></h3><label>Pilih minggu<select id="ovWeekPick"></select></label></div><p id="ovWeekInfo"></p><div class="ov-scroll" tabindex="0"><table id="ovWeek" aria-labelledby="ovWeekName"></table></div></div>
 <div class="pt"><div><h3 id="ovMonthName"></h3></div><p id="ovMonthInfo"></p><div class="ov-scroll" tabindex="0"><table id="ovMonth" aria-labelledby="ovMonthName"></table></div></div>
 </div></section>
  <section class="panel-ov recap" id="ovTerritory" hidden>
 <h2>CAPAIAN AREA &amp; REGION</h2><p id="ovGeoInfo"></p>
-<details id="ovUnmapped" hidden><summary id="ovUnmappedTitle"></summary><p>Nilai masuk ke total cabang tanpa menambah target. Filter wilayah hanya mencakup transaksi yang unitnya diketahui.</p>
+<details id="ovUnmapped" hidden><summary id="ovUnmappedTitle"></summary><p>Nilai masuk ke total cabang tanpa menambah target. Rincian ini selalu mencakup satu bulan penuh untuk seluruh cabang.</p>
 <div class="ov-scroll"><table><thead><tr><th>PIC</th><th>Transaksi</th><th>Nominal</th></tr></thead><tbody id="ovUnmappedRows"></tbody></table></div></details>
 <h3>Capaian per Area</h3><div class="ov-scroll" tabindex="0"><table aria-label="Capaian per Area" id="ovAreaResult"></table></div>
 <h3>Capaian per Region</h3><div class="ov-scroll" tabindex="0"><table aria-label="Capaian per Region" id="ovRegionResult"></table></div>
@@ -518,7 +521,7 @@ function unitKey(u){
 const geoByCode=new Map(rosterGeo.map(g=>[unitKey(g.unit),g]));
 const picChosen=p=>!selectedPics.size||selectedPics.has(p);
 const hasUnits=n=>!!directory[n]?.length;
-let geoOwners=new Map(),geoSelected=[],refreshAdmin=()=>{};
+let geoOwners=new Map(),refreshAdmin=()=>{};
 function geoActive(){return ['Region','Area','Unit'].some(k=>el(k).value)}
 function geoOK(u){
  if(!geoActive())return true;
@@ -532,23 +535,21 @@ function syncGeo(){
  const regional=all.filter(g=>!el('Region').value||el('Region').value===g.region);
  options('Area',regional.map(g=>g.area),'Semua area');
  options('Unit',regional.filter(g=>!el('Area').value||el('Area').value===g.area).map(g=>g.unit),'Semua unit');
- geoSelected=all.filter(g=>geoOK(g.unit));
+
 }
 const workday=d=>dow(d)<6&&!offDays.has(d);
 function geoRender(){
- const panel=el('Territory'),kind=norm(categories[activity]);
- panel.hidden=el('Stage').value==='p'||!!kind&&!['phase out','cash in'].includes(kind);
- if(panel.hidden)return;
- const days=[];
- for(let t=Date.parse(range[0]);t<=Date.parse(range[1]);t+=prodDay)days.push(isoDay(t));
+ if(!monthlyView)return;
+ const {period:{month:days},scope}=monthlyView;
+ el('Territory').hidden=false;
  const count=days.filter(workday).length,amounts=new Map(),parts=new Map();
  const mode=days.length<=7?'day':days.length<=42?'week':'month';
  const bucket=d=>mode==='day'?d:mode==='month'?d.slice(0,7):isoDay(Date.parse(d)-dow(d)*prodDay);
  for(const d of days){let k=bucket(d);if(!parts.has(k))parts.set(k,[]);parts.get(k).push(d)}
  const keys=[...parts.keys()],labels=[...parts.values()].map(a=>mode==='month'?a[0].slice(0,7):a.length===1?shortDate(a[0]):shortDate(a[0])+' – '+shortDate(a.at(-1)));
  const missing=keys.map(()=>0),unmapped=new Map(),historic=new Map();
- for(const u of geoSelected)amounts.set(unitKey(u.unit),Array(keys.length).fill(0));
- for(const e of dataScope()){
+ for(const u of rosterGeo)amounts.set(unitKey(u.unit),Array(keys.length).fill(0));
+ for(const e of scope){
   if(e.stage!=='r')continue;
   for(const r of e.lines){
    if(!r['Nama Nasabah']||!['phase out','cash in'].includes(norm(r['Jenis RWO'])))continue;
@@ -564,8 +565,8 @@ function geoRender(){
    }
   }
  }
- const unassigned=geoSelected.filter(g=>!geoOwners.has(unitKey(g.unit))).length;
- el('GeoInfo').textContent=range.join(' – ')+' • '+geoSelected.length+' unit'+(unassigned?' ('+unassigned+' belum ditugaskan)':'')+' × '+count+' hari kerja × Rp 500.000 • Senin–Sabtu di luar hari libur. Pilih nama wilayah untuk memfilter.';
+ const unassigned=rosterGeo.filter(g=>!geoOwners.has(unitKey(g.unit))).length;
+ el('GeoInfo').textContent=days[0]+' – '+days.at(-1)+' • '+rosterGeo.length+' unit'+(unassigned?' ('+unassigned+' belum ditugaskan)':'')+' × '+count+' hari kerja × Rp 500.000 • Senin–Sabtu di luar hari libur. Seluruh cabang • tidak mengikuti filter utama.';
  el('Unmapped').hidden=!unmapped.size;
  el('UnmappedTitle').textContent='Belum terpetakan • '+cash(prodSum(missing))+' • Lihat rincian per PIC';
  const detail=el('UnmappedRows');detail.replaceChildren();
@@ -574,7 +575,7 @@ function geoRender(){
  }
  for(const [field,id] of [['area','Area'],['region','Region']]){
   const groups=new Map(),make=name=>({name,n:0,values:keys.map(()=>0)}),total=make('Total');
-  for(const g of [...geoSelected,...historic.values()]){
+  for(const g of [...rosterGeo,...historic.values()]){
    if(!groups.has(g[field]))groups.set(g[field],make(g[field]));
    for(const row of [groups.get(g[field]),total]){
     if(!historic.has(unitKey(g.unit)))row.n++;amounts.get(unitKey(g.unit)).forEach((v,i)=>row.values[i]+=v);
@@ -594,8 +595,7 @@ function geoRender(){
   for(const r of [...rows,total]){
    const tr=(r===total?foot:body).insertRow(),first=tr.insertCell();
    if(r.unmapped){tr.className='unmapped';first.textContent=r.name}
-   else if(r===total)first.textContent=r.name;
-   else{const btn=text('button',r.name);btn.onclick=()=>{el(id).value=r.name;el(id).dispatchEvent(new Event('change'))};first.append(btn)}
+   else first.textContent=r.name;
    tr.insertCell().textContent=r.n||'—';
    for(const v of [...r.values,r.sum])tr.insertCell().textContent=prodMoney(v);
    const avg=tr.insertCell();avg.textContent=prodMoney(count?r.sum/count:null);
@@ -690,11 +690,11 @@ function rowCategory(row,stage){
  }
  return kind;
 }
-function dataScope(source=events){
+function dataScope(source=events,includeDate=dates){
  const unit=el('Unit').value,report=el('Stage').value,selected=norm(categories[activity]);
  const result=[];
  for(const e of source){
-  if(!dates(e)||(selectedPics.size&&!selectedPics.has(e.name)))continue;
+  if(!includeDate(e)||(selectedPics.size&&!selectedPics.has(e.name)))continue;
   if((report==='p'||report==='r')&&report!==e.stage)continue;
   const lines=e.lines.filter(row=>{
    if(!row.Unit&&e.stage==='p'&&norm(row['Rencana Tindakan'])==='cash in'){
@@ -1443,23 +1443,24 @@ function monthDates(d){
  return dates;
 }
 function prodPeriod(anchor){
- const monday=Date.parse(anchor)-dow(anchor)*prodDay;
- const week=Array.from({length:5},(_,i)=>isoDay(monday+i*prodDay));
  const month=monthDates(anchor),prev=monthDates(isoDay(Date.parse(month[0])-prodDay));
  const weeks=[];
  for(const d of month){if(!weeks.length||!dow(d))weeks.push([]);weeks.at(-1).push(d)}
- return {week,month,weeks,prev};
+ const workWeeks=weeks.map(g=>g.filter(d=>dow(d)<5)).filter(g=>g.length);
+ const currentWeek=Math.max(0,workWeeks.filter(g=>g[0]<=anchor).length-1);
+ const title=new Date(month[0]).toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'});
+ return {month,weeks,workWeeks,currentWeek,prev,title};
 }
 const prodDefaults='01-01 01-16 02-16 02-17 03-18 03-19 03-20 03-21 03-22 03-23 03-24 04-03 04-05 05-01 05-14 05-15 05-27 05-28 05-31 06-01 06-16 08-17 08-25 12-24 12-25'.split(' ').map(x=>'2026-'+x).join(', ');
 function prodRead(key){try{return localStorage.getItem('garut.prod.'+key)}catch{return null}}
 function prodSave(key,value){try{localStorage.setItem('garut.prod.'+key,value);return true}catch{return false}}
 el('Off').value=prodRead('off')??prodDefaults;
 let offDays=new Set(el('Off').value.split(/[\s,;]+/)),prodSeq=0;
-const comparisonCache=new Map();
+let monthlyView=null,pendingMonth='';
 el('OffApply').onclick=()=>{
  const dates=el('Off').value.split(/[\s,;]+/).filter(Boolean);
  if(dates.some(d=>!/^\d{4}-\d\d-\d\d$/.test(d)||!Number.isFinite(Date.parse(d))||isoDay(d)!==d))return alert('Periksa tanggal. Gunakan format YYYY-MM-DD.');
- offDays=new Set(dates);prodSave('off',dates.join(', '));renderProd();geoRender();
+ offDays=new Set(dates);prodSave('off',dates.join(', '));drawWeekly();drawMonthly();geoRender();
 };
 const prodSort={Week:['avg',-1],Month:['avg',-1]};
 const prodMoney=n=>n==null?'—':cash(Math.round(n));
@@ -1477,7 +1478,7 @@ function drawProd(id,labels,rows,days){
  ['Nama CRM',...labels,'Total','Rata-rata harian','Keterangan'].forEach((label,i)=>{
   const k=fields[i],th=text('th',''),btn=text('button',label+(key===k?(dir===1?' ↑':' ↓'):' ↕'));
   if(key===k)th.setAttribute('aria-sort',dir===1?'ascending':'descending');
-  btn.onclick=()=>{prodSort[id]=[k,key===k?-dir:k==='name'?1:-1];renderProd()};
+  btn.onclick=()=>{prodSort[id]=[k,key===k?-dir:k==='name'?1:-1];if(id==='Week')drawWeekly();else drawMonthly()};
   th.append(btn);head.append(th);
  });
  const body=table.createTBody(),foot=table.createTFoot(),totals=labels.map((_,i)=>prodSum(rows.map(r=>r[i])));
@@ -1504,51 +1505,90 @@ function prodRows(data,groups,days,monthly){
   const sum=prodSum(cols),avg=days?sum/days:null;
   const prev=null,status=byDate.get('progress');
   const warn=monthly?status===-1:avg!=null&&avg<1000000;
-  const note=monthly?(status===-1?'Kinerja menurun dibanding bulan lalu':status===0?'Sama dengan bulan lalu':status===1?'Meningkat':status==='loading'?'Memeriksa…':status==='error'?'Gagal memuat pembanding':range[1].startsWith('2026-12')?'Tidak tercantum di lampiran November':'Belum ada data bulan lalu'):(avg==null?'Tanpa hari kerja':warn?'Evaluasi':'Tercapai');
+  const note=monthly?(status===-1?'Kinerja menurun dibanding bulan lalu':status===0?'Sama dengan bulan lalu':status===1?'Meningkat':status==='loading'?'Memeriksa…':status==='error'?'Gagal memuat pembanding':monthlyView.anchor.startsWith('2026-12')?'Tidak tercantum di lampiran November':'Belum ada data bulan lalu'):(avg==null?'Tanpa hari kerja':warn?'Evaluasi':'Tercapai');
   return {name,...cols,sum,avg,prev,note,warn};
  });
 }
-async function renderProd(){
- if(!crm||!raw)return;
- const seq=++prodSeq,kind=norm(categories[activity]);
- const hidden=el('Stage').value==='p'||(activity>=0&&!['cash in','phase out'].includes(kind));
- el('Prod').hidden=hidden;if(hidden)return;
- const {week,month,weeks,prev}=prodPeriod(range[1]);
- const w=week.filter(inPeriod),ms=weeks.filter(g=>g.some(inPeriod)).map(g=>g.filter(inPeriod));
- const names=picNames().filter(n=>picChosen(n)&&(!geoActive()||directory[n].some(geoOK)));
+function weekOptions(period,anchor){
+ const select=el('WeekPick'),key=anchor.slice(0,7);
+ if(select.dataset.month!==key){
+  const groups=period.workWeeks;
+  select.replaceChildren(...groups.map((days,i)=>new Option('Mgg '+(i+1)+' · '+shortDate(days[0])+' – '+shortDate(days.at(-1)),String(i))));
+  select.dataset.month=key;
+  select.value=String(period.currentWeek);
+ }
+ return period.workWeeks[Number(select.value)];
+}
+function collectedByDate(scope,names){
  const data=new Map(names.map(n=>[n,new Map()]));
- for(const e of dataScope()){
+ for(const e of scope){
   if(e.stage!=='r')continue;
   for(const r of e.lines){
    if(!r['Nama Nasabah']||!['cash in','phase out'].includes(norm(r['Jenis RWO'])))continue;
    if(!data.has(e.name))data.set(e.name,new Map());
-   const byDate=data.get(e.name);
-   byDate.set(e.date,(byDate.get(e.date)||0)+num(r['Nominal RWO']));
+   const dates=data.get(e.name);
+   dates.set(e.date,(dates.get(e.date)||0)+num(r['Nominal RWO']));
   }
  }
- const wd=w.filter(workday).length,md=ms.flat().filter(workday).length;
- el('ProdInfo').textContent='Realisasi dalam periode filter • Minggu dan bulan tanggal akhir • Klik kolom untuk mengurutkan.';
- el('WeekName').textContent='Mingguan · '+shortDate(week[0])+' – '+shortDate(week[4]);
- el('WeekInfo').textContent=w.length?'Senin–Jumat • '+wd+' hari kerja terpilih • Evaluasi di bawah Rp 1.000.000/hari.':'Tidak ada Senin–Jumat dalam bagian minggu yang dipilih.';
- el('Week').parentElement.style.display=w.length?'':'none';
- if(w.length)drawProd('Week',w.map(d=>['Sen','Sel','Rab','Kam','Jum'][dow(d)]+' '+shortDate(d)+(offDays.has(d)?' · libur':'')),prodRows(data,w.map(d=>[d]),wd,false),wd);
- const m=range[1].slice(0,7);
- el('MonthName').textContent='Bulanan · '+new Date(month[0]).toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'});
- el('MonthInfo').textContent=md+' hari kerja terpilih Senin–Sabtu • Total terfilter dibandingkan dengan capaian penuh per nama PIC '+prev[0].slice(0,7)+(m==='2026-12'?' dari lampiran November.':' dari Realisasi CRM.');
- const paint=(comparison,fallback)=>{
-  for(const [n,a] of data)a.set('progress',comparison?.[n]??fallback);
-  drawProd('Month',ms.map(a=>'Mgg '+(weeks.findIndex(g=>g.includes(a[0]))+1)+' ('+Number(a[0].slice(-2))+'–'+Number(a.at(-1).slice(-2))+')'),prodRows(data,ms,md,true),md);
- };
- el('ProdTables').hidden=false;
- const query=new URLSearchParams({action:'progressCRM',month:m,from:range[0],to:range[1],kind,units:geoActive()?geoSelected.map(g=>unitKey(g.unit)).join(',')||'none':''}).toString();
- if(!comparisonCache.has(query)){
-  comparisonCache.set(query,fetch(API+'?'+query).then(r=>r.json()).then(d=>d.ok&&d.asVersion===raw.asVersion?d.comparison:null).catch(()=>null));
- }
- paint(null,'loading');
- const result=await comparisonCache.get(query);
- if(seq!==prodSeq)return;
- if(!result)comparisonCache.delete(query);
- paint(result,result?undefined:'error');
+ return data;
+}
+function drawWeekly(){
+ if(!monthlyView)return;
+ const {period,anchor,scope}=monthlyView;
+ const w=weekOptions(period,anchor),wd=w.filter(workday).length;
+ const available=el('Stage').value!=='p'&&(activity<0||['cash in','phase out'].includes(norm(categories[activity])));
+ el('Week').parentElement.style.display=available?'':'none';
+ el('WeekName').textContent='Mingguan · '+period.title;
+ el('WeekInfo').textContent=available?'Senin–Jumat • '+wd+' hari kerja • Evaluasi di bawah Rp 1.000.000/hari. Filter tanggal utama tidak berlaku.':'Pilih laporan realisasi dan aktivitas penagihan untuk melihat data mingguan.';
+ if(!available)return;
+ const names=picNames().filter(n=>picChosen(n)&&(!geoActive()||directory[n].some(geoOK)));
+ const data=collectedByDate(dataScope(scope,e=>w.includes(e.date)),names);
+ drawProd('Week',w.map(d=>['Sen','Sel','Rab','Kam','Jum'][dow(d)]+' '+shortDate(d)+(offDays.has(d)?' · libur':'')),prodRows(data,w.map(d=>[d]),wd,false),wd);
+}
+function drawMonthly(){
+ if(!monthlyView)return;
+ const {period,scope,progress}=monthlyView;
+ const {month,weeks,prev,title}=period,md=month.filter(workday).length;
+ const data=collectedByDate(scope,picNames());
+ for(const [n,a] of data)a.set('progress',progress===undefined?'loading':progress===null?'error':progress[n]);
+ el('MonthName').textContent='Bulanan · '+title;
+ el('MonthInfo').textContent='Semua PIC • '+md+' hari kerja Senin–Sabtu • Dibandingkan dengan capaian per PIC '+prev[0].slice(0,7)+(month[0]==='2026-12-01'?' dari lampiran November.':' dari Realisasi CRM.');
+ drawProd('Month',weeks.map((a,i)=>'Mgg '+(i+1)+' ('+Number(a[0].slice(-2))+'–'+Number(a.at(-1).slice(-2))+')'),prodRows(data,weeks,md,true),md);
+}
+el('WeekPick').onchange=drawWeekly;
+async function renderProd(){
+ if(!crm||!raw)return;
+ const anchor=todayStr(),m=anchor.slice(0,7);
+ if(monthlyView?.anchor===anchor&&monthlyView.version===raw.asVersion){drawWeekly();return}
+ if(pendingMonth===anchor+'|'+raw.asVersion)return;
+ const version=raw.asVersion,seq=++prodSeq;
+ pendingMonth=anchor+'|'+version;
+ monthlyView=null;
+ const period=prodPeriod(anchor),days=period.month,from=days[0],to=days.at(-1);
+ el('Prod').hidden=false;el('ProdTables').hidden=true;el('Territory').hidden=true;
+ el('ProdInfo').textContent='Memuat data seluruh cabang untuk '+period.title+'…';
+ try{
+  const query=new URLSearchParams({action:'progressCRM',month:m,from,to});
+  const progress=fetch(API+'?'+query).then(r=>r.json()).then(d=>d.ok&&d.asVersion===version?d.comparison:null).catch(()=>null);
+  const included=range[0]<=from&&range[1]>=to;
+  const result=included?raw:await fetchOverview(days.length,from,to);
+  if(seq!==prodSeq)return;
+  if(result.asVersion!==version)throw Error('Kelolaan unit berubah.');
+  const real=included?result.real:result.real.map(byAssignment);
+  const scope=fromCrm({plan:[],real}).filter(e=>e.date>=from&&e.date<=to);
+  monthlyView={version,anchor,period,scope};
+  el('ProdInfo').textContent='Bulanan, Area dan Region selalu menampilkan seluruh cabang selama bulan berjalan (WIB).';
+  el('ProdTables').hidden=false;
+  drawWeekly();drawMonthly();geoRender();
+  const comparison=await progress;
+  if(seq!==prodSeq)return;
+  monthlyView.progress=comparison;drawMonthly();
+ }catch(err){
+  if(seq!==prodSeq)return;
+  monthlyView=null;el('ProdTables').hidden=true;el('Territory').hidden=true;
+  el('ProdInfo').textContent='Data bulanan belum tersedia. Klik Muat ulang untuk mencoba lagi.';
+  console.error(err);
+ }finally{if(seq===prodSeq)pendingMonth=''}
 }
 function initAssignments(){
  let state,key,session=0,timer;
@@ -1630,7 +1670,7 @@ function initAssignments(){
     if(!confirm(details+(op==='release'?'\n\nLepaskan kelolaan unit terpilih tanpa menghapus data?':'\n\nTerapkan ke formulir dan seluruh capaian unit sejak awal?')))return;
     msg('Menyimpan…');
     await call({op,version:state.version,units:[...chosen].map(({unit,pic})=>({unit,pic})),to:el('Target').value});
-    saved=true;void load();
+    saved=true;void load(true);
    }
    if(id!==session)return;
    msg('Membaca kelolaan…');
@@ -1665,11 +1705,11 @@ function render(){
  if(!raw)return;
  const picks=[...selectedPics];
  el('Selection').textContent=picks.length===0?'Semua CRM':picks.length===1?picks[0]:picks.length+' CRM dipilih';
- syncGeo();geoRender();refreshAdmin();
+ syncGeo();refreshAdmin();
  const shown=dataScope(visitEvents);
  renderRecap();void renderProd();chart(shown);drawMap(shown);renderPhaseOut();
 }
-async function load(){
+async function load(refreshMonth=false){
  const id=++serial;
  const from=el('From').value,to=el('To').value;
  if(!from||!to||from>to){el('Status').textContent='Pilih rentang tanggal yang valid.';return}
@@ -1682,7 +1722,8 @@ async function load(){
   if(!roster.ok||!roster.units)throw Error('Direktori unit belum tersedia.');
   if(id!==serial)return;
   if(payload.asVersion!==roster.asVersion)throw Error('Kelolaan berubah. Klik Muat ulang.');
-  comparisonCache.clear();assigned=new Map(payload.owners||[]);
+  if(refreshMonth===true){monthlyView=null;pendingMonth='';prodSeq++}
+  assigned=new Map(payload.owners||[]);
   directory=roster.units;updateChoices();
   visitEvents=fromCrm(payload);
   payload.real=payload.real.map(byAssignment);
@@ -1718,7 +1759,7 @@ function refreshNewDay(){
 window.setInterval(refreshNewDay,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNewDay()});
 el('Apply').onclick=()=>{el('Apply').closest('details').open=false;load()};
-el('Reload').onclick=load;
+el('Reload').onclick=()=>load(true);
 el('Region').onchange=()=>{el('Area').value=el('Unit').value='';render()};
 el('Area').onchange=()=>{el('Unit').value='';render()};
 for(const id of ['Unit','Stage'])el(id).onchange=render;
