@@ -135,6 +135,16 @@ async function checkIn(btn, form, denyMsg, build, done) {
   if (!form.reportValidity()) return;
   if(loaded && planDate!==new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(new Date())){await selectPIC();return dlg('Tanggal sudah berganti. Periksa kembali jadwal dan unit.','warn')}
   if(!loaded)return dlg('Pilih ulang PIC untuk memuat jadwal hari ini.','err');
+  if(asVersion!=null){
+    try{
+      const j=await (await fetch(API+'?action=directory',{cache:'no-store'})).json();
+      if(!j.ok)throw Error();
+      if(j.asVersion!==asVersion){
+        units=j.units;await selectPIC();
+        return dlg('Kelolaan unit diperbarui. Periksa ulang unit dan nasabah.','warn');
+      }
+    }catch{return dlg('Tidak dapat memeriksa unit. Silakan coba lagi.','err')}
+  }
   const clickTime=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date());
   const outstanding=cardsPO.filter(c=>!c.box.hidden && c.yes.value==='ya' && c.status.value==='belum');
   const reminder=clickTime>'18:00:00' && outstanding.length ? 'Gimana Ibu '+outstanding.map(c=>c.plan.nama).join(', Ibu ')+' Sudah Done Belum?, Coba Follow Up Lagi Yuk' : '';
@@ -167,7 +177,7 @@ function realSections() {
   $('#pm').hidden = true; $('#info').hidden = true;
   fillNames();
 }
-let units={}, scheduled=[], ticket=0, loaded=false,planDate='';
+let asVersion, units={}, scheduled=[], ticket=0, loaded=false,planDate='';
 function markSchedule(parent,plan){
  const move=plan.moves?.[plan.moves.length-1];
  if(!move)return;
@@ -190,6 +200,11 @@ async function selectPIC(){
   try{
     const data=await (await fetch(API+'?action=plan&pic='+encodeURIComponent(pic))).json();
     if(seq!==ticket)return;if(!data.ok||!data.date||!Array.isArray(data.daily))throw Error('Periksa versi deployment CRM.');
+    if(Array.isArray(data.units)){
+      units[pic]=data.units;
+      $('#unit').replaceChildren(new Option('Pilih unit',''),...data.units.map(u=>new Option(u,u)));
+    }
+    asVersion=data.asVersion;
     scheduled=data.plan;planDate=data.date;loaded=true;fillNames();makeFollow();
     list.textContent=data.daily.length?'Plan Phase Out hari ini · '+data.daily.length+' nasabah. Ini yang kamu Plan kan P.O hari ini loh, jangan Lupa di Follow Up yaa':'Hari ini belum ada nasabah yang dijadwalkan untuk P.O.';
     for(const r of data.daily){
@@ -257,7 +272,7 @@ $('#ci2').onclick = e => checkIn(e.target, $('#fr'), 'REALISASI KUNJUNGAN TIDAK 
     const v = Object.fromEntries(new FormData($('#fr')));
     const sesuai = v.ketReal === 'Sesuai Plan Pagi', pl = sesuai ? PLAN[v.pn] : {};
     return {
-      type: 'realisasi', token:submitToken, planDate,planKey:pl.key||'',followup:readFollow(),pic: v.pic.trim(), crm: v.crm, ketReal: v.ketReal,
+      type: 'realisasi', asVersion, token:submitToken, planDate,planKey:pl.key||'',followup:readFollow(),pic: v.pic.trim(), crm: v.crm, ketReal: v.ketReal,
       nasabah: sesuai ? pl.nama : v.nama.trim(), unit: v.unit, planId: pl.id || '', kelompok: sesuai ? pl.kelompok : v.kel.trim(),
       os: pl.os ?? '', rencana: sesuai ? 'Phase Out' : '', ketKunjungan: v.kv || '', ketTidak: v.kt || '',
       nominal: v.nominal, jenis: v.jenis, tl: (v.tl || '').trim(),
