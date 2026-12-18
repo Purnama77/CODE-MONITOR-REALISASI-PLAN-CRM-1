@@ -59,8 +59,9 @@ main{padding:0;gap:0;display:block}#fr{display:block}#fr .card{padding:14px}#fr 
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #fr :is(input:not([type=file]),select,textarea),#query{font-size:16px!important;min-width:0;max-width:100%}
 .box{max-height:100%;overflow:auto}
-@media(max-width:600px),(max-height:500px) and (pointer:coarse){
- main{width:100%;max-width:600px;margin:0 auto;border-radius:0;min-height:100dvh;overflow-wrap:anywhere}
+@media(max-width:1024px),(pointer:coarse),(orientation:portrait){
+ main,.md,.cm{zoom:var(--form-scale,1)}
+ main{width:100%;max-width:none;margin:0 auto;border-radius:0;min-height:100vh;min-height:calc(100dvh / var(--form-scale,1));overflow-wrap:anywhere}
  header{padding:10px 15px}
  h1{margin:4px 0 7px;font-size:19px}
  .steps span{padding-top:4px}
@@ -95,6 +96,23 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  #next{margin-top:6px}
 }
 </style>
+<script>
+// Fit phones that report a desktop layout width. Ignore pinch zoom and keyboard height changes.
+(function(){
+  const root = document.documentElement;
+  let lastWidth;
+  function fitForm(){
+    const width = window.innerWidth;
+    if (lastWidth === width) return;
+    lastWidth = width;
+    const height = Math.max(window.innerHeight, screen.height);
+    const scale = Math.max(1, Math.min(3, width / 420, height / 600));
+    root.style.setProperty('--form-scale', CSS.supports('zoom','1') ? String(scale) : '1');
+  }
+  fitForm();
+  window.addEventListener('resize', fitForm);
+})();
+</script>
 <!-- Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans) PlusJakartaSans-Italic[wght].ttf: Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
