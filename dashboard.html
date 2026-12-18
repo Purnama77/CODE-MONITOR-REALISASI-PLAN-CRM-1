@@ -650,44 +650,58 @@ function chart(scope){
  if(!checks.length){host.textContent='Belum ada check-in realisasi untuk filter ini.';return}
  checks.sort((a,b)=>a.instant-b.instant);
  const last=checks.at(-1),hour=3600000,format=t=>new Date(t).toISOString().slice(0,19).replace('T',' ');
+ const singlePic=selectedPics.size===1;
  const dayStart=Date.parse(range[0]+'T08:00:00Z');
  const start=Math.min(dayStart,Math.floor(checks[0].instant/hour)*hour),end=last.instant;
  const times=[];
- for(let t=start;t<end;t+=hour)times.push(t);
- times.push(end);
+ if(singlePic){
+  for(const check of checks)times.push(check.instant);
+ }else{
+  for(let t=start;t<end;t+=hour)times.push(t);
+  times.push(end);
+ }
  let seen=0;
- const totals=times.map(t=>{while(seen<checks.length&&checks[seen].instant<=t)seen++;return seen});
+ const totals=singlePic?checks.map((_,i)=>i+1):times.map(t=>{while(seen<checks.length&&checks[seen].instant<=t)seen++;return seen});
  const gaps=totals.map((n,i)=>i?n-totals[i-1]:null);
- const low=gaps.length>1?Math.min(...gaps.slice(1)):null;
+ const low=!singlePic&&gaps.length>1?Math.min(...gaps.slice(1)):null;
  const detail=text('p','Check-in terakhir: '+format(end)+' WIB · '+last.e.name+' · '+(last.e.src.Unit||'—')+' · '+(last.e.src['Nama Nasabah']||'—'));
  host.append(detail);
+ if(singlePic)host.append(text('p','Waktu check-in (WIB) · '+checks.length+' check-in · Jeda sejak check-in sebelumnya (jam:menit:detik)'));
  if(low!==null)host.append(text('p','Titik merah: GAP terendah +'+low+' check-in. GAP dihitung antar titik, termasuk interval terakhir hingga waktu check-in.'));
  const svg=(tag,attrs,value)=>{
   const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
   Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,v));
   if(value!=null)node.textContent=value;return node;
  };
- const width=Math.min(12000,Math.max(540,times.length*64)),x=t=>42+(width-95)*(t-start)/Math.max(1,end-start),y=v=>138-94*v/checks.length;
+ const width=singlePic?Math.max(540,times.length*96+16):Math.min(12000,Math.max(540,times.length*64));
+ // Gunakan urutan kunjungan agar waktu yang sama tetap mendapat titik terpisah.
+ const progress=times.map((t,i)=>singlePic?i/Math.max(1,times.length-1):(t-start)/Math.max(1,end-start));
+ const x=i=>singlePic&&times.length===1?width/2:42+(width-95)*progress[i];
+ const y=v=>138-94*v/checks.length;
  const plot=svg('svg',{viewBox:'0 0 '+width+' 208',role:'img','aria-label':'Check-in kumulatif hingga '+format(end)+' WIB'});
  plot.style.minWidth=width+'px';
- const path=times.map((t,i)=>(i?'L':'M')+x(t)+' '+y(totals[i])).join(' ');
+ const path=times.map((t,i)=>(i?'L':'M')+x(i)+' '+y(totals[i])).join(' ');
  plot.append(svg('path',{d:path,fill:'none',stroke:'#0d65ba','stroke-width':3}));
  const stride=Math.max(1,Math.ceil(times.length/(width/65)));
  times.forEach((t,i)=>{
   const minimum=i>0&&gaps[i]===low, label=format(t);
-  const point=svg('circle',{cx:x(t),cy:y(totals[i]),r:minimum?5:3,fill:minimum?'#c51e35':'#0d65ba'});
+  const point=svg('circle',{cx:x(i),cy:y(totals[i]),r:minimum?5:3,fill:minimum?'#c51e35':'#0d65ba'});
   point.append(svg('title',{},label+' WIB · '+totals[i]+' check-in'+(i?' · GAP +'+gaps[i]:'')));
   if(minimum)point.classList.add('gap-low');
   plot.append(point);
-  if(i!==times.length-1&&(i%stride||end-t<hour*.65))return;
-  const labelAt=(line,value)=>plot.append(svg('text',{x:x(t),y:line,'text-anchor':'middle'},value));
-  labelAt(y(totals[i])-12,totals[i]);labelAt(164,label.slice(11,16));if(range[0]!==range[1])labelAt(181,label.slice(5,10));
-  if(i)labelAt(199,'+'+gaps[i]);
+  if(!singlePic&&i!==times.length-1&&(i%stride||end-t<hour*.65))return;
+  const labelAt=(line,value)=>plot.append(svg('text',{x:x(i),y:line,'text-anchor':'middle'},value));
+  labelAt(y(totals[i])-12,totals[i]);labelAt(164,label.slice(11,singlePic?19:16));if(range[0]!==range[1])labelAt(181,singlePic?label.slice(0,10):label.slice(5,10));
+  if(i&&singlePic){
+   const seconds=(t-times[i-1])/1000;
+   const parts=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60];
+   labelAt(199,parts.map(v=>String(v).padStart(2,'0')).join(':'));
+  }else if(i)labelAt(199,'+'+gaps[i]);
  });
  if(times.length>1&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-  const dot=svg('circle',{r:5,fill:'#d98108',cx:x(start),cy:y(totals[0])});
-  const keyTimes=times.map(t=>(t-start)/(end-start)).join(';');
-  for(const [field,values] of [['cx',times.map(x)],['cy',totals.map(y)]]){
+  const dot=svg('circle',{r:5,fill:'#d98108',cx:x(0),cy:y(totals[0])});
+  const keyTimes=progress.join(';');
+  for(const [field,values] of [['cx',times.map((_,i)=>x(i))],['cy',totals.map(y)]]){
    dot.append(svg('animate',{attributeName:field,values:values.join(';'),keyTimes,dur:'4s',begin:'indefinite'}));
   }
   plot.prepend(dot);host.append(plot);
