@@ -252,6 +252,24 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 #ovAs p{line-height:1.55}#ovChanges{white-space:pre-line;color:#0b5466;font-weight:600}
 #ovAs summary{font-weight:bold;color:var(--accent)}
 @media(max-width:1000px){#ovAs .asGrid{grid-template-columns:1fr}}
+#overview .filters{display:grid;grid-template-columns:minmax(145px,1.35fr) repeat(7,minmax(0,1fr)) auto;gap:6px;padding:8px;align-items:end}
+#overview .filters>*,#overview .filters>label,#overview .filters>.pic-filter{min-width:0;font-size:11px;gap:3px}
+#overview .filters select,#overview .filters summary,#overview #ovReload{min-height:32px;padding:6px 7px;font-size:12px;line-height:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#overview .filters summary{max-width:100%}
+#overview #ovDates{font-size:11px}
+#overview #ovTerritory p{color:#41556c;font-size:12px}
+#ovTerritory h3{font-size:15px;margin:15px 0 8px}
+#overview #ovTerritory table{table-layout:auto;font-size:12px}
+#overview #ovTerritory :is(td,th){padding:10px 9px;white-space:nowrap}
+#overview #ovTerritory th,#overview #ovTerritory tfoot td{background:#135171;color:white;font-weight:700}
+#overview #ovTerritory #ovRegionResult :is(th,tfoot td){background:#07635c}
+#overview #ovTerritory tr>:first-child{position:sticky;left:0;z-index:1;text-align:left;box-shadow:2px 0 4px #14284915}
+#overview #ovTerritory tbody td:first-child{background:white}
+#overview #ovTerritory button{padding:0;min-height:20px;border:0;background:none;color:#06457a;font:inherit;font-weight:700}
+#overview #ovTerritory tbody tr:hover td{box-shadow:inset 0 -2px #cf8835}
+#overview #ovTerritory tr>:last-child{font-weight:800}
+@media(max-width:1190px){#overview .filters{grid-template-columns:repeat(5,minmax(0,1fr))}#overview .filters .date-box{grid-column:span 2}}
+@media(max-width:710px){#overview .filters{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}#overview .filters .date-box,#overview #ovReload{grid-column:span 1}#overview .filters>label{font-size:10px}#overview .filters .date-box>div{max-width:92vw}#overview #ovPicPanel{left:50%;transform:translateX(-50%)}}
 </style></head>
 <body class="dashboard-page"><section id="overview" data-role="crm" data-home="https://script.google.com/macros/s/AKfycbx8RrhRuQdYw6srA_wKyRO0FtRT2hzQ9D8jVHWC-2zW8p2Wo8jyIR9oMg7dJTgKfYyieA/exec"><header class="overview-head"><div><span class="branch">PNM CABANG GARUT</span><h1 id="ovTitle"></h1></div><div class="head-actions"><a id="ovHome" target="_top">Menu utama</a><button id="ovExport">Ekspor Excel</button></div></header>
 <section class="filters" aria-label="Filter dashboard">
@@ -262,10 +280,10 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
  <div id="ovChoices" role="group" aria-label="Daftar CRM"></div>
  <div id="ovPicCount" aria-live="polite"></div>
  <div class="pic-buttons"><button type="button" id="ovCancelPics">Batal</button><button type="button" id="ovUsePics" disabled>Terapkan</button></div>
- </div></details></div><label id="ovUnitLabel">Unit<select id="ovUnit"></select></label>
+ </div></details></div><label>Region<select id="ovRegion"></select></label><label>Area<select id="ovArea"></select></label><label id="ovUnitLabel">Unit<select id="ovUnit"></select></label>
  <label class="activity-select">Jenis Aktivitas<select id="ovActivities" data-active="false" aria-label="Jenis Aktivitas"><option value="-1">Semua aktivitas</option></select></label>
  <label>Jenis Report<select id="ovStage"><option value="">Plan dan Realisasi</option><option value="p">Plan</option><option value="r">Realisasi</option><option value="noCash">Hilangkan Plan Cash In</option></select></label>
- <label>Tampilan Klasemen<select id="ovMetric"><option value="nominal">Nominal</option><option value="noa">NOA</option></select></label>
+ <label>Klasemen<select id="ovMetric"><option value="nominal">Nominal</option><option value="noa">NOA</option></select></label>
  <button id="ovReload">Muat ulang</button>
 </section>
 <p id="ovStatus" role="status"></p>
@@ -274,18 +292,21 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 <section class="panel-ov recap" id="ovProd" hidden>
 <div class="recap-head"><h2>PRODUKTIFITAS CRM</h2><span>Rata-rata rendah <i></i> tinggi</span></div>
 <p id="ovProdInfo" role="status"></p>
-<details><summary>Atur hari libur dan pembanding November 2026</summary>
+<details><summary>Atur hari libur</summary>
 <label>Hari libur dan cuti bersama • sesuaikan dengan kalender cabang (YYYY-MM-DD)
 <textarea id="ovOff" rows="3"></textarea></label>
 <button id="ovOffApply">Terapkan hari libur</button>
-<label>Impor November_2026.csv dari paket untuk pembanding Desember di browser ini
-<input type="file" id="ovNov" accept=".csv"></label>
-<button id="ovClearNov">Hapus pembanding lokal</button> <span id="ovNovMsg" role="status"></span></details>
+</details>
 <div id="ovProdTables">
 <div class="pt"><div><h3 id="ovWeekName"></h3></div><p id="ovWeekInfo"></p><div class="ov-scroll" tabindex="0"><table id="ovWeek" aria-labelledby="ovWeekName"></table></div></div>
 <div class="pt"><div><h3 id="ovMonthName"></h3></div><p id="ovMonthInfo"></p><div class="ov-scroll" tabindex="0"><table id="ovMonth" aria-labelledby="ovMonthName"></table></div></div>
 </div></section>
- <section class="panel-ov recap"><h2>Plan Phase Out murni</h2><p id="ovOriginalInfo" aria-live="polite"></p><div style="overflow-x:auto"><table><thead><tr><th>Tanggal plan</th><th>PIC</th><th>Nasabah</th><th>Unit</th><th>OS Total</th><th>Status</th></tr></thead><tbody id="ovOriginalRows"></tbody></table></div></section>
+ <section class="panel-ov recap" id="ovTerritory" hidden>
+<h2>CAPAIAN AREA &amp; REGION</h2><p id="ovGeoInfo"></p>
+<h3>Capaian per Area</h3><div class="ov-scroll" tabindex="0"><table aria-label="Capaian per Area" id="ovAreaResult"></table></div>
+<h3>Capaian per Region</h3><div class="ov-scroll" tabindex="0"><table aria-label="Capaian per Region" id="ovRegionResult"></table></div>
+</section>
+<section class="panel-ov recap"><h2>Plan Phase Out murni</h2><p id="ovOriginalInfo" aria-live="polite"></p><div style="overflow-x:auto"><table><thead><tr><th>Tanggal plan</th><th>PIC</th><th>Nasabah</th><th>Unit</th><th>OS Total</th><th>Status</th></tr></thead><tbody id="ovOriginalRows"></tbody></table></div></section>
  <section class="panel-ov recap"><h2>Plan Hasil Reschedule dari Plan Sebelumnya</h2><p id="ovMovedInfo" aria-live="polite"></p><div style="overflow-x:auto"><table><thead><tr><th>Jadwal sebelumnya</th><th>Jadwal baru</th><th>PIC</th><th>Nasabah</th><th>Unit</th><th>OS Total</th><th>Keterangan</th><th>Status</th></tr></thead><tbody id="ovMovedRows"></tbody></table></div></section>
  <section class="panel-ov recap"><h2>Analisis Plan Phase Out</h2>
  <div id="ovPOChart"></div>
@@ -302,13 +323,13 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
  </div>
 <section class="panel-ov recap" id="ovAs">
 <div class="recap-head"><h2>AKUN ASIGMEN</h2><strong>Admin / MCR</strong></div>
-<p>Atur unit dan capaian sejak awal data Realisasi. Filter laporan di atas tidak membatasi daftar unit.</p>
+<p>Atur unit dan capaian sejak awal data Realisasi. Daftar unit mengikuti PIC dan wilayah. Pratinjau pemindahan tetap mencakup seluruh riwayat.</p>
 <div class="asBar"><input id="ovKey" aria-label="Kunci admin" type="password" autocomplete="off" placeholder="Kunci admin"><button id="ovOpen">Buka panel</button><button id="ovLock" hidden>Kunci</button><span id="ovMsg" role="status"></span></div>
 <fieldset id="ovWork" hidden>
 <div class="asGrid"><div>
 <h3>Unit kelolaan</h3>
 <div class="asBar"><input id="ovFind" placeholder="Cari unit atau PIC" aria-label="Cari unit atau PIC"><select id="ovOrigin" aria-label="Filter PIC asal"></select></div>
-<div class="ov-scroll"><table><thead><tr><th>Unit</th><th>PIC saat ini</th><th>Capaian sejak awal</th></tr></thead><tbody id="ovUnits"></tbody></table></div>
+<div class="ov-scroll"><table><thead><tr><th>Unit</th><th>PIC saat ini</th><th>Realisasi filter</th><th>Sejak awal</th></tr></thead><tbody id="ovUnits"></tbody></table></div>
 <p id="ovCount"></p></div>
 <div><h3>Pindahkan unit</h3><label>PIC baru<select id="ovTarget"></select></label>
 <p id="ovChanges"></p>
@@ -479,15 +500,91 @@ function rosterMatcher(real){
  };
 }
 // Target nominal Cash In dihitung untuk satu PIC dan satu tanggal plan.
+const rosterGeo=[["Reg. Garut 1", "Area Garut 1", "M.BLBG- Bungbulang"], ["Reg. Garut 1", "Area Garut 1", "M.CLET- Cikelet"], ["Reg. Garut 1", "Area Garut 1", "M.CRGN- Caringin"], ["Reg. Garut 1", "Area Garut 1", "M.CSWU- Cisewu"], ["Reg. Garut 1", "Area Garut 1", "M.PKJ2- Pakenjeng 2"], ["Reg. Garut 1", "Area Garut 1", "M.PKJG- Pakenjeng"], ["Reg. Garut 1", "Area Garut 1", "M.PMP2- Pameungpeuk 2"], ["Reg. Garut 1", "Area Garut 1", "M.TGOG- Talegong"], ["Reg. Garut 1", "Area Garut 2", "M.BJA2- Banjarwangi 2"], ["Reg. Garut 1", "Area Garut 2", "M.BJWG- Banjarwangi"], ["Reg. Garut 1", "Area Garut 2", "M.CBGR- Cibalong Garut"], ["Reg. Garut 1", "Area Garut 2", "M.CSM2- Cisompet 2"], ["Reg. Garut 1", "Area Garut 2", "M.CSMT- Cisompet"], ["Reg. Garut 1", "Area Garut 2", "M.PMPK- Pameungpeuk"], ["Reg. Garut 1", "Area Garut 2", "M.SGJ2- Singajaya 2"], ["Reg. Garut 1", "Area Garut 2", "M.SGJY- Singajaya"], ["Reg. Garut 1", "Area Garut 3", "M.CDUG- Cigedug"], ["Reg. Garut 1", "Area Garut 3", "M.CKJ2- Cikajang 2"], ["Reg. Garut 1", "Area Garut 3", "M.CKJG- Cikajang"], ["Reg. Garut 1", "Area Garut 3", "M.CSG3- Cisurupan Garut 3"], ["Reg. Garut 1", "Area Garut 3", "M.CSRP- Cisurupan Garut"], ["Reg. Garut 1", "Area Garut 3", "M.PSW2- Pasir Wangi 2"], ["Reg. Garut 1", "Area Garut 3", "M.PSWG- Pasir Wangi"], ["Reg. Garut 1", "Area Garut 3", "M.SKGR- Sukaresmi Garut"], ["Reg. Garut 1", "Area Garut 4", "M.BYB2- Bayongbong 2"], ["Reg. Garut 1", "Area Garut 4", "M.BYBG- Bayongbong"], ["Reg. Garut 1", "Area Garut 4", "M.CLW2- Cilawu 2"], ["Reg. Garut 1", "Area Garut 4", "M.CLW3- Cilawu 3"], ["Reg. Garut 1", "Area Garut 4", "M.CLWU- Cilawu"], ["Reg. Garut 1", "Area Garut 4", "M.GRKT- Garut Kota"], ["Reg. Garut 1", "Area Garut 4", "M.SMRG- Samarang"], ["Reg. Garut 1", "Area Garut 5", "M.GRK2- Garut Kota 2"], ["Reg. Garut 1", "Area Garut 5", "M.GRK3- Garut Kota 3"], ["Reg. Garut 1", "Area Garut 5", "M.GRK4- Garut Kota 4"], ["Reg. Garut 1", "Area Garut 5", "M.TGK2- Tarogong Kaler 2"], ["Reg. Garut 1", "Area Garut 5", "M.TGK3- Tarogong Kaler 3"], ["Reg. Garut 1", "Area Garut 5", "M.TGKD- Tarogong Kidul"], ["Reg. Garut 1", "Area Garut 5", "M.TGKL- Tarogong Kaler"], ["Reg. Garut 2", "Area Garut 6", "M.KRP2- Karangpawitan 2"], ["Reg. Garut 2", "Area Garut 6", "M.KRP3- Karangpawitan 3"], ["Reg. Garut 2", "Area Garut 6", "M.KRPW- Karangpawitan"], ["Reg. Garut 2", "Area Garut 6", "M.PNT2- Pangatikan 2"], ["Reg. Garut 2", "Area Garut 6", "M.PNTN- Pangatikan"], ["Reg. Garut 2", "Area Garut 6", "M.SKWG- Sukawening"], ["Reg. Garut 2", "Area Garut 6", "M.WNRJ- Wanaraja"], ["Reg. Garut 2", "Area Garut 7", "M.BLL2- Blubur Limbangan 2"], ["Reg. Garut 2", "Area Garut 7", "M.BLLN- Blubur Limbangan"], ["Reg. Garut 2", "Area Garut 7", "M.CBT2- Cibatu Garut 2"], ["Reg. Garut 2", "Area Garut 7", "M.CBTU- Cibatu Garut"], ["Reg. Garut 2", "Area Garut 7", "M.MBG2- Malangbong 2"], ["Reg. Garut 2", "Area Garut 7", "M.MLBG- Malangbong"], ["Reg. Garut 2", "Area Garut 7", "M.SLAW- Selaawi"], ["Reg. Garut 2", "Area Garut 8", "M.BYR2- Banyuresmi 2"], ["Reg. Garut 2", "Area Garut 8", "M.BYRM- Banyuresmi"], ["Reg. Garut 2", "Area Garut 8", "M.CBUK- Cibiuk"], ["Reg. Garut 2", "Area Garut 8", "M.KDG2- Kadungora 2"], ["Reg. Garut 2", "Area Garut 8", "M.KDGR- Kadungora"], ["Reg. Garut 2", "Area Garut 8", "M.LGR2- Leles Garut 2"], ["Reg. Garut 2", "Area Garut 8", "M.LLGR- Leles Garut"], ["Reg. Garut 2", "Area Garut 8", "M.LWGN- Lewigoong"], ["Reg. Garut 2", "Area Sumedang 1", "M.COGG- Conggeang"], ["Reg. Garut 2", "Area Sumedang 1", "M.CSTU- Cisitu"], ["Reg. Garut 2", "Area Sumedang 1", "M.DMRJ- Darmaraja"], ["Reg. Garut 2", "Area Sumedang 1", "M.JTGL- Jatinunggal"], ["Reg. Garut 2", "Area Sumedang 1", "M.PSSD- Paseh Sumedang"], ["Reg. Garut 2", "Area Sumedang 1", "M.TOMO- Tomo"], ["Reg. Garut 2", "Area Sumedang 1", "M.UJJY- Ujung Jaya"], ["Reg. Garut 2", "Area Sumedang 1", "M.WADO- Wado"], ["Reg. Garut 2", "Area Sumedang 2", "M.BHD2- Buah Dua 2"], ["Reg. Garut 2", "Area Sumedang 2", "M.BHDA- Buah Dua"], ["Reg. Garut 2", "Area Sumedang 2", "M.CMLK- Cimalaka Sumedang"], ["Reg. Garut 2", "Area Sumedang 2", "M.SMD2- Sumedang Utara 2"], ["Reg. Garut 2", "Area Sumedang 2", "M.SMDR- Sumedang Utara"], ["Reg. Garut 2", "Area Sumedang 2", "M.SMSL- Sumedang Selatan"], ["Reg. Garut 2", "Area Sumedang 2", "M.TJK2- Tanjungkerta 2"], ["Reg. Garut 2", "Area Sumedang 2", "M.TJKR- Tanjungkerta"], ["Reg. Garut 2", "Area Sumedang 3", "M.CGG2- Cimanggung 2"], ["Reg. Garut 2", "Area Sumedang 3", "M.CMGG- Cimanggung"], ["Reg. Garut 2", "Area Sumedang 3", "M.JTNG- Jatinangor"], ["Reg. Garut 2", "Area Sumedang 3", "M.PMLH- Pamulihan"], ["Reg. Garut 2", "Area Sumedang 3", "M.PMN2- Pamulihan 2"], ["Reg. Garut 2", "Area Sumedang 3", "M.SKSR- Sukasari"], ["Reg. Garut 2", "Area Sumedang 3", "M.TJSR- Tanjungsari"]].map(([region,area,unit])=>({region,area,unit}));
+const unitKey=u=>identity(String(u||'').split('-')[0]);
+const geoByCode=new Map(rosterGeo.map(g=>[unitKey(g.unit),g]));
+const picChosen=p=>!selectedPics.size||selectedPics.has(p);
+const hasUnits=n=>!!directory[n]?.length;
+let geoOwners=new Map(),geoSelected=[],refreshAdmin=()=>{};
+function geoActive(){return ['Region','Area','Unit'].some(k=>el(k).value)}
+function geoOK(u){
+ if(!geoActive())return true;
+ const g=geoByCode.get(unitKey(u));
+ return !!g&&(!el('Region').value||g.region===el('Region').value)&&(!el('Area').value||g.area===el('Area').value)&&(!el('Unit').value||unitKey(u)===unitKey(el('Unit').value));
+}
+function syncGeo(){
+ geoOwners=new Map(Object.entries(directory).flatMap(([p,us])=>us.map(u=>[unitKey(u),p])));
+ const all=rosterGeo.filter(g=>picChosen(geoOwners.get(unitKey(g.unit))));
+ options('Region',all.map(g=>g.region),'Semua region');
+ const regional=all.filter(g=>!el('Region').value||el('Region').value===g.region);
+ options('Area',regional.map(g=>g.area),'Semua area');
+ options('Unit',regional.filter(g=>!el('Area').value||el('Area').value===g.area).map(g=>g.unit),'Semua unit');
+ geoSelected=all.filter(g=>geoOK(g.unit));
+}
+const workday=d=>dow(d)<6&&!offDays.has(d);
+function geoRender(){
+ const panel=el('Territory'),kind=norm(categories[activity]);
+ panel.hidden=el('Stage').value==='p'||!!kind&&!['phase out','cash in'].includes(kind);
+ if(panel.hidden)return;
+ const days=[];
+ for(let t=Date.parse(range[0]);t<=Date.parse(range[1]);t+=prodDay)days.push(isoDay(t));
+ const count=days.filter(workday).length,amounts=new Map(),parts=new Map();
+ const mode=days.length<=7?'day':days.length<=42?'week':'month';
+ const bucket=d=>mode==='day'?d:mode==='month'?d.slice(0,7):isoDay(Date.parse(d)-dow(d)*prodDay);
+ for(const d of days){let k=bucket(d);if(!parts.has(k))parts.set(k,[]);parts.get(k).push(d)}
+ const keys=[...parts.keys()],labels=[...parts.values()].map(a=>mode==='month'?a[0].slice(0,7):a.length===1?shortDate(a[0]):shortDate(a[0])+' – '+shortDate(a.at(-1)));
+ for(const u of geoSelected)amounts.set(unitKey(u.unit),Array(keys.length).fill(0));
+ for(const e of dataScope()){
+  if(e.stage!=='r')continue;
+  for(const r of e.lines){
+   if(!r['Nama Nasabah']||!['phase out','cash in'].includes(norm(r['Jenis RWO'])))continue;
+   const a=amounts.get(unitKey(r.Unit)),i=keys.indexOf(bucket(e.date));
+   if(a&&i>=0)a[i]+=num(r['Nominal RWO']);
+  }
+ }
+ const unassigned=geoSelected.filter(g=>!geoOwners.has(unitKey(g.unit))).length;
+ el('GeoInfo').textContent=range.join(' – ')+' • '+geoSelected.length+' unit'+(unassigned?' ('+unassigned+' belum ditugaskan)':'')+' × '+count+' hari kerja × Rp 500.000 • Senin–Sabtu di luar hari libur. Pilih nama wilayah untuk memfilter.';
+ for(const [field,id] of [['area','Area'],['region','Region']]){
+  const groups=new Map(),make=name=>({name,n:0,values:keys.map(()=>0)}),total=make('Total');
+  for(const g of geoSelected){
+   if(!groups.has(g[field]))groups.set(g[field],make(g[field]));
+   for(const row of [groups.get(g[field]),total]){
+    row.n++;amounts.get(unitKey(g.unit)).forEach((v,i)=>row.values[i]+=v);
+   }
+  }
+  const rows=[...groups.values()];
+  for(const r of [...rows,total]){r.sum=prodSum(r.values);r.target=r.n*count*500000;r.pct=rate(r.target,r.sum)}
+  rows.sort((a,b)=>(b.pct||0)-(a.pct||0)||b.sum-a.sum||a.name.localeCompare(b.name,'id'));
+  const t=el(id+'Result');t.replaceChildren();
+  const head=t.createTHead().insertRow();
+  for(const h of [id,'Unit',...labels,'Total','Rata-rata harian','Target','Capaian ↓'])head.append(text('th',h));
+  const body=t.createTBody(),foot=t.createTFoot(),avgs=rows.map(r=>r.sum),lo=Math.min(...avgs),hi=Math.max(...avgs);
+  for(const r of [...rows,total]){
+   const tr=(r===total?foot:body).insertRow(),first=tr.insertCell();
+   if(r===total)first.textContent=r.name;
+   else{const btn=text('button',r.name);btn.onclick=()=>{el(id).value=r.name;el(id).dispatchEvent(new Event('change'))};first.append(btn)}
+   tr.insertCell().textContent=r.n;
+   for(const v of [...r.values,r.sum])tr.insertCell().textContent=prodMoney(v);
+   const avg=tr.insertCell();avg.textContent=prodMoney(count?r.sum/count:null);
+   tr.insertCell().textContent=prodMoney(r.target);
+   const pct=tr.insertCell();pct.textContent=formatRate(r.pct);
+   if(r!==total&&count){
+    const rel=hi===lo?Math.min(1,r.pct/100):(r.sum-lo)/(hi-lo);
+    avg.style.background='hsl('+Math.round(146*rel)+' 72% 85%)';
+    pct.style.background='hsl('+Math.round(146*Math.max(0,Math.min(1,r.pct/100)))+' 70% 83%)';
+   }
+  }
+ }
+}
 function cashPlanRows(rows,roster,match,from,to){
- const names=new Set(roster), daily=new Map(), result=[];
+ const names=new Set(roster.filter(hasUnits)), daily=new Map(), result=[];
  for(const src of rows){
   if(src.Status==='Dihapus')continue;
   const day=String(src.Tanggal||src.Timestamp||'').slice(0,10);
   if(day<from||day>to)continue;
   const name=match(src),kind=norm(src['Rencana Tindakan']);
   if(!name){result.push(src);continue}
-  names.add(name);
+  if(!hasUnits(name)&&kind==='cash in')continue;
   const key=JSON.stringify([name,day]);
   if(!daily.has(key))daily.set(key,{phase:0,cash:[]});
   const item=daily.get(key);
@@ -567,7 +664,9 @@ function dataScope(source=events){
   if(!dates(e)||(selectedPics.size&&!selectedPics.has(e.name)))continue;
   if((report==='p'||report==='r')&&report!==e.stage)continue;
   const lines=e.lines.filter(row=>{
-   if(unit&&identity(unit)!==identity(row.Unit))return false;
+   if(!row.Unit&&e.stage==='p'&&norm(row['Rencana Tindakan'])==='cash in'){
+    if(!directory[e.name]?.some(geoOK))return false;
+   }else if(!geoOK(row.Unit))return false;
    const kind=rowCategory(row,e.stage);
    if(report==='noCash'&&(e.stage==='p'?kind!=='phase out':!['phase out','cash in'].includes(kind)))return false;
    if(e.stage==='r'&&el('Metric').value==='noa'&&!kind)return false;
@@ -585,7 +684,7 @@ function buildTable(scope){
   const key=JSON.stringify([crm?norm(e.name):(e.code||e.name),role==='AOM'?e.unit:'']);
   if(!grouped.has(key))grouped.set(key,{name:e.name||'—',unit:e.unit||'—',cats:categories.map(empty),total:empty()});
   const group=grouped.get(key), s=e.stage;
-  const rows=crm?e.lines.filter(r=>!el('Unit').value||identity(r.Unit)===identity(el('Unit').value)):e.lines;
+  const rows=e.lines;
   if(!crm){
    group.total[s]++;
    const found=new Set(rows.map(r=>norm(pcr?r[s==='p'?'Rencana RWO':'Realisasi Kunjungan']:r.Kegiatan)));
@@ -802,6 +901,7 @@ function trendPics(){
  const strip=el('TrendPics');
  strip.replaceChildren();
  for(const name of selectedPics){
+  if(geoActive()&&!visitEvents.some(e=>e.name===name&&geoOK(e.unit)))continue;
   const fig=document.createElement('figure'),src=photoFor(name);
   fig.title=name;
   if(typeof src==='string'){
@@ -1186,7 +1286,7 @@ function renderRecap(){
 let todayByPic=new Map(),planDays=[],loadingDays=false,failedDays=0;
 const inPeriod=d=>d>=range[0]&&d<=range[1];
 function acceptsPlan(pic,unit){
- return (!selectedPics.size||selectedPics.has(pic))&&(!el('Unit').value||identity(el('Unit').value)===identity(unit));
+ return picChosen(pic)&&geoOK(unit);
 }
 function phaseVisible(){
  return el('Stage').value!=='r'&&(activity<0||categories[activity]==='Phase Out');
@@ -1275,7 +1375,7 @@ function renderPhaseOut(){
  renderDailyPlans();chart.closest('section').hidden=!phaseVisible();
  if(!phaseVisible())return;
  if(!data){chart.textContent='Perbarui backend CRM untuk memuat analisis Phase Out.';return}
- const allowed=r=>(!selectedPics.size||selectedPics.has(r.pic))&&(!el('Unit').value||identity(r.unit)===identity(el('Unit').value));
+ const allowed=r=>acceptsPlan(r.pic,r.unit);
  const groups=data.groups.filter(allowed),period=groups.filter(r=>r.date>=range[0]&&r.date<=range[1]);
  const plan=period.reduce((s,r)=>s+r.plan,0),done=period.reduce((s,r)=>s+r.done,0);
  chart.append(text('p',range.join(' – ')+' · '+done+' dari '+plan+' NOA terealisasi pada tanggal plan Excel · '+formatRate(rate(plan,done))));
@@ -1312,33 +1412,12 @@ const prodDefaults='01-01 01-16 02-16 02-17 03-18 03-19 03-20 03-21 03-22 03-23 
 function prodRead(key){try{return localStorage.getItem('garut.prod.'+key)}catch{return null}}
 function prodSave(key,value){try{localStorage.setItem('garut.prod.'+key,value);return true}catch{return false}}
 el('Off').value=prodRead('off')??prodDefaults;
-let offDays=new Set(el('Off').value.split(/[\s,;]+/)),novData=new Map(),prodCache,prodSeq=0;
-const prodKey=n=>identity(n).replace(/^virl[iy]+anasabilaputriiskandar$/,'virlyanasabilaputriiskandar');
-function readNovember(csv){
- const entries=new Map();
- for(const line of csv.trim().split(/\r?\n/).slice(1)){
-  const [name,value]=line.split(/[;,]/);
-  if(!name||!/^\d+$/.test(value?.trim()||''))throw Error();
-  entries.set(prodKey(name),Number(value));
- }
- if(entries.size!==13||[...entries.values()].reduce((a,b)=>a+b,0)!==295530720)throw Error();
- return entries;
-}
-try{novData=readNovember(prodRead('nov'))}catch{}
-el('Nov').onchange=async e=>{
- const file=e.target.files[0];if(!file)return;
- try{
-  const csv=await file.text();novData=readNovember(csv);
-  el('NovMsg').textContent='13 PIC • Rp 295.530.720 • '+(prodSave('nov',csv)?'tersimpan di browser':'berlaku selama halaman terbuka');
-  renderProd();
- }catch{el('NovMsg').textContent='Data tidak cocok. Gunakan November_2026.csv dari paket.'}
- e.target.value='';
-};
-el('ClearNov').onclick=()=>{novData.clear();prodSave('nov','');el('NovMsg').textContent='Pembanding kembali ke data CRM.';renderProd()};
+let offDays=new Set(el('Off').value.split(/[\s,;]+/)),prodSeq=0;
+const comparisonCache=new Map();
 el('OffApply').onclick=()=>{
  const dates=el('Off').value.split(/[\s,;]+/).filter(Boolean);
  if(dates.some(d=>!/^\d{4}-\d\d-\d\d$/.test(d)||!Number.isFinite(Date.parse(d))||isoDay(d)!==d))return alert('Periksa tanggal. Gunakan format YYYY-MM-DD.');
- offDays=new Set(dates);prodSave('off',dates.join(', '));renderProd();
+ offDays=new Set(dates);prodSave('off',dates.join(', '));renderProd();geoRender();
 };
 const prodSort={Week:['avg',-1],Month:['avg',-1]};
 const prodMoney=n=>n==null?'—':cash(Math.round(n));
@@ -1381,67 +1460,53 @@ function prodRows(data,groups,days,monthly){
  return [...data].map(([name,byDate])=>{
   const cols=groups.map(dates=>prodSum(dates.map(d=>byDate.get(d)||0)));
   const sum=prodSum(cols),avg=days?sum/days:null;
-  const prev=monthly?byDate.get('prev'):null;
-  const warn=monthly?prev!=null&&sum<prev:avg!=null&&avg<1000000;
-  const note=monthly?(prev==null?'Tanpa pembanding':warn?'Kinerja menurun dibanding bulan lalu':sum===prev?'Sama dengan bulan lalu':'Meningkat'):(avg==null?'Tanpa hari kerja':warn?'Evaluasi':'Tercapai');
+  const prev=null,status=byDate.get('progress');
+  const warn=monthly?status===-1:avg!=null&&avg<1000000;
+  const note=monthly?(status===-1?'Kinerja menurun dibanding bulan lalu':status===0?'Sama dengan bulan lalu':status===1?'Meningkat':status==='loading'?'Memeriksa…':status==='error'?'Gagal memuat pembanding':range[1].startsWith('2026-12')?'Tidak tercantum di lampiran November':'Belum ada data bulan lalu'):(avg==null?'Tanpa hari kerja':warn?'Evaluasi':'Tercapai');
   return {name,...cols,sum,avg,prev,note,warn};
  });
 }
-function paintProd(period,real,previous){
- const {week,month,weeks,prev}=period;
- const unit=identity(el('Unit').value),kind=norm(categories[activity]);
- const imported=!assigned.size&&prev[0]==='2026-11-01'&&novData.size>0&&!unit&&!kind;
- const names=selectedPics.size?[...selectedPics]:picNames();
- const data=new Map(names.map(n=>[n,new Map()]));
- const match=rosterMatcher(real),oldMatch=rosterMatcher(previous);
- function add(rows,old){
-  for(const r of rows){
-   if(r.Status==='Dihapus'||!r['Nama Nasabah']||(unit&&identity(r.Unit)!==unit))continue;
-   const type=norm(r['Jenis RWO']);
-   if(!['cash in','phase out'].includes(type)||(kind&&kind!==type))continue;
-   const byDate=data.get((old?oldMatch:match)(r));if(!byDate)continue;
-   const d=String(r.Tanggal||r.Timestamp||'').slice(0,10);
-   if(old&&(d<prev[0]||d>prev.at(-1)))continue;
-   const key=old?'prev':d;
-   byDate.set(key,(byDate.get(key)||0)+num(r['Nominal RWO']));
-  }
- }
- add(real,false);
- if(imported){for(const [n,m] of data)if(novData.has(prodKey(n)))m.set('prev',novData.get(prodKey(n)))}
- else add(previous,true);
- const wd=week.filter(d=>!offDays.has(d)).length,md=month.filter(d=>dow(d)<6&&!offDays.has(d)).length;
- el('ProdInfo').textContent='Realisasi penagihan dalam rupiah • Mengikuti minggu dan bulan tanggal akhir filter ('+range[1]+'). Klik judul kolom untuk mengurutkan.';
- el('WeekName').textContent='Mingguan · '+shortDate(week[0])+' – '+shortDate(week[4]);
- el('WeekInfo').textContent='Total Senin–Jumat ÷ '+wd+' hari kerja Senin–Jumat • Evaluasi jika rata-rata di bawah Rp 1.000.000.';
- el('MonthName').textContent='Bulanan · '+new Date(month[0]).toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'});
- el('MonthInfo').textContent='Total ÷ '+md+' hari kerja Senin–Sabtu • Minggu kalender Senin–Minggu. Total minggu 1–'+weeks.length+' dibandingkan dengan penagihan penuh '+prev[0].slice(0,7)+(imported?' dari lampiran.':previous.length?' dari CRM.':' belum tersedia.')+(prev[0]==='2026-11-01'&&!imported&&!unit&&!kind?(assigned.size?' Pembanding mengikuti unit dari Realisasi CRM.':' Impor CSV untuk memakai angka lampiran.'):'')+(month[0].startsWith('2026')?'':' Periksa daftar hari libur tahun ini.');
- drawProd('Week',week.map((d,i)=>['Sen','Sel','Rab','Kam','Jum'][i]+' '+shortDate(d)+(offDays.has(d)?' · libur':'')),prodRows(data,week.map(d=>[d]),wd,false),wd);
- drawProd('Month',weeks.map((a,i)=>'Mgg '+(i+1)+' ('+Number(a[0].slice(-2))+'–'+Number(a.at(-1).slice(-2))+')'),prodRows(data,weeks,md,true),md);
- el('ProdTables').hidden=false;
-}
 async function renderProd(){
  if(!crm||!raw)return;
- const seq=++prodSeq;
- el('Prod').hidden=false;
- if(el('Stage').value==='p'||(activity>=0&&!['cash in','phase out'].includes(norm(categories[activity])))){
-  el('ProdTables').hidden=true;el('ProdInfo').textContent='Pilih Realisasi dan aktivitas penagihan untuk melihat produktifitas.';return;
+ const seq=++prodSeq,kind=norm(categories[activity]);
+ const hidden=el('Stage').value==='p'||(activity>=0&&!['cash in','phase out'].includes(kind));
+ el('Prod').hidden=hidden;if(hidden)return;
+ const {week,month,weeks,prev}=prodPeriod(range[1]);
+ const w=week.filter(inPeriod),ms=weeks.filter(g=>g.some(inPeriod)).map(g=>g.filter(inPeriod));
+ const names=picNames().filter(n=>picChosen(n)&&(!geoActive()||directory[n].some(geoOK)));
+ const data=new Map(names.map(n=>[n,new Map()]));
+ for(const e of dataScope()){
+  if(e.stage!=='r')continue;
+  for(const r of e.lines){
+   if(!r['Nama Nasabah']||!['cash in','phase out'].includes(norm(r['Jenis RWO'])))continue;
+   if(!data.has(e.name))data.set(e.name,new Map());
+   const byDate=data.get(e.name);
+   byDate.set(e.date,(byDate.get(e.date)||0)+num(r['Nominal RWO']));
+  }
  }
- const period=prodPeriod(range[1]),{month,week,weeks,prev}=period;
- const fetchDates=(a,b)=>a>=range[0]&&b<=range[1]?Promise.resolve(raw.real):fetchOverview(1+(Date.parse(b)-Date.parse(a))/prodDay,a,b).then(d=>{if(d.asVersion!==raw.asVersion)throw Error('Perubahan kelolaan');return d.real.map(byAssignment)});
- const source=raw;
- if(prodCache?.source!==source){
-  el('ProdTables').hidden=true;el('ProdInfo').textContent='Memuat realisasi mingguan dan bulanan…';
-  const a=week[0]<month[0]?week[0]:month[0],b=week[4]>month.at(-1)?week[4]:month.at(-1);
-  prodCache={source,current:fetchDates(a,b)};
+ const wd=w.filter(workday).length,md=ms.flat().filter(workday).length;
+ el('ProdInfo').textContent='Realisasi dalam periode filter • Minggu dan bulan tanggal akhir • Klik kolom untuk mengurutkan.';
+ el('WeekName').textContent='Mingguan · '+shortDate(week[0])+' – '+shortDate(week[4]);
+ el('WeekInfo').textContent=w.length?'Senin–Jumat • '+wd+' hari kerja terpilih • Evaluasi di bawah Rp 1.000.000/hari.':'Tidak ada Senin–Jumat dalam bagian minggu yang dipilih.';
+ el('Week').parentElement.style.display=w.length?'':'none';
+ if(w.length)drawProd('Week',w.map(d=>['Sen','Sel','Rab','Kam','Jum'][dow(d)]+' '+shortDate(d)+(offDays.has(d)?' · libur':'')),prodRows(data,w.map(d=>[d]),wd,false),wd);
+ const m=range[1].slice(0,7);
+ el('MonthName').textContent='Bulanan · '+new Date(month[0]).toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'});
+ el('MonthInfo').textContent=md+' hari kerja terpilih Senin–Sabtu • Total terfilter dibandingkan dengan capaian penuh per nama PIC '+prev[0].slice(0,7)+(m==='2026-12'?' dari lampiran November.':' dari Realisasi CRM.');
+ const paint=(comparison,fallback)=>{
+  for(const [n,a] of data)a.set('progress',comparison?.[n]??fallback);
+  drawProd('Month',ms.map(a=>'Mgg '+(weeks.findIndex(g=>g.includes(a[0]))+1)+' ('+Number(a[0].slice(-2))+'–'+Number(a.at(-1).slice(-2))+')'),prodRows(data,ms,md,true),md);
+ };
+ el('ProdTables').hidden=false;
+ const query=new URLSearchParams({action:'progressCRM',month:m,from:range[0],to:range[1],kind,units:geoActive()?geoSelected.map(g=>unitKey(g.unit)).join(',')||'none':''}).toString();
+ if(!comparisonCache.has(query)){
+  comparisonCache.set(query,fetch(API+'?'+query).then(r=>r.json()).then(d=>d.ok&&d.asVersion===raw.asVersion?d.comparison:null).catch(()=>null));
  }
- try{
-  const real=await prodCache.current;
-  if(seq!==prodSeq||raw!==source)return;
-  const local=!assigned.size&&prev[0]==='2026-11-01'&&novData.size&&!el('Unit').value&&activity<0;
-  if(!local)prodCache.old??=fetchDates(prev[0],prev.at(-1)).catch(()=>[]);
-  const previous=local?[]:await prodCache.old;
-  if(seq===prodSeq&&raw===source)paintProd(period,real,previous);
- }catch(err){if(seq===prodSeq){el('ProdTables').hidden=true;el('ProdInfo').textContent='Realisasi belum bisa dimuat. Klik Muat ulang.';console.error(err)}}
+ paint(null,'loading');
+ const result=await comparisonCache.get(query);
+ if(seq!==prodSeq)return;
+ if(!result)comparisonCache.delete(query);
+ paint(result,result?undefined:'error');
 }
 function initAssignments(){
  let state,key,session=0,timer;
@@ -1465,21 +1530,28 @@ function initAssignments(){
  function list(){
   const body=el('Units'),query=norm(el('Find').value),pic=el('Origin').value;
   body.replaceChildren();
+  const filtered=new Map();
+  for(const e of dataScope())if(e.stage==='r')for(const r of e.lines){
+   if(!r['Nama Nasabah']||!['cash in','phase out'].includes(norm(r['Jenis RWO'])))continue;
+   const code=unitKey(r.Unit);filtered.set(code,(filtered.get(code)||0)+num(r['Nominal RWO']));
+  }
   for(const u of state.units){
-   if(pic&&pic!==u.pic||!norm(u.unit+' '+u.pic).includes(query))continue;
+   if(!picChosen(u.pic)||!geoOK(u.unit)||pic&&pic!==u.pic||!norm(u.unit+' '+u.pic).includes(query))continue;
    const row=body.insertRow(),box=document.createElement('input'),label=text('label','');
    box.type='checkbox';box.checked=chosen.has(u);
    box.onchange=()=>{if(box.checked)chosen.add(u);else chosen.delete(u);preview()};
    label.append(box,document.createTextNode(u.unit));row.insertCell().append(label);
-   row.insertCell().textContent=u.pic;row.insertCell().textContent=cash(u.amount);
+   row.insertCell().textContent=u.pic;
+   row.insertCell().textContent=el('Stage').value==='p'?'—':cash(filtered.get(unitKey(u.unit))||0);
+   row.insertCell().textContent=cash(u.amount);
   }
-  if(!body.rows.length){const c=body.insertRow().insertCell();c.colSpan=3;c.textContent='Tidak ada unit yang cocok.'}
+  if(!body.rows.length){const c=body.insertRow().insertCell();c.colSpan=4;c.textContent='Tidak ada unit yang cocok.'}
  }
  function preview(){
   touch();
   const to=el('Target').value,items=[...chosen],valid=to&&items.length&&items.every(u=>u.pic!==to);
   el('Save').disabled=!valid;
-  el('Count').textContent=items.length+' dari '+state.units.length+' unit dipilih • '+cash(items.reduce((n,u)=>n+u.amount,0));
+  el('Count').textContent=items.length+' dari '+state.units.filter(u=>picChosen(u.pic)&&geoOK(u.unit)).length+' unit dipilih • '+cash(items.reduce((n,u)=>n+u.amount,0));
   el('Changes').textContent=!items.length?'Pilih satu atau beberapa unit.':!to?'Pilih PIC penerima.':!valid?'PIC baru sudah mengelola salah satu unit terpilih.':'Perubahan di formulir CRM\n'+items.map(u=>u.unit+' · '+u.pic+' → '+to).join('\n');
   const body=el('Preview');body.replaceChildren();
   if(!valid)return;
@@ -1516,7 +1588,7 @@ function initAssignments(){
    state=data;chosen.clear();state.units.sort((a,b)=>a.unit.localeCompare(b.unit,'id'));
    el('Key').hidden=el('Open').hidden=true;el('Lock').hidden=el('Work').hidden=false;
    el('Find').value='';
-   for(const k of ['Origin','Target'])el(k).replaceChildren(new Option(k==='Origin'?'Semua PIC':'Pilih PIC baru',''),...state.pics.sort().map(n=>new Option(n,n)));
+   for(const k of ['Origin','Target'])el(k).replaceChildren(new Option(k==='Origin'?'Semua PIC':'Pilih PIC baru',''),...(k==='Origin'?['Belum ditugaskan',...state.pics.sort()]:state.pics.sort()).map(n=>new Option(n,n)));
    el('History').replaceChildren(...state.log.map(entry=>text('p',entry.time+' WIB · '+(entry.op==='undo'?'Pemulihan':'Pemindahan')+' · '+entry.moves.map(m=>m.unit+' ('+m.from+' → '+m.to+')').join(', '))));
    el('Undo').disabled=!state.log.length;
    el('Notice').textContent=state.missing?'Di luar direktori, tidak masuk pratinjau • '+cash(state.missing):'Seluruh capaian unit terpilih ikut berpindah.';
@@ -1524,6 +1596,7 @@ function initAssignments(){
   }catch(e){if(id===session){lock();msg((saved?'Tersimpan. Buka kembali panel. ':op!=='read'?'Periksa riwayat sebelum mencoba kembali. ':'')+e.message)}}
   finally{if(id===session)el('Work').disabled=el('Open').disabled=false}
  }
+ refreshAdmin=()=>{if(!state)return;chosen.clear();list();preview()};
  el('Open').onclick=()=>update('read');el('Lock').onclick=lock;
  el('Save').onclick=()=>update('save');el('Undo').onclick=()=>update('undo');
  el('Origin').onchange=el('Find').oninput=list;el('Target').onchange=preview;
@@ -1540,7 +1613,7 @@ function render(){
  if(!raw)return;
  const picks=[...selectedPics];
  el('Selection').textContent=picks.length===0?'Semua CRM':picks.length===1?picks[0]:picks.length+' CRM dipilih';
- options('Unit',[...(picks.length?picks:Object.keys(directory)).flatMap(n=>directory[n]||[]),...visitEvents.filter(e=>e.stage==='r'&&(!picks.length||selectedPics.has(e.name))).map(e=>e.unit)],'Semua unit');
+ syncGeo();geoRender();refreshAdmin();
  const shown=dataScope(visitEvents);
  renderRecap();void renderProd();chart(shown);drawMap(shown);renderPhaseOut();
 }
@@ -1550,14 +1623,14 @@ async function load(){
  if(!from||!to||from>to){el('Status').textContent='Pilih rentang tanggal yang valid.';return}
  const days=Math.max(1,Math.floor((Date.parse(to)-Date.parse(from))/86400000)+1);
  if((Date.parse(to)-Date.parse(from))/86400000>=limit){el('Status').textContent='Pilih maksimal '+limit+' hari.';return}
- el('Dates').textContent=from===to?from:from+' – '+to;
+ el('Dates').title=from+' – '+to;el('Dates').textContent=from===to?shortDate(from)+' '+from.slice(0,4):shortDate(from)+' – '+shortDate(to);
  el('Status').textContent='Memuat data…';el('Export').disabled=true;
  try{
   const [payload,roster]=await Promise.all([fetchOverview(days,from,to),fetch(API+'?action=directory').then(r=>r.json())]);
   if(!roster.ok||!roster.units)throw Error('Direktori unit belum tersedia.');
   if(id!==serial)return;
   if(payload.asVersion!==roster.asVersion)throw Error('Kelolaan berubah. Klik Muat ulang.');
-  assigned=new Map(payload.owners||[]);
+  comparisonCache.clear();assigned=new Map(payload.owners||[]);
   directory=roster.units;updateChoices();
   visitEvents=fromCrm(payload);
   payload.real=payload.real.map(byAssignment);
@@ -1594,6 +1667,8 @@ window.setInterval(refreshNewDay,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNewDay()});
 el('Apply').onclick=()=>{el('Apply').closest('details').open=false;load()};
 el('Reload').onclick=load;
+el('Region').onchange=()=>{el('Area').value=el('Unit').value='';render()};
+el('Area').onchange=()=>{el('Unit').value='';render()};
 for(const id of ['Unit','Stage'])el(id).onchange=render;
 el('Metric').onchange=()=>{sortColumn=null;updateActivityOptions();render()};
 const panel=el('MapPanel'),full=el('Full');
