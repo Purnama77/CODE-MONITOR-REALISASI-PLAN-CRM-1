@@ -204,6 +204,33 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 #ovRouteList{max-height:105px;overflow:auto}
 #ovMap .crm-pin{transform-origin:50% 100%}
 #overview .legend .tip{background:var(--tone);clip-path:polygon(0 0,100% 0,50% 100%);border-radius:0;width:12px;height:10px}
+#overview #ovProd[hidden],#ovProdTables[hidden]{display:none}
+#ovProd i{display:inline-block;width:85px;height:9px;border-radius:8px;background:linear-gradient(90deg,#fa9090,#ffe294,#65d6a7)}
+#ovProd summary{cursor:pointer;color:#8c440a;font-weight:bold}
+#ovProd details,#ovProd p,#ovProd .recap-head span{font-size:12px;color:#465b71;line-height:1.6}
+#ovProd textarea{width:100%;box-sizing:border-box;font:inherit}
+#ovProd details>*{margin:8px 0}
+#ovProdTables{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,1120px),1fr));gap:20px;margin-top:14px}
+#ovProd .pt{min-width:0;--ink:#155575}
+#ovProd .pt+.pt{--ink:#08655d}
+#ovProd .pt>div:first-child{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+#ovProd h3{font-size:16px;color:var(--ink);margin:0}
+#overview #ovProd .pt label{flex:0 1 185px}
+#overview #ovProd table{table-layout:auto;font-size:13px}
+#overview #ovProd :is(th,td){padding:10px;white-space:nowrap;overflow-wrap:normal}
+#overview #ovProd th{background:var(--ink);color:white}
+#overview #ovProd th button{background:none;color:inherit;padding:0;border:0;min-height:0;font:inherit;cursor:pointer;box-shadow:none}
+#overview #ovProd :is(th,td):first-child{position:sticky;left:0;z-index:1;text-align:left;white-space:normal;min-width:clamp(115px,28vw,165px);box-shadow:2px 0 4px #1630471f}
+#overview #ovProd tbody td:first-child{background:white;font-weight:600}
+#overview #ovProd tbody tr:nth-child(even) td:first-child{background:#f7fafc}
+#overview #ovProd tbody td:nth-last-child(3){background:#e5f3fa;color:#124369;font-weight:bold}
+#overview #ovProd tbody tr:hover td{box-shadow:inset 0 -2px #e49832}
+#overview #ovProd tfoot td{background:var(--ink);color:white;font-weight:700}
+#ovProd .flag{color:#a02328;background:#ffe7e6;border-radius:6px;padding:4px 7px;font-weight:600}
+#overview #ovProd tbody td:last-child{text-align:left;white-space:normal;min-width:130px}
+#overview #ovProd table th button{color:white;background:transparent;min-height:28px}
+#overview #ovProd .flag{display:inline-block}
+#overview #ovProd .ov-scroll{overflow:auto;isolation:isolate}
 </style></head>
 <body class="dashboard-page"><section id="overview" data-role="crm" data-home="https://script.google.com/macros/s/AKfycbx8RrhRuQdYw6srA_wKyRO0FtRT2hzQ9D8jVHWC-2zW8p2Wo8jyIR9oMg7dJTgKfYyieA/exec"><header class="overview-head"><div><span class="branch">PNM CABANG GARUT</span><h1 id="ovTitle"></h1></div><div class="head-actions"><a id="ovHome" target="_top">Menu utama</a><button id="ovExport">Ekspor Excel</button></div></header>
 <section class="filters" aria-label="Filter dashboard">
@@ -223,6 +250,20 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 <p id="ovStatus" role="status"></p>
 <div class="overview-grid">
  <section class="panel-ov recap"><div class="recap-head"><h2 id="ovRecapTitle">Klasemen Realisasi Kegiatan Harian</h2><span id="ovTableHint" aria-live="polite"></span></div><div class="ov-scroll" id="ovTableWrap" data-mode="all" tabindex="0" aria-label="Tabel rekap per petugas"><table id="ovTable" aria-labelledby="ovRecapTitle"></table></div></section>
+<section class="panel-ov recap" id="ovProd" hidden>
+<div class="recap-head"><h2>PRODUKTIFITAS CRM</h2><span>Rata-rata rendah <i></i> tinggi</span></div>
+<p id="ovProdInfo" role="status"></p>
+<details><summary>Atur hari libur dan pembanding November 2026</summary>
+<label>Hari libur dan cuti bersama • sesuaikan dengan kalender cabang (YYYY-MM-DD)
+<textarea id="ovOff" rows="3"></textarea></label>
+<button id="ovOffApply">Terapkan hari libur</button>
+<label>Impor November_2026.csv dari paket untuk pembanding Desember di browser ini
+<input type="file" id="ovNov" accept=".csv"></label>
+<button id="ovClearNov">Hapus pembanding lokal</button> <span id="ovNovMsg" role="status"></span></details>
+<div id="ovProdTables">
+<div class="pt"><div><h3 id="ovWeekName"></h3></div><p id="ovWeekInfo"></p><div class="ov-scroll" tabindex="0"><table id="ovWeek" aria-labelledby="ovWeekName"></table></div></div>
+<div class="pt"><div><h3 id="ovMonthName"></h3></div><p id="ovMonthInfo"></p><div class="ov-scroll" tabindex="0"><table id="ovMonth" aria-labelledby="ovMonthName"></table></div></div>
+</div></section>
  <section class="panel-ov recap"><h2>Plan Phase Out murni</h2><p id="ovOriginalInfo" aria-live="polite"></p><div style="overflow-x:auto"><table><thead><tr><th>Tanggal plan</th><th>PIC</th><th>Nasabah</th><th>Unit</th><th>OS Total</th><th>Status</th></tr></thead><tbody id="ovOriginalRows"></tbody></table></div></section>
  <section class="panel-ov recap"><h2>Plan Hasil Reschedule dari Plan Sebelumnya</h2><p id="ovMovedInfo" aria-live="polite"></p><div style="overflow-x:auto"><table><thead><tr><th>Jadwal sebelumnya</th><th>Jadwal baru</th><th>PIC</th><th>Nasabah</th><th>Unit</th><th>OS Total</th><th>Keterangan</th><th>Status</th></tr></thead><tbody id="ovMovedRows"></tbody></table></div></section>
  <section class="panel-ov recap"><h2>Analisis Plan Phase Out</h2>
@@ -1211,13 +1252,164 @@ function renderPhaseOut(){
   month.append(text('p',label+' · '+formatRate(rate(best.plan,best.done))+' · '+tied.map(r=>r.pic+' ('+r.done+'/'+r.plan+')').join(', ')));
  }
 }
+// Produktifitas CRM. Kalender menggunakan tanggal WIB dari sumber.
+const prodDay=86400000, isoDay=t=>new Date(t).toISOString().slice(0,10);
+const dow=d=>(new Date(d).getUTCDay()+6)%7;
+function monthDates(d){
+ const start=Date.parse(d.slice(0,7)+'-01'), dates=[];
+ for(let t=start;isoDay(t).slice(0,7)===d.slice(0,7);t+=prodDay)dates.push(isoDay(t));
+ return dates;
+}
+function prodPeriod(anchor){
+ const monday=Date.parse(anchor)-dow(anchor)*prodDay;
+ const week=Array.from({length:5},(_,i)=>isoDay(monday+i*prodDay));
+ const month=monthDates(anchor),prev=monthDates(isoDay(Date.parse(month[0])-prodDay));
+ const weeks=[];
+ for(const d of month){if(!weeks.length||!dow(d))weeks.push([]);weeks.at(-1).push(d)}
+ return {week,month,weeks,prev};
+}
+const prodDefaults='01-01 01-16 02-16 02-17 03-18 03-19 03-20 03-21 03-22 03-23 03-24 04-03 04-05 05-01 05-14 05-15 05-27 05-28 05-31 06-01 06-16 08-17 08-25 12-24 12-25'.split(' ').map(x=>'2026-'+x).join(', ');
+function prodRead(key){try{return localStorage.getItem('garut.prod.'+key)}catch{return null}}
+function prodSave(key,value){try{localStorage.setItem('garut.prod.'+key,value);return true}catch{return false}}
+el('Off').value=prodRead('off')??prodDefaults;
+let offDays=new Set(el('Off').value.split(/[\s,;]+/)),novData=new Map(),prodCache,prodSeq=0;
+const prodKey=n=>identity(n).replace(/^virl[iy]+anasabilaputriiskandar$/,'virlyanasabilaputriiskandar');
+function readNovember(csv){
+ const entries=new Map();
+ for(const line of csv.trim().split(/\r?\n/).slice(1)){
+  const [name,value]=line.split(/[;,]/);
+  if(!name||!/^\d+$/.test(value?.trim()||''))throw Error();
+  entries.set(prodKey(name),Number(value));
+ }
+ if(entries.size!==13||[...entries.values()].reduce((a,b)=>a+b,0)!==295530720)throw Error();
+ return entries;
+}
+try{novData=readNovember(prodRead('nov'))}catch{}
+el('Nov').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  const csv=await file.text();novData=readNovember(csv);
+  el('NovMsg').textContent='13 PIC • Rp 295.530.720 • '+(prodSave('nov',csv)?'tersimpan di browser':'berlaku selama halaman terbuka');
+  renderProd();
+ }catch{el('NovMsg').textContent='Data tidak cocok. Gunakan November_2026.csv dari paket.'}
+ e.target.value='';
+};
+el('ClearNov').onclick=()=>{novData.clear();prodSave('nov','');el('NovMsg').textContent='Pembanding kembali ke data CRM.';renderProd()};
+el('OffApply').onclick=()=>{
+ const dates=el('Off').value.split(/[\s,;]+/).filter(Boolean);
+ if(dates.some(d=>!/^\d{4}-\d\d-\d\d$/.test(d)||!Number.isFinite(Date.parse(d))||isoDay(d)!==d))return alert('Periksa tanggal. Gunakan format YYYY-MM-DD.');
+ offDays=new Set(dates);prodSave('off',dates.join(', '));renderProd();
+};
+const prodSort={Week:['avg',-1],Month:['avg',-1]};
+const prodMoney=n=>n==null?'—':cash(Math.round(n));
+const prodSum=a=>a.reduce((s,v)=>s+v,0);
+const shortDate=d=>new Date(d).toLocaleDateString('id-ID',{day:'numeric',month:'short',timeZone:'UTC'});
+function drawProd(id,labels,rows,days){
+ const table=el(id), scroll=table.parentElement.scrollLeft;
+ const fields=['name',...labels.map((_,i)=>i),'sum','avg','note'];
+ let [key,dir]=prodSort[id];
+ if(!fields.includes(key)){key='avg';dir=-1}
+ rows.sort((a,b)=>dir*(typeof a[key]==='string'?a[key].localeCompare(b[key],'id'):a[key]-b[key])||a.name.localeCompare(b.name,'id'));
+ const values=rows.map(r=>r.avg),lo=Math.min(...values),hi=Math.max(...values);
+ table.replaceChildren();
+ const head=table.createTHead().insertRow();
+ ['Nama CRM',...labels,'Total','Rata-rata harian','Keterangan'].forEach((label,i)=>{
+  const k=fields[i],th=text('th',''),btn=text('button',label+(key===k?(dir===1?' ↑':' ↓'):' ↕'));
+  if(key===k)th.setAttribute('aria-sort',dir===1?'ascending':'descending');
+  btn.onclick=()=>{prodSort[id]=[k,key===k?-dir:k==='name'?1:-1];renderProd()};
+  th.append(btn);head.append(th);
+ });
+ const body=table.createTBody(),foot=table.createTFoot(),totals=labels.map((_,i)=>prodSum(rows.map(r=>r[i])));
+ const sum=prodSum(rows.map(r=>r.sum));
+ for(const r of [...rows,{...totals,name:'Total',sum,avg:days?sum/days:null,note:rows.length+' PIC'}]){
+  const total=r.name==='Total',tr=(total?foot:body).insertRow();
+  fields.forEach(k=>{
+   const cell=tr.insertCell();
+   cell.textContent=k==='name'||k==='note'?r[k]:prodMoney(r[k]);
+   if(total)return;
+   if(k==='avg'&&days){
+    const p=hi===lo?(r.avg>=1000000?1:0):(r.avg-lo)/(hi-lo);
+    cell.style.cssText='font-weight:750;color:#142e35;background:hsl('+Math.round(152*p)+' 72% 83%)';
+   }
+   if(k==='note'&&r.warn)cell.replaceChildren(Object.assign(text('span',r.note),{className:'flag'}));
+   if(k==='note'&&r.prev!=null)cell.title='Penagihan bulan lalu • '+prodMoney(r.prev);
+  });
+ }
+ table.parentElement.scrollLeft=scroll;
+}
+function prodRows(data,groups,days,monthly){
+ return [...data].map(([name,byDate])=>{
+  const cols=groups.map(dates=>prodSum(dates.map(d=>byDate.get(d)||0)));
+  const sum=prodSum(cols),avg=days?sum/days:null;
+  const prev=monthly?byDate.get('prev'):null;
+  const warn=monthly?prev!=null&&sum<prev:avg!=null&&avg<1000000;
+  const note=monthly?(prev==null?'Tanpa pembanding':warn?'Kinerja menurun dibanding bulan lalu':sum===prev?'Sama dengan bulan lalu':'Meningkat'):(avg==null?'Tanpa hari kerja':warn?'Evaluasi':'Tercapai');
+  return {name,...cols,sum,avg,prev,note,warn};
+ });
+}
+function paintProd(period,real,previous){
+ const {week,month,weeks,prev}=period;
+ const unit=identity(el('Unit').value),kind=norm(categories[activity]);
+ const imported=prev[0]==='2026-11-01'&&novData.size>0&&!unit&&!kind;
+ const names=selectedPics.size?[...selectedPics]:picNames();
+ const data=new Map(names.map(n=>[n,new Map()]));
+ const match=rosterMatcher(real),oldMatch=rosterMatcher(previous);
+ function add(rows,old){
+  for(const r of rows){
+   if(r.Status==='Dihapus'||!r['Nama Nasabah']||(unit&&identity(r.Unit)!==unit))continue;
+   const type=norm(r['Jenis RWO']);
+   if(!['cash in','phase out'].includes(type)||(kind&&kind!==type))continue;
+   const byDate=data.get((old?oldMatch:match)(r));if(!byDate)continue;
+   const d=String(r.Tanggal||r.Timestamp||'').slice(0,10);
+   if(old&&(d<prev[0]||d>prev.at(-1)))continue;
+   const key=old?'prev':d;
+   byDate.set(key,(byDate.get(key)||0)+num(r['Nominal RWO']));
+  }
+ }
+ add(real,false);
+ if(imported){for(const [n,m] of data)if(novData.has(prodKey(n)))m.set('prev',novData.get(prodKey(n)))}
+ else add(previous,true);
+ const wd=week.filter(d=>!offDays.has(d)).length,md=month.filter(d=>dow(d)<6&&!offDays.has(d)).length;
+ el('ProdInfo').textContent='Realisasi penagihan dalam rupiah • Mengikuti minggu dan bulan tanggal akhir filter ('+range[1]+'). Klik judul kolom untuk mengurutkan.';
+ el('WeekName').textContent='Mingguan · '+shortDate(week[0])+' – '+shortDate(week[4]);
+ el('WeekInfo').textContent='Total Senin–Jumat ÷ '+wd+' hari kerja Senin–Jumat • Evaluasi jika rata-rata di bawah Rp 1.000.000.';
+ el('MonthName').textContent='Bulanan · '+new Date(month[0]).toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'});
+ el('MonthInfo').textContent='Total ÷ '+md+' hari kerja Senin–Sabtu • Minggu kalender Senin–Minggu. Total minggu 1–'+weeks.length+' dibandingkan dengan penagihan penuh '+prev[0].slice(0,7)+(imported?' dari lampiran.':previous.length?' dari CRM.':' belum tersedia.')+(prev[0]==='2026-11-01'&&!imported&&!unit&&!kind?' Impor CSV untuk memakai angka lampiran.':'')+(month[0].startsWith('2026')?'':' Periksa daftar hari libur tahun ini.');
+ drawProd('Week',week.map((d,i)=>['Sen','Sel','Rab','Kam','Jum'][i]+' '+shortDate(d)+(offDays.has(d)?' · libur':'')),prodRows(data,week.map(d=>[d]),wd,false),wd);
+ drawProd('Month',weeks.map((a,i)=>'Mgg '+(i+1)+' ('+Number(a[0].slice(-2))+'–'+Number(a.at(-1).slice(-2))+')'),prodRows(data,weeks,md,true),md);
+ el('ProdTables').hidden=false;
+}
+async function renderProd(){
+ if(!crm||!raw)return;
+ const seq=++prodSeq;
+ el('Prod').hidden=false;
+ if(el('Stage').value==='p'||(activity>=0&&!['cash in','phase out'].includes(norm(categories[activity])))){
+  el('ProdTables').hidden=true;el('ProdInfo').textContent='Pilih Realisasi dan aktivitas penagihan untuk melihat produktifitas.';return;
+ }
+ const period=prodPeriod(range[1]),{month,week,weeks,prev}=period;
+ const fetchDates=(a,b)=>a>=range[0]&&b<=range[1]?Promise.resolve(raw.real):fetchOverview(1+(Date.parse(b)-Date.parse(a))/prodDay,a,b).then(d=>d.real);
+ const source=raw;
+ if(prodCache?.source!==source){
+  el('ProdTables').hidden=true;el('ProdInfo').textContent='Memuat realisasi mingguan dan bulanan…';
+  const a=week[0]<month[0]?week[0]:month[0],b=week[4]>month.at(-1)?week[4]:month.at(-1);
+  prodCache={source,current:fetchDates(a,b)};
+ }
+ try{
+  const real=await prodCache.current;
+  if(seq!==prodSeq||raw!==source)return;
+  const local=prev[0]==='2026-11-01'&&novData.size&&!el('Unit').value&&activity<0;
+  if(!local)prodCache.old??=fetchDates(prev[0],prev.at(-1)).catch(()=>[]);
+  const previous=local?[]:await prodCache.old;
+  if(seq===prodSeq&&raw===source)paintProd(period,real,previous);
+ }catch(err){if(seq===prodSeq){el('ProdTables').hidden=true;el('ProdInfo').textContent='Realisasi belum bisa dimuat. Klik Muat ulang.';console.error(err)}}
+}
 function render(){
  if(!raw)return;
  const picks=[...selectedPics];
  el('Selection').textContent=picks.length===0?'Semua CRM':picks.length===1?picks[0]:picks.length+' CRM dipilih';
  options('Unit',(picks.length?picks:Object.keys(directory)).flatMap(n=>directory[n]||[]),'Semua unit');
  const shown=dataScope();
- renderRecap();chart(shown);drawMap(shown);renderPhaseOut();
+ renderRecap();void renderProd();chart(shown);drawMap(shown);renderPhaseOut();
 }
 async function load(){
  const id=++serial;
