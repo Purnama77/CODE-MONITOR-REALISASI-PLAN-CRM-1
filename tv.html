@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>TV Mode • PNM Garut</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(120deg,#092443,#06182e 65%,#073e49);color:#f5faff;font:1.1vw Arial,sans-serif;overflow:hidden;font-variant-numeric:tabular-nums}
+header,footer,aside,.row{display:flex;align-items:center;justify-content:space-between}
+header{height:13vh;padding:0 2.4vw}b{color:#50e3c5;letter-spacing:.16em;font-size:.92vw}h1{margin:.3vh 0 0;font-size:2.22vw;letter-spacing:-.025em}
+time{font-size:2vw;font-weight:bold}small{display:block;color:#bfd2e7;font-size:1.02vw;margin-top:.45vh}
+main{height:77vh;margin:0 2vw;position:relative;border-radius:1vw;overflow:hidden;background:#102f4f}
+iframe{position:absolute;border:0;inset:0;width:100%;height:100%;background:white;opacity:0;transition:opacity .45s;pointer-events:none}
+#msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:1.6vw;line-height:1.8}
+footer{height:9.4vh;padding:0 2.3vw}button,input,select{font:inherit;color:white;background:#193958;border:1px solid #45647d;border-radius:.5em;padding:.55em .85em;margin:.15em;cursor:pointer}button:focus,button:hover,input:focus,select:focus{outline:3px solid #61eed4;background:#205367}
+#bar{position:fixed;bottom:0;height:.6vh;background:#4de2c4;width:100%;transform-origin:left;transition:transform .15s linear}
+#num{color:#62e3cd;font-weight:bold;font-size:1.25vw}#next{margin-left:1vw}
+aside{position:fixed;inset:0;background:#021329e8;justify-content:center;z-index:4}
+[hidden]{display:none!important}article{background:#102a47;border:1px solid #45647d;padding:1.3em 2em;border-radius:1em;width:min(840px,96vw);max-height:94vh;overflow:auto;font-size:clamp(14px,1.25vw,21px)}
+h2{margin:.2em 0 .6em}.row{border-bottom:1px solid #31506b;padding:.18em 0}.row label{flex:1}input[type=checkbox]{width:1.15em;height:1.15em;accent-color:#50e3c5;vertical-align:middle;margin-right:.8em}input[type=number]{width:5em}input[type=url]{width:98%}article p{font-size:.9em;color:#c8daea}#save{background:#5ce1c4;color:#072840;font-weight:bold}
+@media(max-aspect-ratio:1/1){body{font-size:2.4vw}h1{font-size:4vw}b,small{font-size:2vw}time{font-size:3.6vw}#next{display:none}#num,#msg{font-size:3vw}article{padding:.8em}.row button{padding:.4em}}
+</style>
+<header><div><b>PNM GARUT &nbsp; / &nbsp; MONITORING CENTER</b><h1 id="title"></h1></div><div style="text-align:right"><time id="clock"></time><small id="date"></small></div></header>
+<main><div id="msg">Menghubungkan dashboard…</div><iframe tabindex="-1" id="crm" title="Laporan CRM"></iframe></main>
+<footer><div><span id="num"></span><span id="next"></span><small id="status"></small></div><div>
+<button id="prev" aria-label="Sebelumnya">◀</button><button id="pause">Jeda</button><button id="fwd" aria-label="Berikutnya">▶</button>
+<button id="full">Layar penuh</button><button id="config">Atur slide</button></div></footer><div id="bar"></div>
+<aside hidden id="settings"><article><h2>Pengaturan TV</h2>
+<p>Centang tayangan, ubah durasi dalam detik dan geser urutan dengan panah. Pengaturan disimpan di browser ini.</p>
+<div id="list"></div>
+<p>Modul eksternal menampilkan halaman sumber apa adanya. Aktifkan hanya untuk layar internal setelah memeriksa isi dan izin penayangan.</p>
+<label>Tautan Respons KUM (opsional)<input id="kum" type="url" placeholder="https://…"></label>
+<p id="note"></p><button id="save">Simpan & putar</button><button id="cancel">Batal</button><button id="reset">Pulihkan bawaan</button></article></aside>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), frame=$('crm'), home='https://script.google.com/macros/s/AKfycbx8RrhRuQdYw6srA_wKyRO0FtRT2hzQ9D8jVHWC-2zW8p2Wo8jyIR9oMg7dJTgKfYyieA/exec?page=';
+const slides=[
+ ['Realisasi CRM hari ini',0,'ovTable',30],
+ ['Produktivitas mingguan',1,'ovWeek',20],
+ ['Produktivitas bulanan',1,'ovMonth',25],
+ ['Capaian per area bulan ini',2,'ovAreaResult',20],
+ ['Capaian per region bulan ini',2,'ovRegionResult',15],
+ ['Capaian per unit bulan ini',2,'ovUnitResult',60],
+ ['Plan Phase Out hari ini',3,'ovPOChart',20],
+ ['Tren check-in hari ini',4,'ovChart',20],
+ ['Peta check-in hari ini',4,'ovMap',30],
+ ['Proyeksi insentif per PIC',6,'ovIncentives',25],
+ ['ULaMM · AOM',-1,home+'dashboard&grup=ulamm',35],
+ ['PCR',-1,home+'dashboard&grup=cro',30],
+ ['Deskcall',-1,home+'deskcall',30],
+ ['Respons KUM',-1,'',25]];
+const defaults=()=>slides.map((s,i)=>({i,on:i<10,t:s[3]})),key='garutTV1';
+let conf=defaults(),url='',pos=0,queue,doc,ext,started=0,paused=false,last=Date.now(),elapsed=0,loaded=0,ready=false,fail=false,scrollBox,attempt=0,openTime=0;
+try{let v=JSON.parse(localStorage.getItem(key));if(v&&v.conf.length===slides.length&&v.conf.some(x=>x.on)){conf=v.conf;url=v.url}}catch(e){}
+function valid(u){try{let a=new URL(u);return a.protocol==='https:'&&!a.username&&!a.password&&a.origin!==location.origin}catch(e){return false}}
+function connect(){
+ doc=null;loaded=Date.now();attempt++;frame.style.opacity=0;
+ frame.src='dashboard.html?tv='+loaded;
+}
+frame.onload=()=>{
+ doc=frame.contentDocument;if(!doc||!doc.getElementById('ovNav')){doc=null;return}
+ let style=doc.createElement('style');
+ style.textContent=`
+ html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
+ #overview{display:block!important;padding:0!important;margin:0!important;max-width:none!important;width:100%!important}
+ #overview .tv-hide,#overview [hidden],#overview dialog,#overview .leaflet-popup{display:none!important}
+ #overview .tv-parent{display:block!important;margin:0!important;padding:0!important;border:0!important;max-height:none!important;width:100%!important;max-width:none!important;box-shadow:none!important}
+ #overview .tv-scroll{height:100vh!important;overflow:auto!important;scrollbar-width:none}
+ ::-webkit-scrollbar{display:none}
+ #overview table{min-width:0!important;width:100%!important;font-size:1.19vw!important}
+ #overview table :is(th,td),#overview table button{font-size:1.12vw!important;padding:.54vh .35vw!important;height:4.9vh!important;line-height:1.12!important;white-space:normal!important;min-width:0!important}
+ #overview table button{padding:0!important;height:auto!important;min-height:0!important}
+ #overview table thead{position:sticky!important;top:0!important;z-index:50;background:#13365c}
+ #overview table thead th{position:static!important;background:#13365c!important;color:white!important}
+ #overview table tbody tr:nth-child(even) td:not([style]){background-color:#eff6fc}
+ #overview #ovMap{height:100vh!important}#overview #ovChart svg{width:100%;height:98vh}
+ #overview #ovPOChart,#overview #ovPOMonth{font-size:2vw;padding:3vh 4vw;color:#0f3157}
+ #overview #ovPOChart p,#overview #ovPOMonth p{font-size:1.85vw;line-height:1.45}
+ #overview #ovPOMonth p:first-child{display:none}
+ `;doc.head.appendChild(style);prepare()
+};
+function prepare(){
+ if(!doc||!queue)return;
+ let s=slides[queue[pos].i],id=s[2];
+ doc.querySelectorAll('.tv-hide,.tv-parent,.tv-scroll').forEach(n=>n.classList.remove('tv-hide','tv-parent','tv-scroll'));
+ let nav=doc.querySelector('[aria-controls="ovPage'+Math.max(0,s[1])+'"]');
+ if(!nav)return;
+ nav.click();if(s[1]<0)return;
+ let target=doc.getElementById(id);if(!target)return;
+ let n=target;
+ while(n&&n!==doc.body){
+ let p=n.parentElement;
+ Array.from(p.children).forEach(c=>{if(c!==n&&!(id==='ovPOChart'&&c.id==='ovPOMonth'))c.classList.add('tv-hide')});
+ p.classList.add('tv-parent');n=p;
+ }
+ scrollBox=target.parentElement;scrollBox.classList.add('tv-scroll');scrollBox.scrollTop=scrollBox.scrollLeft=0;
+ frame.contentWindow.dispatchEvent(new Event('resize'));
+}
+function show(delta){
+ queue=conf.filter(x=>x.on);pos=(pos+delta+queue.length)%queue.length;
+ let s=slides[queue[pos].i];elapsed=0;last=openTime=Date.now();ready=false;scrollBox=null;
+ $('title').textContent=s[0];$('num').textContent=(pos+1)+' / '+queue.length;
+ $('next').textContent='Berikutnya · '+slides[queue[(pos+1)%queue.length].i][0];
+ $('msg').textContent='Memuat '+s[0]+'…';$('status').textContent='Menghubungkan…';
+ frame.style.transition='none';frame.style.opacity=0;void frame.offsetWidth;frame.style.transition='';
+ if(ext){ext.remove();ext=null}
+ prepare();
+ if(s[1]<0){
+ let src=s[2]||url;if(!valid(src))return;
+ let item=ext=document.createElement('iframe');item.title=s[0];item.tabIndex=-1;
+ item.setAttribute('sandbox','allow-scripts allow-same-origin');item.referrerPolicy='no-referrer';
+ item.onload=()=>{if(item===ext){item.style.opacity=1;ready=true;$('status').textContent='Halaman eksternal · Periksa data pada sumber'}};
+ item.src=src;document.querySelector('main').appendChild(item);
+ }
+}
+function tick(){
+ const now=Date.now(),q=queue[pos],s=slides[q.i],day=new Date(now+7*3600000);
+ $('clock').textContent=day.toISOString().slice(11,19)+' WIB';
+ $('date').textContent=day.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+ let st=doc&&doc.getElementById('ovStatus'),txt=st?st.textContent:'',ok=txt.indexOf('Diperbarui')===0;
+ if(s[1]>=0){
+ let node=doc&&doc.getElementById(s[2]);
+ let visible=ok&&node&&node.getClientRects().length&& (node.textContent.trim()||node.childElementCount);
+ if(visible&&!ready){ready=true;frame.style.opacity=1;elapsed=0}
+ if(!visible&&ready){ready=false;frame.style.opacity=0}
+ $('status').textContent=txt.startsWith('Gagal')?'Koneksi gagal · mencoba kembali':txt||'Menghubungkan…';
+ if(!ready&&now-openTime>10000)$('msg').textContent='Panel belum tersedia. Akan dicoba kembali.';
+ }
+ if(now-loaded>300000||(!ok&&now-loaded>45000)){connect();if(s[1]>=0)show(0)}
+ if(!paused&&$('settings').hidden&&(ready||now-openTime>12000))elapsed+=now-last;
+ last=now;let progress=Math.min(1,elapsed/(ready?q.t*1000:3500));
+ $('bar').style.transform='scaleX('+progress+')';
+ if(ready&&scrollBox){let f=Math.min(1,Math.max(0,(progress-.1)/.8));scrollBox.scrollTop=(scrollBox.scrollHeight-scrollBox.clientHeight)*f;scrollBox.scrollLeft=(scrollBox.scrollWidth-scrollBox.clientWidth)*f}
+ if(progress>=1)show(1);
+}
+function toggle(){paused=!paused;$('pause').textContent=paused?'Lanjut':'Jeda'}
+$('pause').onclick=toggle;$('prev').onclick=()=>show(-1);$('fwd').onclick=()=>show(1);
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('full').textContent='Gunakan menu TV'}};
+document.onfullscreenchange=()=>{$('full').textContent=document.fullscreenElement?'Perkecil':'Layar penuh'};
+let draft;
+function edit(){
+ $('list').textContent='';
+ draft.forEach((x,j)=>{
+ let row=document.createElement('div');row.className='row';
+ row.innerHTML='<label><input type="checkbox">'+slides[x.i][0]+'</label><input aria-label="Detik" type="number" min="5" max="300"> dtk <button>↑</button><button>↓</button>';
+ let [check,sec,up,down]=row.querySelectorAll('input,button');
+ check.checked=x.on;check.onchange=()=>x.on=check.checked;sec.value=x.t;sec.oninput=()=>x.t=Number(sec.value);
+ function move(k){if(k<0||k>=draft.length)return;draft.splice(j,1);draft.splice(k,0,x);edit();$('list').children[k].querySelector('input').focus()}
+ up.onclick=()=>move(j-1);down.onclick=()=>move(j+1);$('list').appendChild(row)
+ })
+}
+$('config').onclick=()=>{draft=conf.map(x=>({...x}));$('settings').hidden=false;$('kum').value=url;$('note').textContent='';edit();$('list').querySelector('input').focus()};
+$('reset').onclick=()=>{draft=defaults();edit()};
+$('cancel').onclick=()=>{$('settings').hidden=true;$('config').blur()};
+$('save').onclick=()=>{
+ if(!draft.some(x=>x.on)||draft.some(x=>!(x.t>=5&&x.t<=300)))return $('note').textContent='Pilih minimal satu slide dan isi durasi 5–300 detik.';
+ if(draft.some(x=>x.i===13&&x.on)&&!valid($('kum').value))return $('note').textContent='Masukkan tautan HTTPS eksternal untuk KUM.';
+ conf=draft;url=$('kum').value;try{localStorage.setItem(key,JSON.stringify({conf,url}))}catch(e){alert('Pengaturan hanya berlaku selama halaman ini terbuka.')}
+ $('cancel').click();if(paused)toggle();pos=0;show(0)
+};
+document.onkeydown=e=>{
+ if(!$('settings').hidden){if(e.key==='Escape')$('cancel').click();return}
+ if(e.key==='ArrowRight')show(1);else if(e.key==='ArrowLeft')show(-1);else if(e.key==='ArrowUp')$('config').click();else if(e.key===' '||e.key==='Enter'&&e.target===document.body)toggle();else return;e.preventDefault()
+};
+show(0);connect();tick();setInterval(tick,150);window.addEventListener('online',()=>{connect();show(0)});
+</script></html>
