@@ -60,6 +60,9 @@ main{padding:0;gap:0;display:block}#fr{display:block}#fr .card{padding:14px}#fr 
 /* Keep native focus at normal scale, including dynamically added follow-ups. */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #fr :is(input:not([type=file]),select,textarea),#query{font-size:16px!important;min-width:0;max-width:100%}
+#fr input[name=nominal][readonly]{background:#eef3f8;color:#52667b;cursor:default}
+#fr .rwo-note{display:block;margin-top:4px;font-size:12px;font-weight:500;color:#52667b}
+#fr .rwo-note:empty{display:none}
 .box{max-height:100%;overflow:auto}
 @media(max-width:1024px),(pointer:coarse),(orientation:portrait){
  main,.md,.cm{zoom:var(--form-scale,1)}
@@ -374,6 +377,7 @@ async function post(p) {
 async function checkIn(btn, form, denyMsg, build, done) {
   if (API.startsWith('PASTE')) return dlg('URL Web App belum diisi pada index.html', 'err');
   syncFollow();
+  $$('[data-tail]',form).forEach(syncRwo);
   if (!form.reportValidity()) return;
   if(loaded && planDate!==new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(new Date())){await selectPIC();return dlg('Tanggal sudah berganti. Periksa kembali jadwal dan unit.','warn')}
   if(!$('#kr').value||!buyer.value.trim())return dlg('Pilih unit dan nama nasabah terlebih dahulu.','err');
@@ -412,12 +416,31 @@ async function checkIn(btn, form, denyMsg, build, done) {
 }
 
 /* ===== FORM REALISASI ===== */
-const TAIL = `<label>Nominal RWO (Rp)<input name="nominal" type="number" min="0" step="1" inputmode="numeric" required></label>
-<label>Jenis RWO<select name="jenis" required><option value="">Pilih</option><option>Cash In</option><option>Phase Out</option><option>Tidak dikunjungi</option><option>Tidak Bayar</option></select></label>
+const TAIL = `<label>Jenis RWO<select name="jenis" required><option value="">Pilih</option><option>Cash In</option><option>Phase Out</option><option>Tidak dikunjungi</option><option>Tidak Bayar</option></select></label>
+<label>Nominal RWO (Rp)<input name="nominal" type="number" min="0" step="1" inputmode="numeric" required><small class="rwo-note" role="status"></small></label>
 <label>Tindak Lanjut<input name="tl" required></label>
 <div class="cw" data-cam><span class="lb">Dokumentasi Kunjungan</span><input name="foto" type="file" accept="image/*" class="cam-in" tabindex="-1" required><button type="button" class="a" data-cam-btn>📷 Ambil Foto</button><img class="pv" alt="Foto dokumentasi" hidden></div>`;
+function rwoError(jenis, nominal){
+  if(jenis!=='Cash In' && jenis!=='Phase Out')return '';
+  const n=Number(nominal);
+  return Number.isInteger(n) && n>0 ? '' : 'Masukkan nominal '+jenis+' minimal Rp1 dalam rupiah penuh.';
+}
+function syncRwo(t){
+  const jenis=$('[name=jenis]',t).value, amount=$('[name=nominal]',t);
+  const locked=jenis==='Tidak Bayar', paid=jenis==='Cash In'||jenis==='Phase Out';
+  if(locked)amount.value='0';
+  else if(amount.readOnly)amount.value='';
+  // Read-only keeps zero in FormData. The inactive section stays disabled.
+  amount.readOnly=locked;
+  amount.required=!locked;
+  amount.min=paid?'1':'0';
+  amount.setCustomValidity(rwoError(jenis,amount.value));
+  $('.rwo-note',t).textContent=locked?'Nominal otomatis Rp0 untuk Tidak Bayar.':paid?'Minimal Rp1.':'';
+}
 $$('[data-tail]').forEach(t => {
   t.innerHTML = TAIL;
+  $('[name=jenis]',t).addEventListener('change',()=>syncRwo(t));
+  $('[name=nominal]',t).addEventListener('input',()=>syncRwo(t));
 });
 var PLAN = [];
 const buyer=$('#buyer'),buyerList=$('#buyerList');
@@ -425,6 +448,7 @@ const cleanBuyer=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
 function realSections(){
  const planned=$('#kr').value==='Sesuai Plan Pagi';
  sec($('#sA'),planned);sec($('#sB'),$('#kr').value==='Diluar Plan Pagi');
+ $$('[data-tail]').forEach(syncRwo);
  sec($('#ktW'),planned&&$('#kv').value==='Tidak dikunjungi');
  $('#info').hidden=true;
 }
@@ -569,6 +593,9 @@ $('#ci2').onclick = async e => {
   try{await checkIn(btn, $('#fr'), 'REALISASI KUNJUNGAN TIDAK BISA DI SUBMIT, MOHON IJINKAN AKSES LOKASI',
   async loc => {
     const v = Object.fromEntries(new FormData($('#fr')));
+    if(v.jenis==='Tidak Bayar')v.nominal='0';
+    const error=rwoError(v.jenis,v.nominal);
+    if(error)throw new Error(error);
     const sesuai = v.ketReal === 'Sesuai Plan Pagi', pl = sesuai ? PLAN[v.pn] : {};
     return {
       type: 'realisasi', asVersion,planVersion, token:submitToken, planDate,planKey:pl.key||'',followup:readFollow(),pic: v.pic.trim(), crm: v.crm, ketReal: v.ketReal,
