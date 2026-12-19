@@ -25,7 +25,7 @@ h2{margin:.2em 0 .6em}.row{border-bottom:1px solid #31506b;padding:.18em 0}.row 
 <aside hidden id="settings"><article><h2>Pengaturan TV</h2>
 <p>Centang tayangan, ubah durasi dalam detik dan geser urutan dengan panah. Pengaturan disimpan di browser ini.</p>
 <div id="list"></div>
-<p>Modul eksternal menampilkan halaman sumber apa adanya. Aktifkan hanya untuk layar internal setelah memeriksa isi dan izin penayangan.</p>
+<p>Buka laporan terpisah di Google Apps Script. Gunakan tombol kembali di browser untuk kembali ke TV Mode.</p><div id="links"></div><p>Respons KUM memerlukan halaman HTTPS yang mendukung penyematan. Gunakan hanya pada layar internal.</p>
 <label>Tautan Respons KUM (opsional)<input id="kum" type="url" placeholder="https://…"></label>
 <p id="note"></p><button id="save">Simpan & putar</button><button id="cancel">Batal</button><button id="reset">Pulihkan bawaan</button></article></aside>
 <script>
@@ -46,13 +46,16 @@ const slides=[
  ['PCR',-1,home+'dashboard&grup=cro',30],
  ['Deskcall',-1,home+'deskcall',30],
  ['Respons KUM',-1,'',25]];
-const defaults=()=>slides.map((s,i)=>({i,on:i<10,t:s[3]})),key='garutTV1';
-let conf=defaults(),url='',pos=0,queue,doc,ext,started=0,paused=false,last=Date.now(),elapsed=0,loaded=0,ready=false,fail=false,scrollBox,attempt=0,openTime=0;
-try{let v=JSON.parse(localStorage.getItem(key));if(v&&v.conf.length===slides.length&&v.conf.some(x=>x.on)){conf=v.conf;url=v.url}}catch(e){}
+for(let s of slides.slice(10,13)){
+ let a=document.createElement('a');a.href=s[2];a.textContent=s[0];a.style.cssText='color:#65f2db;margin-right:2em';$('links').appendChild(a)
+}
+const defaults=()=>slides.map((s,i)=>({i,on:i<10,t:s[3]})).filter(x=>x.i<10||x.i===13),key='garutTV2';
+let conf=defaults(),url='',pos=0,queue,doc,ext,paused=false,last=Date.now(),elapsed=0,loaded=0,ready=false,scrollBox,openTime=0;
+try{let v=JSON.parse(localStorage.getItem(key));if(v&&v.conf.length===defaults().length&&v.conf.some(x=>x.on)){conf=v.conf;url=v.url}}catch(e){}
 function valid(u){try{let a=new URL(u);return a.protocol==='https:'&&!a.username&&!a.password&&a.origin!==location.origin}catch(e){return false}}
 function connect(){
- doc=null;loaded=Date.now();attempt++;frame.style.opacity=0;
- frame.src='dashboard.html?tv='+loaded;
+ doc=null;loaded=Date.now();frame.style.opacity=0;
+ frame.setAttribute('aria-hidden','true');frame.src='dashboard.html?tv='+loaded;
 }
 frame.onload=()=>{
  doc=frame.contentDocument;if(!doc||!doc.getElementById('ovNav')){doc=null;return}
@@ -65,12 +68,12 @@ frame.onload=()=>{
  #overview .tv-scroll{height:100vh!important;overflow:auto!important;scrollbar-width:none}
  ::-webkit-scrollbar{display:none}
  #overview table{min-width:0!important;width:100%!important;font-size:1.19vw!important}
- #overview table :is(th,td),#overview table button{font-size:1.12vw!important;padding:.54vh .35vw!important;height:4.9vh!important;line-height:1.12!important;white-space:normal!important;min-width:0!important}
+ #overview table :is(th,td),#overview table button{font-size:1.18vw!important;padding:.54vh .35vw!important;height:5.75vh!important;line-height:1.12!important;white-space:normal!important;min-width:0!important}
  #overview table button{padding:0!important;height:auto!important;min-height:0!important}
  #overview table thead{position:sticky!important;top:0!important;z-index:50;background:#13365c}
  #overview table thead th{position:static!important;background:#13365c!important;color:white!important}
  #overview table tbody tr:nth-child(even) td:not([style]){background-color:#eff6fc}
- #overview #ovMap{height:100vh!important}#overview #ovChart svg{width:100%;height:98vh}
+ #overview #ovMap{height:100vh!important} #overview #ovChart{font-size:2vw;text-align:center;color:#143554} #overview #ovChart svg{width:100%;height:98vh}
  #overview #ovPOChart,#overview #ovPOMonth{font-size:2vw;padding:3vh 4vw;color:#0f3157}
  #overview #ovPOChart p,#overview #ovPOMonth p{font-size:1.85vw;line-height:1.45}
  #overview #ovPOMonth p:first-child{display:none}
@@ -82,7 +85,9 @@ function prepare(){
  doc.querySelectorAll('.tv-hide,.tv-parent,.tv-scroll').forEach(n=>n.classList.remove('tv-hide','tv-parent','tv-scroll'));
  let nav=doc.querySelector('[aria-controls="ovPage'+Math.max(0,s[1])+'"]');
  if(!nav)return;
- nav.click();if(s[1]<0)return;
+ if(s[1]<0){nav.click();return}
+ if(s[1]===4&&nav.getAttribute('aria-pressed')==='true')doc.querySelector('[aria-controls="ovPage0"]').click();
+ nav.click();
  let target=doc.getElementById(id);if(!target)return;
  let n=target;
  while(n&&n!==doc.body){
@@ -95,11 +100,11 @@ function prepare(){
 }
 function show(delta){
  queue=conf.filter(x=>x.on);pos=(pos+delta+queue.length)%queue.length;
- let s=slides[queue[pos].i];elapsed=0;last=openTime=Date.now();ready=false;scrollBox=null;
+ let s=slides[queue[pos].i];$('msg').hidden=false;elapsed=0;last=openTime=Date.now();ready=false;scrollBox=null;
  $('title').textContent=s[0];$('num').textContent=(pos+1)+' / '+queue.length;
  $('next').textContent='Berikutnya · '+slides[queue[(pos+1)%queue.length].i][0];
  $('msg').textContent='Memuat '+s[0]+'…';$('status').textContent='Menghubungkan…';
- frame.style.transition='none';frame.style.opacity=0;void frame.offsetWidth;frame.style.transition='';
+ frame.setAttribute('aria-hidden','true');frame.style.transition='none';frame.style.opacity=0;void frame.offsetWidth;frame.style.transition='';
  if(ext){ext.remove();ext=null}
  prepare();
  if(s[1]<0){
@@ -118,16 +123,19 @@ function tick(){
  if(s[1]>=0){
  let node=doc&&doc.getElementById(s[2]);
  let visible=ok&&node&&node.getClientRects().length&& (node.textContent.trim()||node.childElementCount);
- if(visible&&!ready){ready=true;frame.style.opacity=1;elapsed=0}
+ if(visible&&!ready){
+ node.querySelectorAll('th button').forEach(b=>{for(let c of b.childNodes)if(c.nodeType===3)c.textContent=c.textContent.replace(/[↕▲▼↓↑]/g,'').trim()});
+ ready=true;frame.removeAttribute('aria-hidden');frame.style.opacity=1;elapsed=0}
  if(!visible&&ready){ready=false;frame.style.opacity=0}
  $('status').textContent=txt.startsWith('Gagal')?'Koneksi gagal · mencoba kembali':txt||'Menghubungkan…';
  if(!ready&&now-openTime>10000)$('msg').textContent='Panel belum tersedia. Akan dicoba kembali.';
  }
+ $('msg').hidden=ready;
  if(now-loaded>300000||(!ok&&now-loaded>45000)){connect();if(s[1]>=0)show(0)}
  if(!paused&&$('settings').hidden&&(ready||now-openTime>12000))elapsed+=now-last;
  last=now;let progress=Math.min(1,elapsed/(ready?q.t*1000:3500));
  $('bar').style.transform='scaleX('+progress+')';
- if(ready&&scrollBox){let f=Math.min(1,Math.max(0,(progress-.1)/.8));scrollBox.scrollTop=(scrollBox.scrollHeight-scrollBox.clientHeight)*f;scrollBox.scrollLeft=(scrollBox.scrollWidth-scrollBox.clientWidth)*f}
+ if(ready&&scrollBox&&!paused){let f=Math.min(1,Math.max(0,(progress-.1)/.8));scrollBox.scrollTop=(scrollBox.scrollHeight-scrollBox.clientHeight)*f;scrollBox.scrollLeft=(scrollBox.scrollWidth-scrollBox.clientWidth)*f}
  if(progress>=1)show(1);
 }
 function toggle(){paused=!paused;$('pause').textContent=paused?'Lanjut':'Jeda'}
