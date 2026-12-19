@@ -20,8 +20,8 @@ f.onload=()=>{
  d=f.contentDocument;
  const style=d.createElement('style');style.textContent=`
  html,body{overflow:hidden!important;padding:0!important;margin:0!important}
- #overview,#overview #ovPage4,#overview #ovMapPanel,#overview #ovMap{display:block!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;border:none!important;border-radius:0!important;padding:0!important;margin:0!important}
- #overview>*:not(#ovPage4),#overview #ovPage4>*:not(#ovMapPanel),#overview #ovMapPanel>*:not(#ovMap),#overview .leaflet-control-zoom,#overview .leaflet-popup{display:none!important}
+ #overview,#overview #ovBody,#overview #ovPage4,#overview #ovMapPanel,#overview #ovMap{display:block!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;border:none!important;border-radius:0!important;padding:0!important;margin:0!important}
+ #overview>*:not(#ovBody),#ovBody>*:not(#ovPage4),#overview #ovPage4>*:not(#ovMapPanel),#overview #ovMapPanel>*:not(#ovMap),#overview .leaflet-control-zoom,#overview .leaflet-popup{display:none!important}
  .leaflet-control-attribution{font-size:10px!important}
  `;d.head.appendChild(style);
  const stage=d.getElementById('ovStage');stage.value='r';stage.dispatchEvent(new Event('change'));
