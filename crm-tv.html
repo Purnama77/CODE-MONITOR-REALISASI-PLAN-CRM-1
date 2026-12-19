@@ -1,0 +1,72 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Presentasi CRM Garut</title>
+<style>body{margin:0;background:#f1f6fb;overflow:hidden;color:#113260;font:600 20px system-ui}iframe,div{position:absolute;inset:0;width:100%;height:100%;border:none;pointer-events:none}div{display:grid;place-items:center}iframe{opacity:0;transition:opacity .35s}</style>
+<div id="wait">Memuat laporan CRM…</div><iframe tabindex="-1" title="CRM" id="report"></iframe>
+<script>
+const f=document.getElementById('report'),note=document.getElementById('wait');
+const pages=[0,1,2,3,4,6,7],names=['Realisasi','Produktivitas','Area, region dan unit','Realisasi plan','Kegiatan harian','Proyeksi insentif','Arsip'];
+let d,i=-1,paused=false,phase=0,age=0,previous=performance.now(),hold=0,y=0,travel=0;
+function notify(event){if(parent!==window)parent.postMessage({source:'garut-display',event,index:i},'*')}
+function go(k){
+ if(k>=pages.length){notify('done');if(parent!==window){phase=3;return}k=0}
+ i=k;phase=age=hold=y=travel=0;f.style.opacity=0;note.textContent='Memuat CRM · '+names[i]+'…';
+ notify('page');let n=pages[i];
+ d.querySelector('[aria-controls="ovPage'+n+'"]').click();
+ d.scrollingElement.scrollTop=0;
+ d.querySelectorAll('.ov-scroll,.chart-scroll').forEach(el=>{el.scrollTop=0;el.scrollLeft=0});
+}
+window.addEventListener('message',e=>{
+ if(e.source!==parent||!e.data||e.data.source!=='garut-menu')return;
+ paused=!!e.data.pause;
+});
+f.onload=()=>{
+ d=f.contentDocument;if(!d||!d.getElementById('ovNav'))return;
+ let style=d.createElement('style');
+ style.textContent=`
+ html,body{height:auto!important;overflow:visible!important;scroll-behavior:auto!important}
+ ::-webkit-scrollbar{display:none}
+ #overview{display:block!important;max-width:none!important;width:100%!important;margin:0!important;padding:1vw!important}
+ #overview #ovNav,#overview header,#overview .filters,#overview #ovPickPlan,#overview #ovPage5,#overview dialog,#overview #ovImport,#overview #ovFull,#overview [hidden],#overview .leaflet-popup{display:none!important}
+ #overview .ov-scroll,#overview .chart-scroll,#overview .units-month,#overview #ovArchive .ov-scroll,#overview #ovProd .ov-scroll,#overview #ovTableWrap{height:auto!important;max-height:none!important;overflow-y:visible!important}
+ #overview #ovPage3 section:nth-child(2) tr>:nth-child(3),#overview #ovPage3 section:nth-child(3) tr>:nth-child(4),#overview #ovPage3 section:nth-child(3) tr>:nth-child(7){display:none!important}
+ #overview #ovPage3 .panel-ov>div[style]{max-height:none!important;height:auto!important}
+ #overview #ovPage4 #ovMap{height:65vh}
+ #overview #ovStatus{font-size:15px}
+ #overview .panel-ov{margin-bottom:12px}
+ `;d.head.appendChild(style);go(0)
+};
+function ready(){
+ const get=id=>d.getElementById('ov'+id);
+ if(!get('Status').textContent.startsWith('Diperbarui'))return false;
+ switch(pages[i]){
+ case 1:return !get('ProdTables').hidden&&get('Month').rows.length>0;
+ case 2:return !get('Territory').hidden&&get('UnitResult').rows.length>0;
+ case 3:return !/memuat/i.test(get('OriginalInfo').textContent+get('MovedInfo').textContent);
+ case 4:return !!get('Chart').textContent;
+ case 6:return !get('BonusContent').hidden;
+ case 7:return !!get('HistoryStatus').textContent&&!/Memuat/.test(get('HistoryStatus').textContent);
+ default:return !!get('Table').rows.length
+ }
+}
+function tick(){
+ let now=performance.now(),dt=Math.min(200,now-previous);previous=now;
+ if(!d||i<0||paused||phase===3)return;
+ age+=dt;
+ if(phase===0){
+ if(age>55000){notify('error');note.textContent='Laporan belum tersedia. Mencoba lagi pada putaran berikutnya.';phase=2;age=0;return}
+ if(!ready())return;
+ d.scrollingElement.scrollTop=0;f.style.opacity=1;phase=1;age=0;notify('ready');return
+ }
+ if(phase===2){if(age>3800)go(i+1);return}
+ let root=d.scrollingElement,max=Math.max(0,root.scrollHeight-root.clientHeight);
+ if(age<5500)return;
+ const wide=Array.from(d.querySelectorAll('.ov-scroll,.chart-scroll,#ovPage3 section>div[style]')).find(el=>{
+ let r=el.getBoundingClientRect();return r.width&&r.top<root.clientHeight*.4&&r.bottom>0&&el.scrollWidth-el.clientWidth-el.scrollLeft>2
+ });
+ if(wide){travel+=dt*.14;wide.scrollLeft=travel;hold=0;return}
+ travel=0;
+ y=Math.min(max,y+dt*root.clientHeight/13500);root.scrollTop=y;
+ if(root.scrollTop>=max-1){hold+=dt;if(hold>(max>0?4900:9500))go(i+1)}else hold=0;
+}
+setInterval(tick,40);f.src='dashboard.html?display=garut';
+</script></html>
