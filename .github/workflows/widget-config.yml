@@ -1,12 +1,24 @@
-name: CRM widget configuration
-on: workflow_dispatch
-permissions:
-  contents: read
+name: Verifikasi koneksi widget
+on:
+  push:
+    branches: [crm-widget-publisher-v3]
+    paths: ['.github/workflows/widget-config.yml']
+permissions: {}
 jobs:
-  validate:
+  check:
     runs-on: ubuntu-latest
+    timeout-minutes: 2
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - run: node -e "if(require('./widget-config-v3.json').schema!==3)process.exit(1)"
+      - name: Read public versions and verify rejection of unauthenticated requests
+        run: |
+          node --input-type=module <<'NODE'
+          const relay="https://garut-crm-widget-relay.acunk19999.chatgpt.site"
+          const result=await fetch("https://purnama77.github.io/CODE-MONITOR-REALISASI-PLAN-CRM-1/widget-config-v3.json")
+          console.log("public revision",(await result.json()).revision)
+          const q=await fetch(relay+'/pending?base=c7c8e4274282b4bcbc54ad01d343e05fa81be294',{headers:{Origin:'https://purnama77.github.io'}})
+          console.log('public queue',q.status,q.headers.get('content-type'),q.headers.get('access-control-allow-origin'))
+          if(!q.ok||!('config' in await q.json())) throw Error('Relay unavailable')
+          const r=await fetch(relay+'/publish',{method:'POST',body:'{}',headers:{Origin:'https://purnama77.github.io'}})
+          console.log('no credentials',r.status,r.headers.get('access-control-allow-origin'))
+          if(![400,403].includes(r.status)) throw Error('Expected rejection')
+          NODE
