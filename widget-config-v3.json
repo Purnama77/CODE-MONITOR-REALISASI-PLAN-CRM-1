@@ -1,0 +1,9 @@
+{
+  "schema": 3,
+  "revision": 1,
+  "theme": 2,
+  "tab": 0,
+  "daily": 1000000,
+  "idle": 60,
+  "warning": true
+}
