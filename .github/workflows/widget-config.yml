@@ -1,0 +1,55 @@
+name: Terbitkan konfigurasi widget CRM
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '4,14,24,34,44,54 * * * *'
+  push:
+    paths:
+      - '.github/workflows/widget-config.yml'
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: crm-widget-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Validate queue and sync one fixed file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module <<'NODE'
+          const repo='Purnama77/CODE-MONITOR-REALISASI-PLAN-CRM-1'
+          const path='/contents/widget-config-v3.json'
+          const gh=async (route,method='GET',body)=>{
+            const r=await fetch('https://api.github.com/repos/'+repo+route,{method,headers:{Authorization:'Bearer '+process.env.GH_TOKEN,'Content-Type':'application/json'},body:body&&JSON.stringify(body),redirect:'error'})
+            if(!r.ok)throw Error('GitHub '+r.status+' '+route)
+            return r.json()
+          }
+          async function get(url,opts={}){
+            const r=await fetch(url,{...opts,signal:AbortSignal.timeout(20000)})
+            console.log(new URL(url).hostname,r.status,r.headers.get('content-type'))
+            if(!r.ok)throw Error('HTTP '+r.status)
+            return r.json()
+          }
+          const src=await gh(path+'?ref=main')
+          let current=JSON.parse(Buffer.from(src.content,'base64'))
+          const relay='https://garut-crm-widget-relay.acunk19999.chatgpt.site'
+          const {config:c}=await get(relay+'/pending?base='+src.sha)
+          if(c===undefined)throw Error('Unexpected relay response')
+          console.log('Repository version',current.revision,'Pending',!!c)
+          const main=process.env.GITHUB_REF==='refs/heads/main'
+          if(c){
+            const {schema,revision,theme,tab,daily,idle,warning}=c
+            if(schema!==3||!Number.isSafeInteger(revision)||revision!==current.revision+1||![1,2,3].includes(theme)||![0,2,3].includes(tab)||!Number.isInteger(daily)||daily<1||daily>100000000||![30,60,90].includes(idle)||typeof warning!=='boolean')throw Error('Invalid config')
+            if(!main)throw Error('Only main can publish')
+            current={schema,revision,theme,tab,daily,idle,warning}
+            await gh(path,'PUT',{branch:'main',sha:src.sha,content:Buffer.from(JSON.stringify(current,null,2)+'\n').toString('base64'),message:'CRM Garut+ | Widget versi '+revision})
+          }
+          const active=await get('https://purnama77.github.io/CODE-MONITOR-REALISASI-PLAN-CRM-1/widget-config-v3.json?check='+Date.now())
+          console.log('Public version',active.revision)
+          if(main&&active.revision<current.revision)await gh('/pages/builds','POST')
+          NODE
