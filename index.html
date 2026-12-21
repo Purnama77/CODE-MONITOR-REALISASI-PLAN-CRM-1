@@ -55,6 +55,13 @@ input:disabled,select:disabled{background:#EEF1EF}
 #fr h2{font-size:14px;padding-top:10px}#fr h2 svg{color:#175fa4}#fr label :is(select,input,textarea){display:block;margin-top:6px}#fr label{font-weight:700}#fr label:last-child{margin-bottom:0}#fr fieldset{min-width:0;border:0;border-top:1px solid #dce5f1;padding:0 0 4px;margin:12px 0 0}#fr textarea{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid #cfdbea}#fr .rednote{font-size:11px;color:#a52130;margin-top:10px;font-weight:700}#fr .cols{align-items:end}#fr .cols label{margin-bottom:0}#fr .cols select{font-size:14px}#fr input,#fr select{font-size:14px}#fr #identity{margin-top:12px}.plan .split{flex-wrap:wrap;gap:4px}#second .profile{margin:12px 0}#second .portrait{width:44px;height:44px}
 
 main{padding:0;gap:0;display:block}#fr{display:block}#fr .card{padding:14px}#fr h2{padding:0;margin-bottom:12px}#fr #identity{margin-top:0}#identity label{margin:0}#fr .sec{gap:0}#fr .sec label{margin-bottom:0}#fr label :is(input,select),#fr textarea,#query{font-size:16px}#fr input.cam-in{padding:0;min-height:0;height:1px}#fr .cw{margin-top:12px}.a{color:#125293;border-color:#91b0ce;background:#f1f7ff}.b,.cbt.p{background:#105297}.s{background:#e9f3ff;color:#18416a}#todayList{overflow-wrap:anywhere;padding:12px 14px}#todayList .plan{margin:0 -14px}#todayList .plan:last-child{margin-bottom:-12px}#todayList .plan:first-child{margin-top:-12px}#qty:empty{display:none}#retryPlan{margin:0 14px 14px}#fr fieldset{padding:0;border:none;margin:12px 0 0;border-top:1px solid #dbe5ef;min-width:0}.po-reschedule{border-radius:8px;padding:7px;font-size:11px;margin-top:5px}#query{margin:0}.initials{display:grid;place-items:center;font-weight:800}.item .portrait{width:32px;height:32px}.profile>div{min-width:0;overflow-wrap:anywhere}#second{padding-bottom:32px}.search button{min-width:24px}#first .picker{z-index:3}footer{margin-bottom:8px}#options{max-height:235px}.md,.cm{z-index:20}#fr textarea{max-width:100%}.cols{align-items:start}#ci2{margin-top:10px}#sA,#sB{margin-top:8px}#fr .plan small{display:block}#fr .plan b{overflow-wrap:anywhere}
+#manualMode{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;font-size:12px;font-weight:700}
+#manualMode span{background:#def7ef;color:#076753;padding:5px 8px;border-radius:7px}
+#backToPlans{color:#125da7;background:transparent;border:0;padding:10px 0}
+#buyerList button.manualChoice{position:sticky;top:0;background:#def7ef;color:#076753;font-weight:800;min-height:46px}
+#buyerList .manualChoice::before{content:"✎";margin-right:8px;font-size:16px}
+#buyerList .manualChoice::after{content:"›";float:right;font-size:16px}
+#buyerList button.manualChoice:is(:hover,:focus){background:#bff0df}
 #buyerList{max-height:245px;overflow:auto;background:white;border:1px solid #cbd9e9;border-radius:12px;margin:4px 0}#buyerList button{display:block;width:100%;text-align:left;font-size:13px;padding:12px;color:#144a83;border-bottom:1px solid #e3eaf1;overflow-wrap:anywhere}#buyerList button:hover,#buyerList button:focus{background:#eef6ff}#buyerHint{margin-top:6px}
 
 /* Keep native focus at normal scale, including dynamically added follow-ups. */
@@ -284,6 +291,7 @@ SOFTWARE.
 <div class="split"><b class="row"><svg   class="lucide lucide-calendar-days"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M8 2v3" />   <path d="M16 2v3" />   <rect x="3" y="3" width="18" height="18" rx="2" />   <path d="M3 9h18" />   <path d="M8 13h.01" />   <path d="M12 13h.01" />   <path d="M16 13h.01" />   <path d="M8 17h.01" />   <path d="M12 17h.01" />   <path d="M16 17h.01" /> </svg> Plan Phase Out hari ini</b><span id="qty"></span></div>
 <div id="todayList" aria-live="polite"></div><button type="button" class="link" id="retryPlan" hidden>Muat ulang plan</button></div><div class="card"><div class="cols" id="identity"><label>Unit<select id="unit" name="unit" required><option value="">Pilih PIC dahulu</option></select></label><label>Kode CRM (angka saja)<input name="crm" inputmode="numeric" required data-crm><div class="e" hidden>Format penulisan Salah</div></label>
   </div></div><div class="card"><h2 class="row"><svg   class="lucide lucide-clipboard-list"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />   <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />   <path d="M12 11h4" />   <path d="M12 16h4" />   <path d="M8 11h.01" />   <path d="M8 16h.01" /> </svg> Realisasi kunjungan</h2><input type="hidden" name="ketReal" id="kr">
+  <div id="manualMode" hidden><span>Manual · Di luar plan</span><button type="button" id="backToPlans">Kembali ke daftar</button></div>
   <label for="buyer">Nama nasabah</label>
   <input id="buyer" placeholder="Pilih unit dahulu" autocomplete="off" disabled required aria-controls="buyerList">
   <div id="buyerList" hidden></div><div id="buyerHint" class="muted" role="status"></div>
@@ -376,6 +384,7 @@ async function post(p) {
 /* alur Check In: validasi -> lokasi -> kirim */
 async function checkIn(btn, form, denyMsg, build, done) {
   if (API.startsWith('PASTE')) return dlg('URL Web App belum diisi pada index.html', 'err');
+  if($('#kr').value==='Diluar Plan Pagi')syncManualName();
   syncFollow();
   $$('[data-tail]',form).forEach(syncRwo);
   if (!form.reportValidity()) return;
@@ -452,42 +461,73 @@ function realSections(){
  sec($('#ktW'),planned&&$('#kv').value==='Tidak dikunjungi');
  $('#info').hidden=true;
 }
-function chooseBuyer(i){
- const pl=PLAN[i],name=pl?pl.nama:buyer.value.trim();
- if(!name)return;
- $('#kr').value=pl?'Sesuai Plan Pagi':'Diluar Plan Pagi';
- $('#pn').value=pl?String(i):'';
- $('#sB [name=nama]').value=pl?'':name;
- buyer.value=name;buyer.setCustomValidity('');buyerList.hidden=true;realSections();
- $('#buyerHint').textContent=pl?'Terhubung ke Plan Phase Out':'Nasabah di luar daftar plan';
- if(pl)$('#pn').onchange();
-}
-function listBuyers(all=false){
- const q=cleanBuyer(buyer.value);buyerList.replaceChildren();
- const item=(title,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=title;b.onclick=fn;buyerList.append(b)};
- PLAN.forEach((pl,i)=>{
-   if(all||cleanBuyer(pl.nama).includes(q))item(pl.nama+' · '+pl.kelompok+' · Rp'+Number(pl.os).toLocaleString('id-ID')+(pl.moves?.length?' · Reschedule':''),()=>chooseBuyer(i));
- });
- if(q)item('Gunakan “'+buyer.value.trim()+'” sebagai nasabah lain',()=>chooseBuyer(-1));
- buyerList.hidden=!buyerList.childElementCount;
-}
+const manualMode=$('#manualMode'),manualName=$('#sB [name=nama]');
 function clearBuyerFields(){
- for(const c of $$('#sA input,#sA select,#sB input,#sB select'))c.value='';
- $$('#fr [data-cam]').forEach(syncCam);$('#kr').value=$('#pn').value='';
+ for(const c of $$('#sA input,#sA select,#sA textarea,#sB input,#sB select,#sB textarea'))c.value='';
+ $$('#fr [data-cam]').forEach(syncCam);
+ $('#kr').value=$('#pn').value='';
  $('#buyerHint').textContent='';realSections();
 }
+function chooseBuyer(i){
+ const pl=PLAN[i];
+ if(!pl)return;
+ if($('#pn').value!==String(i))clearBuyerFields();
+ $('#kr').value='Sesuai Plan Pagi';
+ $('#pn').value=String(i);
+ buyer.value=pl.nama;buyer.setCustomValidity('');buyerList.hidden=true;realSections();
+ $('#buyerHint').textContent=pl.moves?.length?'Terhubung ke Reschedule':'Terhubung ke Plan Phase Out';
+ $('#pn').onchange();
+}
+function syncManualName(){
+ manualName.value=buyer.value.trim();
+ buyer.setCustomValidity(manualName.value?'':'Isi nama nasabah.');
+}
+function startManual(){
+ const typed=$('#kr').value?'':buyer.value;
+ clearBuyerFields();
+ manualMode.hidden=false;buyerList.hidden=true;
+ $('#kr').value='Diluar Plan Pagi';
+ buyer.value=typed;buyer.placeholder='Ketik nama nasabah';
+ syncManualName();realSections();
+ $('#buyerHint').textContent='Kunjungan ini tidak dikaitkan dengan plan.';
+ buyer.focus();
+}
+$('#backToPlans').onclick=()=>{fillNames();buyer.focus();listBuyers(true)};
+function listBuyers(all=false){
+ if(!manualMode.hidden||!PLAN.length||buyer.disabled)return;
+ const q=cleanBuyer(buyer.value);buyerList.replaceChildren();
+ const item=(title,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=title;b.onclick=fn;buyerList.append(b);return b};
+ item('ISI MANUAL (DILUAR PLAN)',startManual).className='manualChoice';
+ PLAN.forEach((pl,i)=>{
+   if(all||cleanBuyer(pl.nama).includes(q))item(pl.nama+' · '+pl.kelompok+' · Rp'+Number(pl.os).toLocaleString('id-ID')+(pl.moves?.length?' · Reschedule':' · Plan Phase Out'),()=>chooseBuyer(i));
+ });
+ buyerList.hidden=false;buyerList.scrollTop=0;
+}
 buyer.oninput=()=>{
+ if(!manualMode.hidden||!PLAN.length){
+   if(!$('#kr').value){$('#kr').value='Diluar Plan Pagi';realSections()}
+   syncManualName();return;
+ }
  if($('#kr').value)clearBuyerFields();
  const q=cleanBuyer(buyer.value),matched=PLAN.filter(p=>cleanBuyer(p.nama)===q);
- buyer.setCustomValidity('Pilih nasabah dari daftar atau gunakan nama yang diketik.');
+ buyer.setCustomValidity('Pilih nasabah dari daftar atau pilih ISI MANUAL (DILUAR PLAN).');
+ if(matched.length===1&&q)chooseBuyer(PLAN.indexOf(matched[0]));
  listBuyers();
- if(q&&!PLAN.length){chooseBuyer(-1);buyerList.hidden=true}
- else if(matched.length===1&&q){chooseBuyer(PLAN.indexOf(matched[0]));listBuyers()}
 };
-buyer.onfocus=()=>{buyer.select();listBuyers(true)};
+buyer.onfocus=()=>{if(manualMode.hidden&&PLAN.length){buyer.select();listBuyers(true)}};
 buyer.onclick=()=>listBuyers(true);
-buyer.onkeydown=e=>{if(e.key==='Escape')buyerList.hidden=true;if(e.key==='ArrowDown'){e.preventDefault();buyerList.firstElementChild?.focus()}if(e.key==='Enter'){e.preventDefault();if(!buyerList.hidden)buyerList.firstElementChild?.click()}};
-document.addEventListener('click',e=>{if(e.target!==buyer&&!buyerList.contains(e.target))buyerList.hidden=true});
+buyer.onkeydown=e=>{
+ if(e.key==='Escape')buyerList.hidden=true;
+ if(e.key==='ArrowDown'&&!buyerList.hidden){e.preventDefault();buyerList.firstElementChild?.focus()}
+ if(e.key==='Enter'&&!e.isComposing){
+   e.preventDefault();
+   if(!buyerList.hidden){
+     if($('#pn').value!=='')buyerList.hidden=true;
+     else (buyerList.children[1]||buyerList.firstElementChild)?.click();
+   }else if($('#kr').value==='Diluar Plan Pagi')$('#sB [name=kel]').focus();
+ }
+};
+document.addEventListener('click',e=>{if(e.target!==buyer&&e.target!==$('#backToPlans')&&!buyerList.contains(e.target))buyerList.hidden=true});
 let planVersion,asVersion, units={}, scheduled=[], ticket=0, loaded=false,planDate='';
 function markSchedule(parent,plan){
  const move=plan.moves?.[plan.moves.length-1];
@@ -498,9 +538,9 @@ function markSchedule(parent,plan){
 }
 function fillNames(){
  PLAN=scheduled.filter(r=>r.selectable&&r.unit===$('#unit').value);
- clearBuyerFields();buyer.value='';buyerList.hidden=true;
+ manualMode.hidden=true;clearBuyerFields();buyer.value='';buyerList.hidden=true;buyerList.replaceChildren();
  buyer.disabled=!loaded||!$('#unit').value;buyer.setCustomValidity('');
- buyer.placeholder=!loaded?'Menunggu jadwal PIC…':!$('#unit').value?'Pilih unit dahulu':PLAN.length?'Cari atau ketik nama nasabah':'Ketik nama nasabah';
+ buyer.placeholder=!loaded?'Menunggu jadwal PIC…':!$('#unit').value?'Pilih unit dahulu':PLAN.length?'Pilih atau cari nama nasabah':'Ketik nama nasabah';
  $('#buyerHint').textContent=buyer.disabled?'':PLAN.length?PLAN.length+' nasabah terjadwal di unit ini.':'Tidak ada jadwal di unit ini. Isi nama langsung.';
 }
 async function selectPIC(){
