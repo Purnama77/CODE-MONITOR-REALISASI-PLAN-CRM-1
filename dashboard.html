@@ -393,7 +393,39 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 #overview :is(#ovMonthBox,#ovArchive) tr>:first-child{text-align:left}
 #ovMonthBox [hidden],#ovArchive [hidden]{display:none!important}
 </style></head>
-<body class="dashboard-page"><section id="overview" data-role="crm" data-home="https://script.google.com/macros/s/AKfycbx8RrhRuQdYw6srA_wKyRO0FtRT2hzQ9D8jVHWC-2zW8p2Wo8jyIR9oMg7dJTgKfYyieA/exec"><nav id="ovNav" aria-label="Menu CRM"><button type="button" aria-controls="ovPage0" aria-pressed="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 19V10H8V19ZM10 19V4H14V19ZM16 19V7H20V19Z"/></svg>Realisasi CRM</button><button type="button" aria-controls="ovPage1" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6H21V21H3ZM3 10H21M8 3V8M16 3V8M8 15L11 18L16 13"/></svg>Produktifitas CRM</button><button type="button" aria-controls="ovPage2" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21ZM9 3V18M15 6V21"/></svg>Capaian per Area dan Region</button><button type="button" aria-controls="ovPage3" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 5H4V21H20V5H16M8 3H16V7H8ZM8 14L11 17L16 11"/></svg>Realisasi Plan</button><button type="button" aria-controls="ovPage4" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 22C10 19 4 13 4 9A8 8 0 1 1 20 9C20 13 14 19 12 22ZM15 9A3 3 0 1 1 9 9A3 3 0 1 1 15 9"/></svg>Kegiatan Harian</button><button type="button" aria-controls="ovPage6" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0ZM7 5H3v2q0 4 5 4M17 5h4v2q0 4-5 4M12 13v5M7 21h10l-2-3H9Z"/></svg>Proyeksi Insentif per PIC</button><button type="button" aria-controls="ovPage7" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M3 4h18v4H3zM5 8v12h14V8M9 12h6"/></svg><span>Arsip</span></button><button type="button" aria-controls="ovPage5" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17"/></svg>Menu Admin</button></nav><div id="ovBody"><header class="overview-head"><div><span class="branch">PNM CABANG GARUT</span><h1 id="ovTitle"></h1></div><div class="head-actions"><a id="ovHome" target="_top">Menu utama</a><a id="ovExport" title="Unduh seluruh tab Monitor Aktivitas CRM tanpa filter" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/1dofUvsoRGKw_bJ97G0wCiadEQ_JbQZHtJDHryuGdabs/export?format=xlsx">Ekspor Excel ↓</a></div></header>
+<body class="dashboard-page">
+<style>
+#crmGate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:22px 16px;background:radial-gradient(ellipse at top,#d3e8ff,transparent 68%),#eff5fb;color:#122f52}
+#crmGate form{width:min(410px,100%);padding:clamp(20px,5vw,34px);border:1px solid #d5e2f0;border-radius:22px;background:white;box-shadow:0 20px 56px #13365d16}
+#crmGate .brand{display:flex;gap:12px;align-items:center;font-size:12px;font-weight:750;letter-spacing:.08em;color:#1556a1}
+#crmGate svg{background:#eaf3ff;padding:10px;border-radius:14px}
+#crmGate h1{font-size:26px;letter-spacing:-.03em;margin:20px 0 4px}
+#crmGate p{margin:0 0 22px;color:#536e86;font-size:14px}
+#crmGate label{display:block;font-size:14px;font-weight:650;margin:0 0 7px}
+#crmGate input{width:100%;border-color:#b8cce2;padding:12px;letter-spacing:.15em;font-size:18px;min-width:0}
+#crmGate input:focus{outline:3px solid #e0eeff;border-color:#166cd6}
+#crmGate button{background:#125bb6;border:0;width:100%;min-height:48px;color:white}
+#crmGate button:disabled{opacity:.65;cursor:wait}
+#crmGate #crmMsg{color:#b32c3b;font-size:14px;margin:10px 0;min-height:2px}
+#crmGate footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #e4edf6;margin-top:22px;padding-top:18px}
+#crmGate a{color:#1356a3;text-decoration:none;font-size:14px;font-weight:650}
+#crmGate a:hover{text-decoration:underline}
+</style>
+<main id="crmGate">
+<form autocomplete="off">
+<div class="brand"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 4v4"/></svg>PNM CABANG GARUT</div>
+<h1>Dashboard CRM</h1>
+<p>Masukkan PIN Admin CRM untuk melihat dashboard.</p>
+<label for="crmAccess">PIN Admin CRM</label>
+<input id="crmAccess" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="crmMsg">
+<div id="crmMsg" role="alert"></div>
+<button type="submit">Buka dashboard</button>
+<noscript>Aktifkan JavaScript untuk membuka dashboard.</noscript>
+<footer><a href="https://script.google.com/macros/s/AKfycbx8RrhRuQdYw6srA_wKyRO0FtRT2hzQ9D8jVHWC-2zW8p2Wo8jyIR9oMg7dJTgKfYyieA/exec" target="_top">← Menu utama</a><a href="./index.html" target="_top">Formulir CRM ↗</a></footer>
+</form>
+</main>
+<template id="crmContent">
+<section id="overview" data-role="crm" data-home="https://script.google.com/macros/s/AKfycbx8RrhRuQdYw6srA_wKyRO0FtRT2hzQ9D8jVHWC-2zW8p2Wo8jyIR9oMg7dJTgKfYyieA/exec"><nav id="ovNav" aria-label="Menu CRM"><button type="button" aria-controls="ovPage0" aria-pressed="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 19V10H8V19ZM10 19V4H14V19ZM16 19V7H20V19Z"/></svg>Realisasi CRM</button><button type="button" aria-controls="ovPage1" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6H21V21H3ZM3 10H21M8 3V8M16 3V8M8 15L11 18L16 13"/></svg>Produktifitas CRM</button><button type="button" aria-controls="ovPage2" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21ZM9 3V18M15 6V21"/></svg>Capaian per Area dan Region</button><button type="button" aria-controls="ovPage3" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 5H4V21H20V5H16M8 3H16V7H8ZM8 14L11 17L16 11"/></svg>Realisasi Plan</button><button type="button" aria-controls="ovPage4" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 22C10 19 4 13 4 9A8 8 0 1 1 20 9C20 13 14 19 12 22ZM15 9A3 3 0 1 1 9 9A3 3 0 1 1 15 9"/></svg>Kegiatan Harian</button><button type="button" aria-controls="ovPage6" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0ZM7 5H3v2q0 4 5 4M17 5h4v2q0 4-5 4M12 13v5M7 21h10l-2-3H9Z"/></svg>Proyeksi Insentif per PIC</button><button type="button" aria-controls="ovPage7" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M3 4h18v4H3zM5 8v12h14V8M9 12h6"/></svg><span>Arsip</span></button><button type="button" aria-controls="ovPage5" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17"/></svg>Menu Admin</button></nav><div id="ovBody"><header class="overview-head"><div><span class="branch">PNM CABANG GARUT</span><h1 id="ovTitle"></h1></div><div class="head-actions"><button type="button" id="crmRelock">Kunci dashboard</button><a id="ovHome" target="_top">Menu utama</a><a id="ovExport" title="Unduh seluruh tab Monitor Aktivitas CRM tanpa filter" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/1dofUvsoRGKw_bJ97G0wCiadEQ_JbQZHtJDHryuGdabs/export?format=xlsx">Ekspor Excel ↓</a></div></header>
 
 <section class="filters" aria-label="Filter dashboard">
  <details class="date-box"><summary id="ovDates">Tanggal</summary><div><label>Dari<input type="date" id="ovFrom"></label><label>Sampai<input type="date" id="ovTo"></label><button id="ovApply">Terapkan</button></div></details>
@@ -2458,5 +2490,63 @@ document.addEventListener('fullscreenchange',fullState);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('expanded')){panel.classList.remove('expanded');fullState()}});
 load();
 })();
-</script></body>
+</script>
+</template>
+<script>
+(()=>{
+ const gate=document.getElementById('crmGate'),form=gate.querySelector('form'),pin=form.querySelector('input'),button=form.querySelector('button'),msg=document.getElementById('crmMsg');
+ let busy=false,failures=0,unlocked=false,request=null,waiting=null;
+ function lock(){document.body.replaceChildren();location.reload()}
+ window.addEventListener('pagehide',()=>{pin.value='';request?.abort();if(unlocked)document.body.replaceChildren()});
+ window.addEventListener('pageshow',e=>{if(e.persisted&&unlocked)lock()});
+ function ready(){busy=false;button.disabled=pin.disabled=false;button.textContent='Buka dashboard';pin.focus()}
+ async function openCRM(){
+   unlocked=true;
+   const fragment=document.getElementById('crmContent').content;
+   const scripts=Array.from(fragment.querySelectorAll('script'));
+   scripts.forEach(node=>node.remove());
+   document.body.replaceChildren(fragment);
+   document.getElementById('crmRelock').onclick=lock;
+   for(const source of scripts){
+     const node=document.createElement('script');
+     if(source.hasAttribute('src')){
+       await new Promise(resolve=>{node.onload=node.onerror=resolve;node.src=source.getAttribute('src');document.body.append(node)});
+     }else{node.textContent=source.textContent;document.body.append(node)}
+   }
+ }
+ form.onsubmit=async e=>{
+   e.preventDefault();
+   if(busy||unlocked||!pin.value)return;
+   busy=true;pin.disabled=button.disabled=true;msg.textContent='';button.textContent='Memeriksa PIN…';
+   const ac=new AbortController();request=ac;
+   const timer=setTimeout(()=>ac.abort(),25000);
+   try{
+     const enc=new TextEncoder(),secret=enc.encode(pin.value);pin.value='';
+     const key=await crypto.subtle.importKey('raw',secret,{name:'HMAC',hash:'SHA-256'},false,['sign']);
+     secret.fill(0);
+     const body=JSON.stringify({op:'read',time:Date.now()});
+     const sig=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign('HMAC',key,enc.encode(body)))));
+     const response=await fetch('https://script.google.com/macros/s/AKfycbz3jgrMEIazgH998ecNhrimsC9GLMSC4VCVC5jUy69Ji0T7cTA90lWyaOKviTsbdHadKA/exec',{method:'POST',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:ac.signal,body:JSON.stringify({type:'asigmen',body,sig})});
+     if(!response.ok)throw Error();
+     const d=await response.json();
+     if(ac.signal.aborted)throw Error();
+     if(d?.ok===true&&Number.isInteger(d.version)&&Array.isArray(d.units)&&Array.isArray(d.pics)){
+       button.textContent='Membuka dashboard…';await openCRM();return;
+     }
+     if(d?.ok!==false)throw Error();
+     failures++;
+     msg.textContent='Akses ditolak. Periksa PIN Admin CRM dan waktu perangkat.';
+     if(failures>=5){
+       let left=30;button.textContent='Coba lagi dalam 30 detik';
+       waiting=setInterval(()=>{if(--left>0)button.textContent='Coba lagi dalam '+left+' detik';else{clearInterval(waiting);ready()}},1000);return;
+     }
+   }catch{
+     if(unlocked){lock();return}
+     msg.textContent='Verifikasi belum berhasil. Periksa koneksi dan gunakan browser terbaru melalui HTTPS.';
+   }finally{clearTimeout(timer);request=null;pin.value=''}
+   ready();
+ };
+})();
+</script>
+</body>
 </html>
