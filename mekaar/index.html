@@ -10,11 +10,9 @@ h1{font-size:28px}h2{font-size:18px}p{color:#587088}.grid{gap:16px}.three{grid-t
 @media(max-width:850px){.five{grid-template-columns:repeat(2,minmax(0,1fr))}.five>*:last-child{grid-column:1/-1}#menu{overflow:auto;flex-wrap:nowrap;justify-content:start}#menu button{white-space:nowrap}.wrap{gap:5px}.toolbar{width:100%}.kpi strong{font-size:24px}.three,.two{grid-template-columns:1fr}article,section{padding:14px}h1{font-size:22px}#brand small{display:none}main{padding:16px 0}#menu button{font-size:13px}.toolbar select{max-width:46%}#brand{font-size:20px}.toolbar button{padding:8px}.rank button .row{font-size:14px}.rank button{padding:7px 2px}.row{gap:8px}header .wrap>button{font-size:12px}dialog{padding:15px}}
 #sheet,#ranks{scroll-margin-top:145px}#ranks{margin:26px 0 10px}.drkey{background:white;padding:14px 19px;border-radius:12px;border:1px solid #e2ebf4}.scale{width:min(100%,390px);font-size:13px}.rank button b{font-weight:750}#regionTable .table{max-height:none}
 </style>
-<header><div class=wrap><div id=brand><i></i>Mekaar <small>Cabang Garut</small></div><nav id=menu></nav><button onclick="$('admin').hidden=!$('admin').hidden;window.scrollTo(0,0)">↑ Upload File · Admin</button></div></header>
-<div id="load" style="padding:32px;text-align:center">Memuat rekap Mekaar…</div><main hidden id="app">
-<section id=admin hidden><button class=close onclick="$('admin').hidden=true">Tutup ×</button><h2>Pembaruan data • Desember 2026</h2><p>Pilih satu workbook lengkap atau ganti satu sumber dengan file .xlsx berformat sama. Data diperiksa sebelum diterapkan ke 83 unit. Gunakan file yang sudah dihitung dan disimpan di Excel atau WPS.</p>
-<div id=buttons class=row style="margin-top:14px"></div><input hidden type=file id=file accept=".xlsx"><div id=msg role=status></div><button class=primary id=apply disabled>Periksa &amp; siapkan rekap</button> <button onclick="location.reload()">Muat ulang data publik</button>
-<p style="margin-top:12px"><small>Excel diproses di perangkat ini. Hanya akun dengan izin tulis di repositori CRM yang dapat menerbitkan perubahan melalui GitHub. Jangan unggah Excel ke GitHub.</small></p><div id="publish" hidden><p><b>Langkah terakhir untuk admin</b></p><p>Salin rekap, buka editor GitHub dan ganti seluruh isi rekap.json dengan hasil salinan. Pilih Commit changes ke main. Tunggu GitHub Pages selesai, lalu muat ulang dashboard.</p><button id="copyData">1 · Salin rekap</button> <a id="editor" target="_blank" rel="noopener noreferrer" href="https://github.com/Purnama77/CODE-MONITOR-REALISASI-PLAN-CRM-1/edit/main/mekaar/rekap.json">2 · Buka editor GitHub ↗</a><textarea id="manual" hidden readonly style="width:100%"></textarea></div></section>
+<header><div class=wrap><div id=brand><i></i>Mekaar <small>Cabang Garut</small></div><nav id=menu></nav><button id="adminBtn" disabled>Admin</button></div></header>
+<div id="load" style="padding:32px;text-align:center">Memuat rekap Mekaar…</div><dialog id="gate" aria-labelledby="gateTitle" style="width:min(380px,92vw)"><form id="login" autocomplete="off"><div class="row"><h2 id="gateTitle">Admin Mekaar</h2><button id="cancel" type="button" aria-label="Batal">×</button></div><input id="pin" type="password" autocomplete="off" aria-label="PIN Admin" placeholder="PIN Admin" style="margin-top:18px;width:100%" required><div id="pinMsg" role="status" style="color:#ac273e;padding:7px 0"></div><button id="enter" type="submit" class="primary" style="width:100%">Masuk</button></form></dialog><main hidden id="app">
+<section id=admin hidden><button class=close id=exit>Keluar</button><h2>Upload File</h2><div id=buttons class=row style="margin-top:14px"></div><input hidden type=file id=file accept=".xlsx"><div id=msg role=status></div></section>
 <div class=row><div><h1 id=title></h1><p id=date></p></div><div class="row toolbar"><select aria-label=Region id=region></select><select aria-label=Area id=area></select><button id=reset>Atur ulang</button></div></div>
 <div id=panels></div>
 <section id=sheet><div class=row><h2 id=heading></h2><button id=csv>↓ Unduh CSV</button></div><div class="row toolbar" style="margin:12px 0"><nav id=tabs></nav><select aria-label="Basis perbandingan" id=base><option value=b>vs. 30 Nov 2026</option><option value=y>vs. 31 Des 2025</option></select><select id=sort aria-label=Urutan></select><input id=q placeholder="Cari unit…" aria-label="Cari unit"></div><div id=tables></div><small id=legend></small></section>
@@ -189,11 +187,58 @@ $('area').onchange=$('base').onchange=render
 $('sort').onchange=()=>{order=$('sort').value;draw()}
 $('q').oninput=draw
 $('reset').onclick=()=>{$('region').value='';setAreas();go(page,page==1?'a':'name')}
+const apiURL='https://script.google.com/macros/s/AKfycbzRHw_qZ1MXxJOM2F7NBN9uVinxGh29vflIswDN7bl4jlOjOTsPk-yu39zFma6K8URTPw/exec'
+let sessionKey='',expiry,revision='0',online=false
+async function requestAPI(payload,signal){
+ const r=await fetch(apiURL,{method:payload?'POST':'GET',body:payload?JSON.stringify(payload):undefined,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:signal||AbortSignal.timeout(35000)})
+ if(!r.ok)throw Error('Server tidak dapat dihubungi.')
+ return r.json()
+}
+async function validateAdmin(pin,signal){
+ const d=await requestAPI({op:'login',pin},signal)
+ if(signal.aborted)return false
+ if(d.reason==='wait')throw Error('Tunggu sebentar sebelum mencoba kembali.')
+ if(d.ok===true&&typeof d.token==='string'&&d.token){sessionKey=d.token;clearTimeout(expiry);expiry=setTimeout(relock,1800000);return true}
+ if(d.reason==='pin')return false
+ throw Error('Verifikasi gagal.')
+}
+let access=false,attempt=null,generation=0
+function relock(){
+ generation++;access=false;attempt?.abort();attempt=null;clearTimeout(expiry)
+ const token=sessionKey;sessionKey=''
+ if(token)requestAPI({op:'logout',token}).catch(()=>{})
+ $('pin').value='';$('pinMsg').textContent='';$('enter').disabled=false
+ if($('gate').open)$('gate').close()
+ $('admin').hidden=true;$('file').value='';$('msg').textContent='';pending=null;choice=null;$('buttons').inert=false
+}
+$('adminBtn').onclick=()=>{
+ if(access){relock();return}
+ $('gate').showModal();$('pin').focus()
+}
+$('exit').onclick=$('cancel').onclick=relock
+$('gate').oncancel=e=>{e.preventDefault();relock()}
+window.addEventListener('pagehide',relock)
+$('login').onsubmit=async e=>{
+ e.preventDefault()
+ if(attempt||!$('pin').value)return
+ const current=++generation,ac=attempt=new AbortController()
+ const timeout=setTimeout(()=>ac.abort(),30000)
+ $('enter').disabled=true;$('pinMsg').textContent='Memeriksa…'
+ try{
+ const value=$('pin').value;$('pin').value=''
+ const allowed=await validateAdmin(value,ac.signal)
+ if(current!==generation||ac.signal.aborted)return
+ if(!allowed){$('pinMsg').textContent='PIN salah.';return}
+ access=true;$('gate').close();$('admin').hidden=false;$('pinMsg').textContent='';window.scrollTo(0,0)
+ }catch(err){if(current===generation)$('pinMsg').textContent=err.message.startsWith('Tunggu')?err.message:'Verifikasi belum berhasil. Coba lagi.'}
+ finally{clearTimeout(timeout);if(generation===current){attempt=null;$('enter').disabled=false;if(!access)$('pin').focus()}}
+}
+
 $('buttons').innerHTML=Object.entries({all:'Semua sheet',...names}).map(([k,n])=>'<button onclick="choose(\''+k+'\')">↑ '+n+'</button>').join('')
-function choose(k){choice=k;$('file').value='';$('file').click()}
+function choose(k){if(!access)return;choice=k;$('file').value='';$('file').click()}
 $('file').onchange=async e=>{
-let file=e.target.files[0];if(!file)return
-$('publish').hidden=true;$('manual').hidden=true;pending=null;$('apply').disabled=true;$('buttons').inert=true
+if(!access)return;const session=generation;let file=e.target.files[0];if(!file)return
+$('buttons').inert=true
 $('msg').textContent='Memeriksa data…'
 try{
 let read=await unpack(file),next=structuredClone(published),stamp=latest
@@ -201,11 +246,20 @@ for(let k of choice=='all'?Object.keys(names):[choice]){
 let {date,values}=await read(k)
 if(k=='v')stamp=date
 next.forEach((u,i)=>{u[k]=values[i];check(u.v[2]>0&&u.t[1]>0,'Periksa OS dan target '+u.name);u.s=+(u.v[1]>u.b[1])+(u.v[2]>u.b[2])+(u.v[5]<u.b[5])})}
-pending={next,stamp};$('msg').textContent=(names[choice]||'Empat sheet')+' • 83 unit cocok • '+stamp+' • NOC '+num(sum(next,u=>u.v[1]))+' • OS '+num(sum(next,u=>u.v[2]))+' juta'
-$('apply').disabled=false
-}catch(err){$('msg').textContent='Belum diterapkan. '+err.message}
-finally{$('buttons').inert=false}}
-$('apply').onclick=()=>{units=pending.next;date=pending.stamp;$('apply').disabled=true;$('msg').textContent='Pratinjau lokal. Perubahan belum dipublikasikan.';$('publish').hidden=false;$('load').hidden=false;$('load').textContent='Pratinjau admin • Belum dipublikasikan';render()}
+if(!access||session!==generation)return
+const info=(names[choice]||'Empat sheet')+' • '+stamp+' • 83 unit • NOC '+num(sum(next,u=>u.v[1]))+' • OS '+num(sum(next,u=>u.v[2]))+' juta'
+if(!confirm(info+'\nTerbitkan rekap untuk semua pengunjung?')){$('msg').textContent='Dibatalkan.';return}
+$('msg').textContent='Menyimpan…'
+let data={date:stamp,rows:next.map(u=>[u.y,u.b,u.v,u.t])}
+const result=await requestAPI({op:'save',token:sessionKey,rev:revision,data})
+if(!result.ok){
+ if(result.reason==='login'){relock();$('adminBtn').onclick();$('pinMsg').textContent='Silakan masuk kembali.';return}
+ throw Error(result.reason==='reload'?'Rekap berubah. Muat ulang halaman.':'Gagal menyimpan rekap.')
+}
+revision=result.rev;units=next;date=latest=stamp;published=structuredClone(next);render()
+$('msg').textContent='Rekap terbit • '+info
+}catch(err){if(access&&session===generation)$('msg').textContent=err.message||'Periksa berkas atau koneksi.'}
+finally{$('buttons').inert=false;$('file').value=''}}
 $('csv').onclick=()=>{
 let rows=[];for(let t of $('tables').querySelectorAll('table')){
 let labels=mode<2?['No',t.tHead.rows[0].cells[1].textContent,...['Base On','Update','Progres'].flatMap(l=>['NOC','OS','LAR'].map(n=>l+' '+n)),'Score']:Array.from(t.tHead.rows[0].cells,c=>c.textContent)
@@ -213,12 +267,21 @@ rows.push(labels.join(';'))
 for(let r of [...t.tBodies[0].rows,...t.tFoot.rows])rows.push(Array.from(r.cells,(c,i)=>i>1?c.textContent.replaceAll('.',''):c.textContent).join(';'));rows.push('')}
 if(!rows.length)return
 let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='Mekaar-'+date+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-let published,latest,baseline
-function packet(){
-return JSON.stringify({date,values:Object.fromEntries(units.map(u=>[u.u,[u.y,u.b,u.v,u.t]]))})}
+let published,latest
 async function readLive(){
-let r=await fetch('./rekap.json',{cache:'no-store'})
-check(r.ok,'Rekap belum tersedia.');return r.json()}
+ const status=await requestAPI()
+ check(status.ok,'Server tidak dapat dihubungi.')
+ revision=status.rev
+ if(revision!=='0'){
+ check(status.data?.rows?.length===83,'Rekap tidak lengkap.')
+ return {date:status.data.date,values:Object.fromEntries(units.map((u,i)=>[u.u,status.data.rows[i]]))}
+ }
+ return initial()
+}
+async function initial(){
+ let r=await fetch('./rekap.json',{cache:'no-store'})
+ check(r.ok,'Rekap belum tersedia.');return r.json()
+}
 function restore(data){
 check(/^2026-12-(0[1-9]|[12]\d|3[01])$/.test(data.date)&&Object.keys(data.values).length===83,'Periode atau jumlah unit tidak valid.')
 for(let u of units){
@@ -226,12 +289,11 @@ const a=data.values[u.u]
 check(Array.isArray(a)&&a.length===4&&a.every((v,j)=>Array.isArray(v)&&v.length===[6,6,8,5][j]&&v.every(Number.isFinite))&&a[2][2]>0&&a[3][1]>0,'Rekap unit tidak lengkap.')
 ;[u.y,u.b,u.v,u.t]=a
 u.s=+(u.v[1]>u.b[1])+(u.v[2]>u.b[2])+(u.v[5]<u.b[5])}
-date=latest=data.date;published=structuredClone(units);baseline=JSON.stringify(data)
+date=latest=data.date;published=structuredClone(units)
 $('reset').onclick();$('app').hidden=false;$('load').hidden=true}
-$('copyData').onclick=async()=>{
-try{if(JSON.stringify(await readLive())!==baseline){$('msg').textContent='Data publik telah berubah. Muat ulang dan periksa kembali.';return}}
-catch{$('msg').textContent='Periksa koneksi sebelum menerbitkan.';return}
-try{await navigator.clipboard.writeText(packet());$('msg').textContent='Rekap 83 unit tersalin. Lanjutkan ke editor GitHub.'}
-catch{let m=$('manual');m.hidden=false;m.value=packet();m.select();$('msg').textContent='Salin seluruh isi kotak yang dipilih, lalu buka editor.'}}
-readLive().then(restore).catch(()=>{$('load').innerHTML='Rekap belum bisa dibaca. <button onclick="location.reload()">Coba lagi</button>'})
+$('adminBtn').disabled=true
+readLive().then(data=>{restore(data);$('adminBtn').disabled=false}).catch(async()=>{
+ try{restore(await initial());$('load').textContent='Koneksi ke rekap terbaru gagal. Data cadangan 23 Desember 2026 ditampilkan. Muat ulang untuk mencoba lagi.';$('load').hidden=false}
+ catch{$('load').innerHTML='Rekap belum bisa dibaca. <button onclick="location.reload()">Coba lagi</button>'}
+})
 </script></html>
