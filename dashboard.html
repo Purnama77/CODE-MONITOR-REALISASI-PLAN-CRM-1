@@ -391,6 +391,14 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 #overview :is(#ovMonthBox,#ovArchive) :is(td,th){padding:10px;text-align:right;white-space:nowrap;font-size:12px;border-bottom:1px solid #dae4ee}
 #overview :is(#ovMonthBox,#ovArchive) th,#ovFrozenRows tr:last-child{background:#104969;color:white;font-weight:700}
 #overview :is(#ovMonthBox,#ovArchive) tr>:first-child{text-align:left}
+#overview #ovQuickPlan,#overview #ovAdminPlan,#overview #ovPickPlan{background:#05695e;color:white;border:0;border-radius:10px;padding:11px 14px;font-weight:700}
+#overview #ovPlanLink{padding:12px;background:#eff9f7;color:#125b56;border-radius:12px;margin:12px 0;flex-wrap:wrap}
+#overview #ovMonthBox{scroll-margin-top:110px}
+#overview #ovImport{background:#f3f8fd;padding:14px;border:1px solid #ccdef2;border-radius:12px;min-width:0}
+#overview #ovTemplate{display:inline-block;font-weight:700;color:#0b5789;padding:8px 0}
+#overview #ovMonthBox #ovExcel{box-sizing:border-box;background:#fff;display:block;width:100%}
+#overview #ovMonthBox #ovParse{font-weight:700;color:#0e5a60}
+#overview #ovMonthBox button:disabled{opacity:.6;cursor:wait}
 #ovMonthBox [hidden],#ovArchive [hidden]{display:none!important}
 </style></head>
 <body class="dashboard-page">
@@ -425,7 +433,7 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 </form>
 </main>
 <template id="crmContent">
-<section id="overview" data-role="crm" data-home="https://script.google.com/macros/s/AKfycbx8RrhRuQdYw6srA_wKyRO0FtRT2hzQ9D8jVHWC-2zW8p2Wo8jyIR9oMg7dJTgKfYyieA/exec"><nav id="ovNav" aria-label="Menu CRM"><button type="button" aria-controls="ovPage0" aria-pressed="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 19V10H8V19ZM10 19V4H14V19ZM16 19V7H20V19Z"/></svg>Realisasi CRM</button><button type="button" aria-controls="ovPage1" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6H21V21H3ZM3 10H21M8 3V8M16 3V8M8 15L11 18L16 13"/></svg>Produktifitas CRM</button><button type="button" aria-controls="ovPage2" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21ZM9 3V18M15 6V21"/></svg>Capaian per Area dan Region</button><button type="button" aria-controls="ovPage3" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 5H4V21H20V5H16M8 3H16V7H8ZM8 14L11 17L16 11"/></svg>Realisasi Plan</button><button type="button" aria-controls="ovPage4" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 22C10 19 4 13 4 9A8 8 0 1 1 20 9C20 13 14 19 12 22ZM15 9A3 3 0 1 1 9 9A3 3 0 1 1 15 9"/></svg>Kegiatan Harian</button><button type="button" aria-controls="ovPage6" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0ZM7 5H3v2q0 4 5 4M17 5h4v2q0 4-5 4M12 13v5M7 21h10l-2-3H9Z"/></svg>Proyeksi Insentif per PIC</button><button type="button" aria-controls="ovPage7" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M3 4h18v4H3zM5 8v12h14V8M9 12h6"/></svg><span>Arsip</span></button><button type="button" aria-controls="ovPage5" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17"/></svg>Menu Admin</button></nav><div id="ovBody"><header class="overview-head"><div><span class="branch">PNM CABANG GARUT</span><h1 id="ovTitle"></h1></div><div class="head-actions"><button type="button" id="crmRelock">Kunci dashboard</button><a id="ovHome" target="_top">Menu utama</a><a id="ovExport" title="Unduh seluruh tab Monitor Aktivitas CRM tanpa filter" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/1dofUvsoRGKw_bJ97G0wCiadEQ_JbQZHtJDHryuGdabs/export?format=xlsx">Ekspor Excel ↓</a></div></header>
+<section id="overview" data-role="crm" data-home="https://script.google.com/macros/s/AKfycbx8RrhRuQdYw6srA_wKyRO0FtRT2hzQ9D8jVHWC-2zW8p2Wo8jyIR9oMg7dJTgKfYyieA/exec"><nav id="ovNav" aria-label="Menu CRM"><button type="button" aria-controls="ovPage0" aria-pressed="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 19V10H8V19ZM10 19V4H14V19ZM16 19V7H20V19Z"/></svg>Realisasi CRM</button><button type="button" aria-controls="ovPage1" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6H21V21H3ZM3 10H21M8 3V8M16 3V8M8 15L11 18L16 13"/></svg>Produktifitas CRM</button><button type="button" aria-controls="ovPage2" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21ZM9 3V18M15 6V21"/></svg>Capaian per Area dan Region</button><button type="button" aria-controls="ovPage3" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 5H4V21H20V5H16M8 3H16V7H8ZM8 14L11 17L16 11"/></svg>Realisasi Plan</button><button type="button" aria-controls="ovPage4" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 22C10 19 4 13 4 9A8 8 0 1 1 20 9C20 13 14 19 12 22ZM15 9A3 3 0 1 1 9 9A3 3 0 1 1 15 9"/></svg>Kegiatan Harian</button><button type="button" aria-controls="ovPage6" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0ZM7 5H3v2q0 4 5 4M17 5h4v2q0 4-5 4M12 13v5M7 21h10l-2-3H9Z"/></svg>Proyeksi Insentif per PIC</button><button type="button" aria-controls="ovPage7" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M3 4h18v4H3zM5 8v12h14V8M9 12h6"/></svg><span>Arsip</span></button><button type="button" aria-controls="ovPage5" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17"/></svg>Menu Admin</button></nav><div id="ovBody"><header class="overview-head"><div><span class="branch">PNM CABANG GARUT</span><h1 id="ovTitle"></h1></div><div class="head-actions"><button type="button" id="ovQuickPlan" aria-controls="ovImport">Upload Plan Bulanan</button><button type="button" id="crmRelock">Kunci dashboard</button><a id="ovHome" target="_top">Menu utama</a><a id="ovExport" title="Unduh seluruh tab Monitor Aktivitas CRM tanpa filter" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/1dofUvsoRGKw_bJ97G0wCiadEQ_JbQZHtJDHryuGdabs/export?format=xlsx">Ekspor Excel ↓</a></div></header>
 
 <section class="filters" aria-label="Filter dashboard">
  <details class="date-box"><summary id="ovDates">Tanggal</summary><div><label>Dari<input type="date" id="ovFrom"></label><label>Sampai<input type="date" id="ovTo"></label><button id="ovApply">Terapkan</button></div></details>
@@ -464,10 +472,12 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 <h3>Capaian per Region</h3><div class="ov-scroll" tabindex="0"><table aria-label="Capaian per Region" id="ovRegionResult"></table></div>
 <h3>Capaian per Unit</h3><div class="ov-scroll units-month" tabindex="0"><table aria-label="Capaian per Unit" id="ovUnitResult"></table></div></section></div>
 <div id="ovPage3" class="overview-grid" role="region" aria-label="Realisasi Plan" hidden><section class="panel-ov recap" id="ovMonthBox">
-<div class="recap-head"><h2>Plan bulanan</h2><button type="button" id="ovPickPlan">Upload Plan Bulan ini</button></div>
+<div class="recap-head"><h2>Plan bulanan</h2><button type="button" id="ovPickPlan">Upload Plan Bulan Ini</button></div>
 <p id="ovPlanState" role="status">Periode mengikuti tanggal Plan Phase Out.</p>
 <div id="ovImport" hidden>
-<p>Admin · Pilih file .xlsx, satu baris per pembiayaan di lembar pertama. Gunakan tanggal bulan berjalan (WIB). File diperiksa sebelum aktivasi.</p>
+<strong>Plan Phase Out CRM</strong>
+<p>Isi satu baris per pembiayaan pada lembar pertama. Gunakan tanggal bulan berjalan (WIB) dan simpan nomor kontrak sebagai teks. Pilih file .xlsx maksimal 10 MB untuk melihat pratinjau.</p>
+<a id="ovTemplate" download="Template-Plan-Bulanan-CRM.xlsx" href="data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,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">Unduh template Excel</a>
 <details><summary>Format Excel</summary>
 <p>Judul kolom di baris pertama. Nomor kontrak unik disimpan sebagai teks. Total OS menjadi nominal plan. Kolom tambahan diabaikan.</p>
 <p id="ovColumns"></p><button id="ovCopy" type="button">Salin judul kolom untuk Excel</button>
@@ -475,7 +485,7 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 <input id="ovExcel" aria-label="File Excel Plan" type="file" accept=".xlsx">
 <p id="ovParse" role="status"></p>
 <div id="ovDraftPlan" hidden><div class="ov-scroll"><table><thead><tr><th>Tanggal</th><th>PIC</th><th>Unit</th><th>Nasabah</th><th>Kelompok</th><th>Total OS</th></tr></thead><tbody id="ovPreviewRows"></tbody></table></div>
-<p id="ovChange"></p><label>Kunci Admin CRM<input id="ovUploadKey" type="password" autocomplete="off"></label>
+<p id="ovChange"></p><label>PIN Admin CRM<input id="ovUploadKey" type="password" autocomplete="off"></label>
 <button type="button" id="ovActivate">Aktifkan plan dan arsipkan bulan sebelumnya</button></div>
 <button id="ovCancelUpload" type="button">Tutup</button></div></section>
 <section class="panel-ov recap"><h2>Plan Phase Out murni</h2><p id="ovOriginalInfo" aria-live="polite"></p><div style="overflow-x:auto"><table><thead><tr><th>Tanggal plan</th><th>PIC</th><th>Nasabah</th><th>Unit</th><th>OS Total</th><th>Status</th></tr></thead><tbody id="ovOriginalRows"></tbody></table></div></section>
@@ -511,7 +521,7 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 <p>Angka dibekukan saat pergantian periode. Realisasi asli tetap di Google Sheets. Target Cash In dihitung per PIC. Filter utama tidak mengubah arsip.</p></div>
 </section></div>
 <div id="ovPage5" class="overview-grid" role="region" aria-label="Menu Admin" hidden><section class="panel-ov recap" id="ovAs">
-<div class="recap-head"><h2>Menu Admin</h2><strong>Admin / MCR</strong></div><div class="asBar"><input id="ovKey" aria-label="Kunci admin" type="password" autocomplete="off" placeholder="Kunci admin"><button id="ovOpen">Buka Menu Admin</button><button id="ovLock" hidden>Kunci</button><span id="ovMsg" role="status"></span></div>
+<div class="recap-head"><h2>Menu Admin</h2><strong>Admin / MCR</strong></div><div class="asBar" id="ovPlanLink"><button type="button" id="ovAdminPlan" aria-controls="ovImport">Upload Plan Bulanan</button><span>Plan Phase Out CRM · Excel (.xlsx)</span></div><div class="asBar"><input id="ovKey" aria-label="Kunci admin" type="password" autocomplete="off" placeholder="Kunci admin"><button id="ovOpen">Buka Menu Admin</button><button id="ovLock" hidden>Kunci</button><span id="ovMsg" role="status"></span></div>
 <fieldset id="ovWork" hidden>
 <div class="asBar"><button type="button" id="ovWidgetOpen" aria-expanded="false" aria-controls="ovWidgetPanel" style="background:#0b60ba;color:white">Widget Control Center</button><span>CRM Garut+ 3.0</span></div>
 <div id="ovWidgetPanel" hidden></div>
@@ -2365,13 +2375,14 @@ const monthlyPlans=(()=>{
  }
  btn.onclick=async()=>{
   if(saving)return;close();el('Import').hidden=false;file.disabled=true;
-  await refresh();file.disabled=false;if(!registry)msg.textContent='Pratinjau lokal saja. Aktivasi menunggu koneksi ke layanan plan.';if(registry&&registry.active===registry.today.slice(0,7))msg.textContent='Plan bulan ini sudah aktif. Pratinjau file tetap tersedia, tanpa menimpa plan.';
+  const ticket=serial;msg.textContent='Memeriksa periode dan direktori PIC…';await refresh();if(ticket!==serial)return;file.disabled=false;msg.textContent='';if(!registry)msg.textContent='Pratinjau lokal saja. Aktivasi menunggu koneksi ke layanan plan.';if(registry&&registry.active===registry.today.slice(0,7))msg.textContent='Plan bulan ini sudah aktif. Pratinjau file tetap tersedia, tanpa menimpa plan.';
  };
  file.onchange=async()=>{
   clear();const id=serial,f=file.files[0];if(!f)return;
   const month=(registry?.today||todayStr()).slice(0,7),previous=registry?.active;
   try{
-   if(!raw||!directory)throw Error('Tunggu sampai direktori PIC dimuat.');
+   if(!raw||!directory){msg.textContent='Menunggu direktori PIC…';await initialDirectory;if(id!==serial)return}
+if(!raw||!directory)throw Error('Direktori PIC belum tersedia. Klik Muat ulang, lalu pilih file kembali.');
    if(!/\.xlsx$/i.test(f.name)||f.size>10000000)throw Error('Pilih .xlsx maksimal 10 MB.');
    msg.textContent='Memeriksa tanggal, unit, ID dan nominal…';
    const version=raw.asVersion,parsed=await parse(await readXlsxFile(f),month);
@@ -2430,6 +2441,7 @@ const monthlyPlans=(()=>{
  return {refresh,close};
 })();
 
+let openingPlan=false;
 const menuButtons=[...el('Nav').querySelectorAll('button')].sort((a,b)=>Number(a.getAttribute('aria-controls').slice(6))-Number(b.getAttribute('aria-controls').slice(6)));
 menuButtons.forEach((button,i)=>button.onclick=()=>{
  if(i===page)return;
@@ -2440,10 +2452,19 @@ menuButtons.forEach((button,i)=>button.onclick=()=>{
  el('Page'+page).hidden=true;menuButtons[page].setAttribute('aria-pressed','false');
  page=i;el('Page'+i).hidden=false;button.setAttribute('aria-pressed','true');
  if(i===4)requestAnimationFrame(showVisits);
- if(i===3||i===7)monthlyPlans.refresh();
+ if(i===7||(i===3&&!openingPlan))monthlyPlans.refresh();
  if(i===5)el('Key').focus({preventScroll:true});
 });
 
+function openMonthlyPlan(){
+ if(!el('Import').hidden&&page===3){el('MonthBox').scrollIntoView({block:'start'});return}
+ openingPlan=true;
+ try{if(page!==3)menuButtons[3].click()}finally{openingPlan=false}
+ el('PickPlan').click();
+ el('MonthBox').scrollIntoView({block:'start'});
+}
+el('QuickPlan').onclick=el('AdminPlan').onclick=openMonthlyPlan;
+if(location.hash==='#plan-bulanan')openMonthlyPlan();
 function byAssignment(r){
  const canonical=geoByCode.get(unitKey(r.Unit));
  const n=assigned.get(identity(r.Unit))||assigned.get(identity(canonical?.unit));
@@ -2524,18 +2545,23 @@ function fullState(){if(detail.open)detail.close();const on=document.fullscreenE
 full.onclick=async()=>{if(document.fullscreenElement===panel){await document.exitFullscreen();return}if(panel.classList.contains('expanded'))panel.classList.remove('expanded');else try{await panel.requestFullscreen()}catch{panel.classList.add('expanded')}fullState()};
 document.addEventListener('fullscreenchange',fullState);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('expanded')){panel.classList.remove('expanded');fullState()}});
-load();
+const initialDirectory=load();
 })();
 </script>
 </template>
 <script>
 (()=>{
  const gate=document.getElementById('crmGate'),form=gate.querySelector('form'),pin=form.querySelector('input'),button=form.querySelector('button'),msg=document.getElementById('crmMsg');
- let busy=false,failures=0,unlocked=false,request=null,waiting=null;
+ if(location.hash==='#plan-bulanan'){
+ gate.querySelector('h1').textContent='Upload Plan Bulanan CRM';
+ gate.querySelector('p').textContent='Masukkan PIN Admin CRM untuk membuka unggahan Excel Plan Phase Out bulan berjalan.';
+ button.textContent='Buka upload plan';
+}
+let busy=false,failures=0,unlocked=false,request=null,waiting=null;
  function lock(){document.body.replaceChildren();location.reload()}
  window.addEventListener('pagehide',()=>{pin.value='';request?.abort();if(unlocked)document.body.replaceChildren()});
  window.addEventListener('pageshow',e=>{if(e.persisted&&unlocked)lock()});
- function ready(){busy=false;button.disabled=pin.disabled=false;button.textContent='Buka dashboard';pin.focus()}
+ function ready(){busy=false;button.disabled=pin.disabled=false;button.textContent=location.hash==='#plan-bulanan'?'Buka upload plan':'Buka dashboard';pin.focus()}
  async function openCRM(){
    unlocked=true;
    const fragment=document.getElementById('crmContent').content;
