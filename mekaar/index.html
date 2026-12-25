@@ -9,6 +9,18 @@ h1{font-size:28px}h2{font-size:18px}p{color:#587088}.grid{gap:16px}.three{grid-t
 @media(max-width:1190px){.wrap{padding-top:10px}#menu{order:3;width:100%;justify-content:center}#menu button{padding:9px}.kpi{padding:14px}.three{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{gap:10px}.chart{flex-wrap:wrap}.chart>div:last-child{min-width:100px}}
 @media(max-width:850px){.five{grid-template-columns:repeat(2,minmax(0,1fr))}.five>*:last-child{grid-column:1/-1}#menu{overflow:auto;flex-wrap:nowrap;justify-content:start}#menu button{white-space:nowrap}.wrap{gap:5px}.toolbar{width:100%}.kpi strong{font-size:24px}.three,.two{grid-template-columns:1fr}article,section{padding:14px}h1{font-size:22px}#brand small{display:none}main{padding:16px 0}#menu button{font-size:13px}.toolbar select{max-width:46%}#brand{font-size:20px}.toolbar button{padding:8px}.rank button .row{font-size:14px}.rank button{padding:7px 2px}.row{gap:8px}header .wrap>button{font-size:12px}dialog{padding:15px}}
 #sheet,#ranks{scroll-margin-top:145px}#ranks{margin:26px 0 10px}.drkey{background:white;padding:14px 19px;border-radius:12px;border:1px solid #e2ebf4}.scale{width:min(100%,390px);font-size:13px}.rank button b{font-weight:750}#regionTable .table{max-height:none}
+
+/* Garut Liquid Glass | dashboard surfaces only */
+@media screen{
+:root{--gg-sky:radial-gradient(ellipse at 93% 2%,#79c0ed66,transparent 34%),radial-gradient(ellipse at 4% 18%,#a9e4d550,transparent 28%),linear-gradient(165deg,#bfdcf7,#e4f2ff 54%,#f8fcff);--gg-pane:linear-gradient(132deg,#ffffff80,#edf8ff45 50%,#ffffff78);--gg-edge:inset 0 0 0 1px #174e8745,inset 2px 3px 1px #fff,inset -2px -3px 4px #467fb63d,inset 0 0 0 4px #ffffff40,0 2px 0 #174f852b,0 5px 12px #173a6517;--gg-light:inset 1px 2px 1px #fff,inset -1px -2px 3px #5689b83d,0 2px 5px #143c6b18;--gg-dark:inset 0 0 0 1px #174e87aa,inset 1px 2px 2px #ffffffbd,inset -2px -3px 3px #03235545,0 4px 12px #143c6b29}
+@media(prefers-reduced-transparency:reduce){:root{--gg-pane:#f5faff}}
+body{background:var(--gg-sky);min-height:100vh}
+body>header{background:linear-gradient(115deg,#092f70fa,#124d82fa);box-shadow:var(--gg-dark)}
+main section:not(.hero),main article:not(.hero),main details,main .kpi:not(.hero){background:var(--gg-pane);border-color:#174e87a6;border-radius:18px;box-shadow:var(--gg-edge)}
+main .hero{background:linear-gradient(115deg,#092f70ed,#145795e8);color:white;box-shadow:var(--gg-dark)}
+main select,main input,.facts div{border-color:#235b9299;border-radius:12px;box-shadow:var(--gg-light);background:#ffffff91;color:#082d5c}
+main .rank button:not(:hover),main .plain:not(:hover){box-shadow:inset 0 0 0 1px #235b9275,var(--gg-light);background:#ffffff57}
+}
 </style>
 <header><div class=wrap><div id=brand><i></i>Mekaar <small>Cabang Garut</small></div><nav id=menu></nav><button id="adminBtn" disabled>Admin</button></div></header>
 <div id="load" style="padding:32px;text-align:center">Memuat rekap Mekaar…</div><dialog id="gate" aria-labelledby="gateTitle" style="width:min(380px,92vw)"><form id="login" autocomplete="off"><div class="row"><h2 id="gateTitle">Admin Mekaar</h2><button id="cancel" type="button" aria-label="Batal">×</button></div><input id="pin" type="password" autocomplete="off" aria-label="PIN Admin" placeholder="PIN Admin" style="margin-top:18px;width:100%" required><div id="pinMsg" role="status" style="color:#ac273e;padding:7px 0"></div><button id="enter" type="submit" class="primary" style="width:100%">Masuk</button></form></dialog><main hidden id="app">
