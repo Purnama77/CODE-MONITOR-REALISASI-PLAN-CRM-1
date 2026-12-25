@@ -418,6 +418,19 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 #crmGate footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #e4edf6;margin-top:22px;padding-top:18px}
 #crmGate a{color:#1356a3;text-decoration:none;font-size:14px;font-weight:650}
 #crmGate a:hover{text-decoration:underline}
+
+/* Garut Liquid Glass | dashboard surfaces only */
+@media screen{
+:root{--gg-sky:radial-gradient(ellipse at 93% 2%,#79c0ed66,transparent 34%),radial-gradient(ellipse at 4% 18%,#a9e4d550,transparent 28%),linear-gradient(165deg,#bfdcf7,#e4f2ff 54%,#f8fcff);--gg-pane:linear-gradient(132deg,#ffffff80,#edf8ff45 50%,#ffffff78);--gg-edge:inset 0 0 0 1px #174e8745,inset 2px 3px 1px #fff,inset -2px -3px 4px #467fb63d,inset 0 0 0 4px #ffffff40,0 2px 0 #174f852b,0 5px 12px #173a6517;--gg-light:inset 1px 2px 1px #fff,inset -1px -2px 3px #5689b83d,0 2px 5px #143c6b18;--gg-dark:inset 0 0 0 1px #174e87aa,inset 1px 2px 2px #ffffffbd,inset -2px -3px 3px #03235545,0 4px 12px #143c6b29}
+@media(prefers-reduced-transparency:reduce){:root{--gg-pane:#f5faff}}
+body.dashboard-page,body #crmGate{background:var(--gg-sky)}
+#overview .panel-ov,#crmGate form,body.dashboard-page main .card{background:var(--gg-pane);border-color:#174e87a6;border-radius:18px;box-shadow:var(--gg-edge)}
+#overview .overview-head,#overview #ovNav{box-shadow:var(--gg-dark)}
+#overview .filters{background:var(--gg-pane);border-color:#174e87a6;border-radius:18px;box-shadow:var(--gg-edge);background:linear-gradient(125deg,#f6fbfff5,#e3f2fff5)}
+#overview .filters input,#overview .filters select,#overview .filters summary{border-color:#235b9299;border-radius:12px;box-shadow:var(--gg-light);background:#ffffff91;color:#082d5c}
+#overview .map-panel.expanded,#overview .map-panel:fullscreen{background:#eef7ff}
+#overview .head-actions a,#overview .head-actions button{border-radius:16px;box-shadow:inset 0 2px 2px #ffffff78,0 2px 4px #04274933}
+}
 </style>
 <main id="crmGate">
 <form autocomplete="off">
