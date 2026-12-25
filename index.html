@@ -118,6 +118,34 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(max-width:1024px),(pointer:coarse),(orientation:portrait){
  #award{zoom:var(--form-scale,1);max-height:calc(94dvh / var(--form-scale,1));width:min(calc(90vw / var(--form-scale,1)),370px)}
 }
+
+/* Garut Liquid Glass - Form CRM */
+@media screen{
+:root{
+--gg-bg:linear-gradient(#e5f3ff9e,#edf7ff85),url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20520%20190%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22b%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22140%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%225%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D%22url(%23b)%22%3E%3Cpath%20d%3D%22M0%2040%20C120%2060%20250%20110%20520%20190%20L0%20190Z%22%20fill%3D%22%230b52c4%22%2F%3E%3Cpath%20d%3D%22M0%2022%20C130%2030%20270%2080%20520%20170%20C300%20120%20150%2070%200%2058Z%22%20fill%3D%22%237fcb2e%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") left 96px/min(40vw,460px) min(14.62vw,168px) no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201200%20150%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22b%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22140%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%225%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D%22url(%23b)%22%3E%3Cpath%20d%3D%22M0%2070%20C260%2020%20620%2020%201200%20100%20L1200%20150%20L0%20150Z%22%20fill%3D%22%230b52c4%22%2F%3E%3Cpath%20d%3D%22M300%20150%20C640%2060%20900%2040%201200%2060%20L1200%20150Z%22%20fill%3D%22%231f9a46%22%2F%3E%3Cpath%20d%3D%22M0%2096%20C300%2050%20700%2060%201200%20120%20L1200%20150%20L0%20150Z%22%20fill%3D%22%230a3fa8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center bottom/100% min(12vh,150px) no-repeat,radial-gradient(ellipse 28% 220px at 84% 4%,#70b2f7aa,transparent),linear-gradient(180deg,#bfdcf7 0,#dcecfa 38%,#f2f8fe 70%,#f8fcff 100%);
+--gg-header:linear-gradient(125deg,#ffffff70,#eff8ff38 52%,#ffffff66);
+--gg-card:linear-gradient(145deg,#ffffff70,#e5f3ff38 36%,#fff5 78%,#ffffff8c);
+--gg-kpi:linear-gradient(155deg,#ffffff76,#ffffff3d 40%,#eaf6ff46 72%,#ffffff70);
+--gg-rim:inset 0 0 0 1px #174e8745,inset 2px 3px 1px #fff,inset -2px -3px 3px #467fb64d,inset 0 0 0 4px #ffffff50,0 2px 0 #174f852b,0 4px 8px #173a651a;
+--gg-button:inset 1px 2px 1px #fffffff2,inset -1px -2px 3px #5689b83d,0 2px 5px #143c6b1a;
+--gg-blue:linear-gradient(165deg,#094da6d9,#032f78d9 75%);
+}
+@media(prefers-reduced-transparency:reduce){:root{--gg-card:#edf6ff;--gg-kpi:#edf6ff;--gg-header:#eff7ff;--gg-bg:#dcecfa}}
+
+body{background:var(--gg-bg);color:#061f40}
+body>main{background:var(--gg-card);box-shadow:var(--gg-rim)}
+main>header{background:var(--gg-header);color:#04204b;border-radius:22px;box-shadow:var(--gg-rim),inset 0 0 0 1px #174e8799}
+header #month{background:#ffffff73;color:#074aa8;border-color:#235b9280;box-shadow:var(--gg-button)}
+header .steps span{color:#425c79;border-color:#7896b3}
+header .steps .on{color:#06377e;border-color:#085bbb}
+header .steps .done{color:#005e50;border-color:#008573}
+main>section{background:var(--gg-card);box-shadow:var(--gg-rim);border-radius:20px}
+main .card,main #fr .card{background:var(--gg-kpi);border-color:#174e87a6;box-shadow:var(--gg-rim)}
+main .hero,main button.primary:enabled{background:var(--gg-blue);color:#fff;box-shadow:inset 1px 2px 2px #ffffff99,inset 0 -2px 3px #05245066,0 0 0 1px #ffffffd9,0 3px 6px #143c6b30}
+main .search:not(:focus-within),main #fr :is(select,textarea,input:not([type=file],[type=checkbox],[type=radio])):not(:focus,:disabled,[readonly],[aria-invalid=true],:user-invalid){background-color:#ffffffad;border-color:#33618d99;box-shadow:var(--gg-button)}
+main .search #query{background:transparent}
+#options,#buyerList,.box,#award .inner{background:linear-gradient(135deg,#fafdfffa,#eaf5fffa);box-shadow:var(--gg-rim)}
+}
 </style>
 <script>
 // Fit phones that report a desktop layout width. Ignore pinch zoom and keyboard height changes.
