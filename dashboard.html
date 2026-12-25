@@ -421,15 +421,28 @@ body.dashboard-page{margin:0;background:linear-gradient(155deg,#d0e5f8,#f4f8fd 5
 
 /* Garut Liquid Glass | dashboard surfaces only */
 @media screen{
-:root{--gg-sky:radial-gradient(ellipse at 93% 2%,#79c0ed66,transparent 34%),radial-gradient(ellipse at 4% 18%,#a9e4d550,transparent 28%),linear-gradient(165deg,#bfdcf7,#e4f2ff 54%,#f8fcff);--gg-pane:linear-gradient(132deg,#ffffff80,#edf8ff45 50%,#ffffff78);--gg-edge:inset 0 0 0 1px #174e8745,inset 2px 3px 1px #fff,inset -2px -3px 4px #467fb63d,inset 0 0 0 4px #ffffff40,0 2px 0 #174f852b,0 5px 12px #173a6517;--gg-light:inset 1px 2px 1px #fff,inset -1px -2px 3px #5689b83d,0 2px 5px #143c6b18;--gg-dark:inset 0 0 0 1px #174e87aa,inset 1px 2px 2px #ffffffbd,inset -2px -3px 3px #03235545,0 4px 12px #143c6b29}
-@media(prefers-reduced-transparency:reduce){:root{--gg-pane:#f5faff}}
-body.dashboard-page,body #crmGate{background:var(--gg-sky)}
-#overview .panel-ov,#crmGate form,body.dashboard-page main .card{background:var(--gg-pane);border-color:#174e87a6;border-radius:18px;box-shadow:var(--gg-edge)}
-#overview .overview-head,#overview #ovNav{box-shadow:var(--gg-dark)}
-#overview .filters{background:var(--gg-pane);border-color:#174e87a6;border-radius:18px;box-shadow:var(--gg-edge);background:linear-gradient(125deg,#f6fbfff5,#e3f2fff5)}
-#overview .filters input,#overview .filters select,#overview .filters summary{border-color:#235b9299;border-radius:12px;box-shadow:var(--gg-light);background:#ffffff91;color:#082d5c}
+:root{
+--gg-bg:linear-gradient(#e5f3ff9e,#edf7ff85),url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20520%20190%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22b%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22140%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%225%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D%22url(%23b)%22%3E%3Cpath%20d%3D%22M0%2040%20C120%2060%20250%20110%20520%20190%20L0%20190Z%22%20fill%3D%22%230b52c4%22%2F%3E%3Cpath%20d%3D%22M0%2022%20C130%2030%20270%2080%20520%20170%20C300%20120%20150%2070%200%2058Z%22%20fill%3D%22%237fcb2e%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") left 96px/min(40vw,460px) min(14.62vw,168px) no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201200%20150%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22b%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22140%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%225%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D%22url(%23b)%22%3E%3Cpath%20d%3D%22M0%2070%20C260%2020%20620%2020%201200%20100%20L1200%20150%20L0%20150Z%22%20fill%3D%22%230b52c4%22%2F%3E%3Cpath%20d%3D%22M300%20150%20C640%2060%20900%2040%201200%2060%20L1200%20150Z%22%20fill%3D%22%231f9a46%22%2F%3E%3Cpath%20d%3D%22M0%2096%20C300%2050%20700%2060%201200%20120%20L1200%20150%20L0%20150Z%22%20fill%3D%22%230a3fa8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center bottom/100% min(12vh,150px) no-repeat,radial-gradient(ellipse 28% 220px at 84% 4%,#70b2f7aa,transparent),linear-gradient(180deg,#bfdcf7 0,#dcecfa 38%,#f2f8fe 70%,#f8fcff 100%);
+--gg-header:linear-gradient(125deg,#ffffff70,#eff8ff38 52%,#ffffff66);
+--gg-card:linear-gradient(145deg,#ffffff70,#e5f3ff38 36%,#fff5 78%,#ffffff8c);
+--gg-kpi:linear-gradient(155deg,#ffffff76,#ffffff3d 40%,#eaf6ff46 72%,#ffffff70);
+--gg-rim:inset 0 0 0 1px #174e8745,inset 2px 3px 1px #fff,inset -2px -3px 3px #467fb64d,inset 0 0 0 4px #ffffff50,0 2px 0 #174f852b,0 4px 8px #173a651a;
+--gg-button:inset 1px 2px 1px #fffffff2,inset -1px -2px 3px #5689b83d,0 2px 5px #143c6b1a;
+--gg-blue:linear-gradient(165deg,#094da6d9,#032f78d9 75%);
+}
+@media(prefers-reduced-transparency:reduce){:root{--gg-card:#edf6ff;--gg-kpi:#edf6ff;--gg-header:#eff7ff;--gg-bg:#dcecfa}}
+body.dashboard-page,body #crmGate{background:var(--gg-bg);min-height:100vh}
+#overview .overview-head,#overview #ovNav,#overview .filters{background:var(--gg-header);color:#04204b;border-color:#174e87a6;border-radius:24px;box-shadow:var(--gg-rim),inset 0 0 0 1px #174e8799}
+#overview .overview-head{border-bottom:1px solid #174e87a6}
+#overview .branch,#overview #ovTitle,#overview #ovNav:before{color:#052b65}
+#overview .panel-ov,#crmGate form,body.dashboard-page main .card{background:var(--gg-card);border-color:#174e87a6;border-radius:18px;box-shadow:var(--gg-rim);color:#061f40}
 #overview .map-panel.expanded,#overview .map-panel:fullscreen{background:#eef7ff}
-#overview .head-actions a,#overview .head-actions button{border-radius:16px;box-shadow:inset 0 2px 2px #ffffff78,0 2px 4px #04274933}
+#overview #ovNav button,#overview .head-actions a,#overview .head-actions button,#overview .filters input,#overview .filters select,#overview .filters summary{background:#ffffff59;border-color:#235b9299;border-radius:22px;box-shadow:var(--gg-button);color:#052452}
+#overview #ovNav button:hover,#overview #ovNav button[aria-pressed=true],#overview .head-actions :is(#ovQuickPlan,#ovReload,#ovExport),#overview .filters #ovApply,#crmGate form button{background:var(--gg-blue);color:white;border-color:#063776;box-shadow:inset 1px 2px 2px #ffffff99,inset 0 -2px 3px #05245066,0 0 0 1px #ffffffd9,0 3px 6px #143c6b30}
+#overview #ovNav button[aria-pressed=true] svg{color:white}
+#overview .filters,#overview #ovNav{background:linear-gradient(125deg,#ffffffa8,#e4f3ff9e);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%)}
+#overview .overview-head{-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%)}
+@supports not (backdrop-filter:blur(1px)){#overview .filters,#overview #ovNav{background:#e6f3ff}}
 }
 </style>
 <main id="crmGate">
